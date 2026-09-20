@@ -1,6 +1,6 @@
 //
 //  TabBarPreferences.swift
-//  VexSign — fixed Files · Library · Home · App Store · Downloads · Settings shell
+//  VexSign — Files · Library · Home · App Store · Downloads · Settings
 //
 //  The six primary tabs are a fixed, immutable navigation structure:
 //  they are always visible, always in the required order and cannot be
@@ -45,6 +45,16 @@ final class TabBarPreferences: ObservableObject {
         var hidden: [String]
         var defaultLaunch: String
         var minimal: Bool
+        init(order: [String], hidden: [String], defaultLaunch: String, minimal: Bool) {
+            self.order = order; self.hidden = hidden; self.defaultLaunch = defaultLaunch; self.minimal = minimal
+        }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            order = try c.decodeIfPresent([String].self, forKey: .order) ?? []
+            hidden = try c.decodeIfPresent([String].self, forKey: .hidden) ?? []
+            defaultLaunch = try c.decodeIfPresent(String.self, forKey: .defaultLaunch) ?? TabEnum.home.rawValue
+            minimal = try c.decodeIfPresent(Bool.self, forKey: .minimal) ?? false
+        }
     }
 
     private init() {
@@ -131,7 +141,9 @@ final class TabBarPreferences: ObservableObject {
 
     /// Only secondary tabs can be hidden. Primary tabs are always visible.
     func setHidden(_ tab: TabEnum, _ value: Bool) {
-        // Primary tabs are always visible.
+        guard isHideable(tab) else { return }
+        if value { hidden.insert(tab) } else { hidden.remove(tab) }
+        _normalize(); _save()
     }
 
     /// Reorder secondary tabs. `source`/`destination` are indices into the

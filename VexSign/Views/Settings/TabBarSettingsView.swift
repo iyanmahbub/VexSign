@@ -7,30 +7,23 @@ import SwiftUI
 import NimbleViews
 
 struct TabBarSettingsView: View {
-    @ObservedObject private var preferences = TabBarPreferences.shared
+    @ObservedObject private var _prefs = TabBarPreferences.shared
 
     var body: some View {
         NBList(.localized("Tab Bar"), type: .list) {
+            // Live preview — Files·Library·Home·App Store·Downloads·Settings
             NBSection(.localized("Preview")) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 14) {
-                        ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+                        ForEach(_prefs.visibleTabs, id: \.self) { tab in
                             VStack(spacing: 4) {
-                                Image(systemName: tab.icon)
-                                    .font(.system(size: 20, weight: .semibold))
-                                    .foregroundStyle(Theme.tint)
-                                Text(tab.title)
-                                    .font(.caption2.weight(.medium))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
+                                Image(systemName: tab.icon).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.tint)
+                                Text(tab.title).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.6)
                             }
-                            .frame(width: 64)
+                            .frame(width: 56)
                             .padding(.vertical, 8)
                             .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .strokeBorder(Theme.separator, lineWidth: 1)
-                            }
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 1))
                             .accessibilityElement(children: .combine)
                             .accessibilityLabel(Text(tab.title))
                         }
@@ -44,15 +37,15 @@ struct TabBarSettingsView: View {
             }
 
             NBSection(.localized("Default Launch Tab")) {
-                Picker(selection: $preferences.defaultLaunch) {
-                    ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+                Picker(selection: $_prefs.defaultLaunch) {
+                    ForEach(_prefs.visibleTabs, id: \.self) { tab in
                         Label(tab.title, systemImage: tab.icon).tag(tab)
                     }
                 } label: {
                     Label(.localized("Open On Launch"), systemImage: "house.fill")
                 }
                 .pickerStyle(.menu)
-                .tint(Theme.tint)
+                .tint(Color.userTint)
             } footer: {
                 Text(.localized("Which tab the app opens to."))
             }
