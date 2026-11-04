@@ -25,7 +25,7 @@ struct SigningMethodsView: View {
     @State private var authError: String?
 
     var body: some View {
-        let base = NBList(.localized("Signing Methods")) {
+        NBList(.localized("Signing Methods")) {
             // MARK: - Paid Certificate Section
             Section {
                 signingMethodRow(
@@ -121,40 +121,38 @@ struct SigningMethodsView: View {
                 Text(.localized("Diagnostics"))
             }
         }
-
-        return base
-            .sheet(isPresented: $showAppleIDLogin) {
-                AppleIDLoginView(
-                    appleID: $appleID,
-                    password: $password,
-                    xcodeVersion: $xcodeVersion,
-                    isAuthenticating: $isAuthenticating,
-                    authError: $authError,
-                    onSubmit: { Task { await performAppleIDLogin() } }
+        .sheet(isPresented: $showAppleIDLogin) {
+            AppleIDLoginView(
+                appleID: $appleID,
+                password: $password,
+                xcodeVersion: $xcodeVersion,
+                isAuthenticating: $isAuthenticating,
+                authError: $authError,
+                onSubmit: { Task { await performAppleIDLogin() } }
+            )
+        }
+        .sheet(isPresented: $showTeamSelection) {
+            if let operation = pendingOperation {
+                TeamSelectionView(
+                    teams: extractTeams(from: nativeManager.snapshot),
+                    onSelect: { teamID in
+                        Task { await selectTeam(teamID, operationID: operation.id) }
+                    }
                 )
             }
-            .sheet(isPresented: $showTeamSelection) {
-                if let operation = pendingOperation {
-                    TeamSelectionView(
-                        teams: extractTeams(from: nativeManager.snapshot),
-                        onSelect: { teamID in
-                            Task { await selectTeam(teamID, operationID: operation.id) }
-                        }
-                    )
-                }
+        }
+        .alert(.localized("Two-Factor Authentication"), isPresented: .constant(pendingChallenge != nil), presenting: pendingChallenge) { challenge in
+            TextField(.localized("6-digit code"), text: $twoFactorCode)
+            Button(.localized("Cancel"), role: .cancel) {
+                pendingChallenge = nil
             }
-            .alert(.localized("Two-Factor Authentication"), isPresented: .constant(pendingChallenge != nil), presenting: pendingChallenge) { challenge in
-                TextField(.localized("6-digit code"), text: $twoFactorCode)
-                Button(.localized("Cancel"), role: .cancel) {
-                    pendingChallenge = nil
-                }
-                Button(.localized("Submit")) {
-                    Task { await submitTwoFactor(challenge) }
-                }
-                .disabled(twoFactorCode.count != 6)
-            } message: { challenge in
-                Text(.localized("Enter the verification code sent to your trusted device"))
+            Button(.localized("Submit")) {
+                Task { await submitTwoFactor(challenge) }
             }
+            .disabled(twoFactorCode.count != 6)
+        } message: { challenge in
+            Text(.localized("Enter the verification code sent to your trusted device"))
+        }
     }
 
     // MARK: - Subviews
