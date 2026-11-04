@@ -383,8 +383,7 @@ struct SigningMethodsView: View {
         } catch {
             authError = error.localizedDescription
         }
-}
-}
+    }
 
 // MARK: - Supporting Views
 
