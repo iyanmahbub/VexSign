@@ -100,9 +100,12 @@ enum ProtectedCertificateFiles {
         let fm = FileManager.default
         let info = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
         guard info.isSymbolicLink != true else { throw CocoaError(.fileReadUnsupportedScheme) }
-        try fm.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication,
-                              .posixPermissions: info.isDirectory == true ? 0o700 : 0o600],
-                             ofItemAtPath: url.path)
+        // Route through applyProtectionAttributes for the same reason the
+        // directory root does: the simulator has no protection classes, and a
+        // refusal here would fail certificate import and migration alike.
+        try applyProtectionAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication,
+                                       .posixPermissions: info.isDirectory == true ? 0o700 : 0o600],
+                                      at: url.path)
         guard info.isDirectory == true else { return }
 
         var enumerationError: Error?
