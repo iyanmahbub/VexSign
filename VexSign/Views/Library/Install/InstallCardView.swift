@@ -22,12 +22,7 @@ struct InstallCardView: View {
 
 	var body: some View {
 		ZStack {
-            InstallProgressView(
-                app: installer.app, viewModel: installer.viewModel,
-                installationPhase: installer.installationPhase,
-                taskPhase: taskCenter.tasks.first(where: { $0.id == taskID })?.phase,
-                isExport: installer.isExport
-            )
+			InstallProgressView(app: installer.app, viewModel: installer.viewModel, statusLabel: installer.statusLabel)
 			InstallStatusView(
 				app: installer.app,
 				viewModel: installer.viewModel,
@@ -125,23 +120,21 @@ private struct InstallStatusView: View {
 		.animation(.easeInOut(duration: 0.25), value: isPaused)
 	}
 
-    private var _presentation: InstallPresentation {
-        InstallPresentation.resolve(status: viewModel.status, phase: installationPhase,
-                                    taskPhase: taskPhase, isExport: isExport)
+    /// One resolution for the line, the icon and the number, so the three can never disagree.
+    ///
+    /// This used to start with `guard case .installing = viewModel.status`, which dropped the
+    /// lifecycle for every other transport status: an OTA install sat on "Ready" while iOS showed
+    /// its confirmation prompt, and verification was only shown on the one status the OTA path
+    /// happens to pass through. See `InstallStatusPresentation` for the precedence rule.
+    private var _presentation: InstallStatusPresentation {
+        InstallStatusPresentation.resolve(
+            transport: viewModel.status,
+            phase: installationPhase,
+            verificationAttempt: verificationAttempt,
+            overallProgress: viewModel.overallProgress,
+            isCompleted: viewModel.isCompleted
+        )
     }
-
-    private var _statusLabel: String {
-        _presentation.label(verificationAttempt: verificationAttempt)
-    }
-
-	/// A number only when it comes from a real counter — never a manufactured percentage.
-	private var _percentage: Int? {
-		InstallerStatusViewModel.displayedPercentage(
-			phase: installationPhase,
-			overall: viewModel.overallProgress,
-			isCompleted: _presentation == .installed || _presentation == .operationCompleted
-		)
-	}
 
 	@ViewBuilder
 	private func _status() -> some View {
@@ -154,25 +147,21 @@ private struct InstallStatusView: View {
 				.lineLimit(1)
 				.accessibilityIdentifier(A11y.Install.appName)
 			HStack(spacing: 6) {
-				Label(_statusLabel, systemImage: _presentation.symbol)
+				Label(_presentation.label, systemImage: _presentation.systemImage)
 					.labelStyle(.titleAndIcon)
-				if let percentage = _percentage {
+				if let percentage = _presentation.percentage {
 					Text(verbatim: "\(percentage)%")
 						.font(.footnote.monospacedDigit())
 						.foregroundStyle(.secondary)
 				}
 			}
 			.font(.footnote)
-            if _presentation == .awaitingConfirmation {
-                Text(verbatim: String.localized("Please confirm the installation request displayed by iOS."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+			.accessibilityElement(children: .combine)
+			.accessibilityIdentifier(A11y.Install.status)
 		}
 		.padding()
 		.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-		.animation(.smooth, value: _presentation.symbol)
+		.animation(.smooth, value: _presentation.systemImage)
 	}
 
 	@ViewBuilder
