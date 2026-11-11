@@ -27,7 +27,7 @@ extension InstallerStatusViewModel {
         if isCompleted { return 100 }
         guard case .downloading = phase else { return nil }
         guard overall.isFinite, overall > 0, overall < 1 else { return nil }
-        return Int((overall * 100).rounded())
+        return min(99, Int((overall * 100).rounded()))
     }
 
     @MainActor
@@ -50,9 +50,7 @@ extension InstallerStatusViewModel {
 
 	/// The transport's own wording, without needing a model instance.
 	///
-	/// The install card combines this with `InstallConfirmation.Phase` through
-	/// `InstallStatusPresentation`, which has to weigh a transport status against the
-	/// lifecycle without owning an `InstallerStatusViewModel`.
+	/// Install views combine transport and lifecycle evidence through `InstallPresentation`.
 	static func image(for status: InstallerStatus) -> String {
 		switch status {
 		case .none: "archivebox.fill"
