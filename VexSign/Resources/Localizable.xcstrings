@@ -104449,222 +104449,134 @@
         }
       }
     },
-    "Changing the port restarts the server. Web Manager traffic uses HTTPS with a device-local certificate; companion apps verify its SHA-256 CA fingerprint before sending credentials." : {
+    "A secure password for the certificate export could not be generated. Nothing was imported." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changing the port restarts the server. Web Manager traffic uses HTTPS with a device-local certificate; companion apps verify its SHA-256 CA fingerprint before sending credentials."
+            "value" : "A secure password for the certificate export could not be generated. Nothing was imported."
           }
         }
       }
     },
-    "Copy CA Fingerprint" : {
+    "Certificate Imported" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy CA Fingerprint"
+            "value" : "Certificate Imported"
           }
         }
       }
     },
-    "Copy Fingerprint" : {
+    "Experimental: production CMS verification and physical-device acceptance are still required before native Apple-account signing is considered integrated." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy Fingerprint"
+            "value" : "Experimental: production CMS verification and physical-device acceptance are still required before native Apple-account signing is considered integrated."
           }
         }
       }
     },
-    "Copy HTTPS Address" : {
+    "I consent to exporting this device-only private key once into VexSign's certificate store." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy HTTPS Address"
+            "value" : "I consent to exporting this device-only private key once into VexSign's certificate store."
           }
         }
       }
     },
-    "Device CA Fingerprint (SHA-256)" : {
+    "Import Apple ID Certificate" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device CA Fingerprint (SHA-256)"
+            "value" : "Import Apple ID Certificate"
           }
         }
       }
     },
-    "Device CA fingerprint: %@" : {
+    "Import Certificate & Profile" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device CA fingerprint: %@"
+            "value" : "Import Certificate & Profile"
           }
         }
       }
     },
-    "Enter this HTTPS address and the SHA-256 device CA fingerprint in the companion. It reads the same status, library and update endpoints the automation API uses." : {
+    "The Apple ID identity and profile are now available in Certificates. Select them in the existing signing flow; this step did not sign or install an app." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter this HTTPS address and the SHA-256 device CA fingerprint in the companion. It reads the same status, library and update endpoints the automation API uses."
+            "value" : "The Apple ID identity and profile are now available in Certificates. Select them in the existing signing flow; this step did not sign or install an app."
           }
         }
       }
     },
-    "HTTPS Browser" : {
+    "The Apple account or signing identity changed. Review the current account and try again." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HTTPS Browser"
+            "value" : "The Apple account or signing identity changed. Review the current account and try again."
           }
         }
       }
     },
-    "Scan the code to open the TLS-protected Web Manager, or mount the HTTPS WebDAV address in Finder (Go → Connect to Server) or Files. Before connecting an Apple TV or Vision Pro, compare the CA fingerprint above with this iPhone and enter it in the companion. A browser may ask you to trust this locally issued certificate." : {
+    "The authenticated profile does not match the selected team, identity, app, device, or expiry. Nothing was imported." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan the code to open the TLS-protected Web Manager, or mount the HTTPS WebDAV address in Finder (Go → Connect to Server) or Files. Before connecting an Apple TV or Vision Pro, compare the CA fingerprint above with this iPhone and enter it in the companion. A browser may ask you to trust this locally issued certificate."
+            "value" : "The authenticated profile does not match the selected team, identity, app, device, or expiry. Nothing was imported."
           }
         }
       }
     },
-    "Secure WebDAV (Finder)" : {
+    "The authenticated provisioning profile could not be read. Nothing was imported." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Secure WebDAV (Finder)"
+            "value" : "The authenticated provisioning profile could not be read. Nothing was imported."
           }
         }
       }
     },
-    "TLS identity is unavailable. The Web Manager will not start without its certificate." : {
+    "The native certificate export was empty or too large. Nothing was imported." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TLS identity is unavailable. The Web Manager will not start without its certificate."
+            "value" : "The native certificate export was empty or too large. Nothing was imported."
           }
         }
       }
     },
-    "TLS encrypted" : {
+    "Validating & Importing…" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TLS encrypted"
-          }
-        }
-      }
-    },
-    "Upload files and manage your apps, certificates and tweaks over HTTPS from a browser or mounted drive. Web Manager connections are encrypted; password and network exposure settings still control access." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upload files and manage your apps, certificates and tweaks over HTTPS from a browser or mounted drive. Web Manager connections are encrypted; password and network exposure settings still control access."
-          }
-        }
-      }
-    },
-    "3 apps / 7 days · Renew by hand each week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3 apps / 7 days · Renew by hand each week"
-          }
-        }
-      }
-    },
-    "Certificate expired %@ — iOS will refuse to install what it signs." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Certificate expired %@ — iOS will refuse to install what it signs."
-          }
-        }
-      }
-    },
-    "No certificate selected. Choose one in Settings → Certificates, or sign with Modify." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No certificate selected. Choose one in Settings → Certificates, or sign with Modify."
-          }
-        }
-      }
-    },
-    "The archive uses the same path as both a file and a folder: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The archive uses the same path as both a file and a folder: %@"
-          }
-        }
-      }
-    },
-    "The selected certificate has been revoked, so anything it signs will be rejected." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The selected certificate has been revoked, so anything it signs will be rejected."
-          }
-        }
-      }
-    },
-    "The signing certificate expired on %@." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The signing certificate expired on %@."
-          }
-        }
-      }
-    },
-    "The signing identity cannot be used." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The signing identity cannot be used."
+            "value" : "Validating & Importing…"
           }
         }
       }
