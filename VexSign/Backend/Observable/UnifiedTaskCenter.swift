@@ -42,11 +42,11 @@ final class UnifiedTaskCenter: ObservableObject {
 	private var downloadMirrors: [String: UnifiedTask] = [:]
 	private var cancellables = Set<AnyCancellable>()
 
-    @Published private(set) var historyPersistenceIssue: TaskHistoryJournal.Issue?
-    private let historyJournal = TaskHistoryJournal(url: UnifiedTaskCenter.historyFileURL)
-    private var historyLoaded = false
-    private var historyLoading = false
-    private var clearHistoryRequested = false
+    @Published var historyPersistenceIssue: TaskHistoryJournal.Issue?
+    let historyJournal = TaskHistoryJournal(url: UnifiedTaskCenter.historyFileURL)
+    var historyLoaded = false
+    var historyLoading = false
+    var clearHistoryRequested = false
 
 	private static let historyLimit = 200
 	private static var historyFileURL: URL {
