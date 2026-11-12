@@ -88,7 +88,15 @@ extension Storage {
 		// The default is to *not* sweep leftovers automatically, so silence here could leave
 		// the key behind indefinitely.
 		if let url = getUuidDirectory(for: cert) {
-			try? FileManager.default.removeItem(at: url) // try? ok: best-effort cleanup; orphaned files are handled by periodic sweep
+			do {
+				if FileManager.default.fileExists(atPath: url.path) {
+					try FileManager.default.removeItem(at: url)
+				}
+			} catch {
+				Logger.misc.error(
+					"Could not delete certificate files for \(cert.uuid ?? "an unnamed certificate"); the private key remains on disk until Remove Leftovers runs. \(LogRedaction.redact(error.localizedDescription), privacy: .public)"
+				)
+			}
 		}
 		context.delete(cert)
 		saveContext()
