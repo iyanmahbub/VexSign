@@ -12,9 +12,11 @@ import SwiftUI
 struct TVConnectView: View {
 	@EnvironmentObject private var store: CompanionStore
 	@FocusState private var _focused: Field?
+	@State private var _showForgetConfirmation = false
 
 	private enum Field: Hashable {
 		case address
+		case fingerprint
 		case username
 		case password
 		case token
@@ -29,7 +31,7 @@ struct TVConnectView: View {
 			Text("Connect to VexSign")
 				.font(.title.bold())
 
-			Text("Open VexSign on your iPhone, go to Settings → Web Manager, turn on Allow This Network, then start the server and enter the address it shows, plus the password or API token. The password and token are stored in the Keychain on this device.")
+			Text("Open VexSign on your iPhone → Settings → Web Manager, turn on Allow This Network and start the server. Enter its HTTPS address and compare the device CA SHA-256 fingerprint with the value shown on that iPhone before pairing.")
 				.font(.callout)
 				.foregroundStyle(.secondary)
 				.multilineTextAlignment(.center)
@@ -41,41 +43,63 @@ struct TVConnectView: View {
 					.keyboardType(.URL)
 					.disableAutocorrection(true)
 
+				if store.requiresCertificatePairing {
+					TextField("Device CA SHA-256 fingerprint from iPhone Settings", text: $store.pairingFingerprint)
+						.focused($_focused, equals: .fingerprint)
+						.disableAutocorrection(true)
+				}
+
+				if let fingerprint = store.trustedCertificateFingerprint {
+					Text("Trusted certificate: \(fingerprint)")
+						.font(.caption.monospaced())
+						.foregroundStyle(.secondary)
+				}
+				if store.trustedCertificateFingerprint != nil || store.certificateTrustError != nil {
+					Button("Forget Trusted Certificate", role: .destructive) {
+						_showForgetConfirmation = true
+					}
+				}
+				if let error = store.certificateTrustError {
+					Text(error)
+						.font(.footnote)
+						.foregroundStyle(.orange)
+				}
+
 				TextField("Web Manager username (if a password is set)", text: $store.username)
 					.focused($_focused, equals: .username)
 					.disableAutocorrection(true)
 
-				TextField("Web Manager password", text: $store.password)
+				SecureField("Web Manager password", text: $store.password)
 					.focused($_focused, equals: .password)
 					.disableAutocorrection(true)
 
-				TextField("API token (alternative to username and password)", text: $store.apiToken)
+				SecureField("API token (alternative to username and password)", text: $store.apiToken)
 					.focused($_focused, equals: .token)
 					.disableAutocorrection(true)
 
-				// Plaintext HTTP is a deliberate, local-network-only choice: the password
-				// and token travel in headers, so the switch is off until it is needed.
-				Toggle(isOn: $store.allowInsecureHTTP) {
-					Text("Allow HTTP on this network")
-				}
-
-				if store.allowInsecureHTTP {
-					Text("Only for an iPhone on the same local network. The password and token are sent unencrypted; anyone who can watch this network can read them.")
-						.font(.caption2)
-						.foregroundStyle(.orange)
-						.fixedSize(horizontal: false, vertical: true)
-				}
+				Toggle("Allow unencrypted HTTP on a trusted local network", isOn: $store.allowsInsecureHTTP)
+				Text("HTTPS verifies the paired device CA and address before sending credentials. HTTP has no encryption or certificate pairing; if enabled, passwords, tokens and library data can be observed on the network.")
+					.font(.footnote)
+					.foregroundStyle(.secondary)
 			}
 			.frame(maxWidth: 520)
 
 			Button {
 				Task { await store.refresh() }
 			} label: {
-				Text("Connect")
+				Text(store.connectButtonTitle)
 					.frame(maxWidth: 260)
 			}
 			.buttonStyle(.borderedProminent)
 			.disabled(store.address.trimmingCharacters(in: .whitespaces).isEmpty)
+
+			if let error = store.credentialStorageError {
+				Text(error)
+					.font(.footnote)
+					.foregroundStyle(.orange)
+					.multilineTextAlignment(.center)
+					.frame(maxWidth: 640)
+			}
 
 			if let error = store.lastError {
 				Text(error)
@@ -108,6 +132,14 @@ struct TVConnectView: View {
 		.padding(48)
 		.onAppear {
 			_focused = .address
+		}
+		.alert("Forget the saved certificate trust?", isPresented: $_showForgetConfirmation) {
+			Button("Forget Trusted Certificate", role: .destructive) {
+				store.forgetTrustedCertificate()
+			}
+			Button("Cancel", role: .cancel) {}
+		} message: {
+			Text("Only forget it after checking the replacement SHA-256 fingerprint directly in VexSign on your iPhone. The next connection must be paired again.")
 		}
 	}
 }

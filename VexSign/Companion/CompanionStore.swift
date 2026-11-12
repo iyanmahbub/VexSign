@@ -26,8 +26,13 @@ final class CompanionStore: ObservableObject {
 	// MARK: State
 
 	@Published private(set) var snapshot: CompanionSnapshot?
+	@Published private(set) var libraryResult: Result<[CompanionLibraryEntry], CompanionClientError>?
+	@Published private(set) var updatesResult: Result<[CompanionUpdateEntry], CompanionClientError>?
 	@Published private(set) var isRefreshing = false
 	@Published private(set) var lastError: String?
+	@Published private(set) var credentialStorageError: String?
+	@Published private(set) var certificateTrustError: String?
+	@Published private(set) var trustedCertificateFingerprint: String?
 	@Published private(set) var lastUpdated: Date?
 
 	/// Why a credential could not be read or written, if one could not be.
@@ -46,16 +51,26 @@ final class CompanionStore: ObservableObject {
 
 	static let addressKey = "VexSign.companion.address"
 	static let usernameKey = "VexSign.companion.username"
-	/// Legacy plaintext keys, migrated into the Keychain on first launch.
-	static let passwordKey = "VexSign.companion.password"
-	static let tokenKey = "VexSign.companion.token"
+	static let legacyPasswordKey = "VexSign.companion.password" // legacy plaintext; migrated on launch
+	static let legacyTokenKey = "VexSign.companion.token" // legacy plaintext; migrated on launch
+	static let insecureHTTPKey = "VexSign.companion.allowInsecureHTTP"
+
+	private static let _passwordAccount = "companion.password"
+	private static let _tokenAccount = "companion.apiToken"
+	private static let _credentialWarning = "Keychain access failed. Previously saved credentials were not deleted; unlock the device and reconnect. New credential changes will not persist until secure storage is available."
 
 	/// The LAN address a companion can reach locally. Off until the user says so.
 	static let allowInsecureHTTPKey = "VexSign.companion.allowInsecureHTTP"
 
 	@Published var address: String {
-		didSet { UserDefaults.standard.set(address, forKey: Self.addressKey) }
+		didSet {
+			UserDefaults.standard.set(address, forKey: Self.addressKey)
+			pairingFingerprint = ""
+			_reloadTrustedCertificate()
+		}
 	}
+	/// Supplied only during explicit TLS pairing; accepted trust is stored in the Keychain.
+	@Published var pairingFingerprint: String
 	@Published var username: String {
 		didSet { UserDefaults.standard.set(username, forKey: Self.usernameKey) }
 	}
@@ -66,19 +81,15 @@ final class CompanionStore: ObservableObject {
 	/// value in memory for this session is enough, and every persist goes through
 	/// `_store` so a failure is reported rather than lost.
 	@Published var password: String {
-		didSet { if password != oldValue { _store(password, account: CompanionSecretStore.Account.password) } }
+		didSet { _persistCredential(password, account: Self._passwordAccount, legacyKey: Self.legacyPasswordKey) }
 	}
 
 	/// The Web Manager API token. Keychain only, for the same reason.
 	@Published var apiToken: String {
-		didSet { if apiToken != oldValue { _store(apiToken, account: CompanionSecretStore.Account.apiToken) } }
+		didSet { _persistCredential(apiToken, account: Self._tokenAccount, legacyKey: Self.legacyTokenKey) }
 	}
-
-	/// Plaintext HTTP is only acceptable on a network the user trusts — a home LAN
-	/// where the iPhone is reachable by IP address. It stays off by default and the
-	/// connect screens state what it means.
-	@Published var allowInsecureHTTP: Bool {
-		didSet { UserDefaults.standard.set(allowInsecureHTTP, forKey: Self.allowInsecureHTTPKey) }
+	@Published var allowsInsecureHTTP: Bool {
+		didSet { UserDefaults.standard.set(allowsInsecureHTTP, forKey: Self.insecureHTTPKey) }
 	}
 
 	/// Seconds between background refreshes; 0 turns the loop off.
@@ -90,87 +101,207 @@ final class CompanionStore: ObservableObject {
 	}
 
 	private var _refreshTask: Task<Void, Never>?
+	private var _credentialMigrationRetries = Set<String>()
+	private var _credentialWriteRetries = Set<String>()
+
+	private struct CredentialLoad {
+		var value: String
+		var needsMigrationRetry: Bool
+	}
 
 	private init() {
 		let defaults = UserDefaults.standard
+		let passwordLoad = Self._loadCredential(
+			key: Self.legacyPasswordKey,
+			account: Self._passwordAccount,
+			defaults: defaults
+		)
+		let tokenLoad = Self._loadCredential(
+			key: Self.legacyTokenKey,
+			account: Self._tokenAccount,
+			defaults: defaults
+		)
+
 		self.address = defaults.string(forKey: Self.addressKey) ?? ""
+		self.pairingFingerprint = ""
 		self.username = defaults.string(forKey: Self.usernameKey) ?? ""
-		self.allowInsecureHTTP = defaults.bool(forKey: Self.allowInsecureHTTPKey)
-		self.password = ""
-		self.apiToken = ""
+		self.password = passwordLoad.value
+		self.apiToken = tokenLoad.value
+		self.allowsInsecureHTTP = defaults.bool(forKey: Self.insecureHTTPKey)
 
 		// Split out of the `as?` chain so the optional cast and the default stay
 		// readable, and a failed cast cannot hide behind the coalescing operator.
 		let storedInterval = defaults.object(forKey: "VexSign.companion.autoRefreshInterval") as? Int
 		self.autoRefreshInterval = storedInterval ?? 30
 
-		_loadCredentials()
+		if passwordLoad.needsMigrationRetry {
+			_credentialMigrationRetries.insert(Self._passwordAccount)
+		}
+		if tokenLoad.needsMigrationRetry {
+			_credentialMigrationRetries.insert(Self._tokenAccount)
+		}
+		_refreshCredentialStorageWarning()
+		_reloadTrustedCertificate()
 	}
 
-	/// Reads both credentials from the Keychain, migrating legacy plaintext first.
-	///
-	/// Assignments here run after `init` stored the empty defaults, so the `didSet`
-	/// hooks fire; they compare against the previous value and therefore do not
-	/// rewrite a value that was just read.
-	private func _loadCredentials() {
-		var issues: [String] = []
-
+	private static func _loadCredential(key: String, account: String, defaults: UserDefaults) -> CredentialLoad {
 		do {
-			self.password = try CompanionSecretStore.migrate(
-				legacyKey: Self.passwordKey, account: CompanionSecretStore.Account.password)
+			let value = try SecureSecretStore.migrateDefaults(
+				key,
+				account: account,
+				defaults: defaults,
+				read: { try SecureSecretStore.read($0) },
+				write: { data, account in try SecureSecretStore.write(data, account: account) }
+			)
+			return CredentialLoad(value: value, needsMigrationRetry: false)
 		} catch {
-			issues.append(Self._describe(error, what: "password"))
-			// A locked Keychain is not an empty credential: fall back to the legacy copy so
-			// this launch can still connect, and keep it for the next attempt.
-			self.password = UserDefaults.standard.string(forKey: Self.passwordKey) ?? ""
-			hasUnmigratedCredential = hasUnmigratedCredential || !self.password.isEmpty
+			// Keep the old plaintext value in memory as a last-resort compatibility
+			// path, but never remove it or imply that Keychain migration succeeded.
+			return CredentialLoad(value: defaults.string(forKey: key) ?? "", needsMigrationRetry: true)
 		}
-
-		do {
-			self.apiToken = try CompanionSecretStore.migrate(
-				legacyKey: Self.tokenKey, account: CompanionSecretStore.Account.apiToken)
-		} catch {
-			issues.append(Self._describe(error, what: "API token"))
-			self.apiToken = UserDefaults.standard.string(forKey: Self.tokenKey) ?? ""
-			hasUnmigratedCredential = hasUnmigratedCredential || !self.apiToken.isEmpty
-		}
-
-		credentialIssue = issues.isEmpty ? nil : issues.joined(separator: " ")
 	}
 
-	/// Persists one credential. An empty value deletes the Keychain item, so clearing
-	/// a field does not leave the old secret behind.
-	private func _store(_ value: String, account: String) {
+	private func _persistCredential(_ value: String, account: String, legacyKey: String) {
+		_credentialMigrationRetries.remove(account)
 		do {
-			if value.isEmpty {
-				try CompanionSecretStore.delete(account)
-			} else {
-				try CompanionSecretStore.write(value, account: account)
+			try SecureSecretStore.write(Data(value.utf8), account: account)
+			UserDefaults.standard.removeObject(forKey: legacyKey)
+			_credentialWriteRetries.remove(account)
+		} catch {
+			// Do not put the new value back into UserDefaults. Any prior legacy value
+			// remains untouched until the secure write succeeds.
+			_credentialWriteRetries.insert(account)
+		}
+		_refreshCredentialStorageWarning()
+	}
+
+	private func _retryCredentialPersistence() {
+		let defaults = UserDefaults.standard
+		for account in Array(_credentialMigrationRetries) {
+			let key: String
+			let currentValue: String
+			switch account {
+			case Self._passwordAccount:
+				key = Self.legacyPasswordKey
+				currentValue = password
+			case Self._tokenAccount:
+				key = Self.legacyTokenKey
+				currentValue = apiToken
+			default:
+				continue
 			}
-			credentialIssue = nil
-			hasUnmigratedCredential = false
+
+			do {
+			let migrated = try SecureSecretStore.migrateDefaults(
+				key,
+				account: account,
+				defaults: defaults,
+				read: { try SecureSecretStore.read($0) },
+				write: { data, itemAccount in try SecureSecretStore.write(data, account: itemAccount) }
+			)
+			_credentialMigrationRetries.remove(account)
+			if migrated != currentValue {
+				if account == Self._passwordAccount {
+					password = migrated
+				} else {
+					apiToken = migrated
+				}
+			}
 		} catch {
-			// Reported, never logged with the value. The in-memory value still works for
-			// this session, which is why the connect button keeps working.
-			let what = account == CompanionSecretStore.Account.password ? "password" : "API token"
-			credentialIssue = Self._describe(error, what: what)
+			// Leave the legacy value as-is. A later explicit refresh can retry.
 		}
+		}
+
+		for account in Array(_credentialWriteRetries) {
+			switch account {
+			case Self._passwordAccount:
+				_persistCredential(password, account: account, legacyKey: Self.legacyPasswordKey)
+			case Self._tokenAccount:
+				_persistCredential(apiToken, account: account, legacyKey: Self.legacyTokenKey)
+			default:
+				continue
+			}
+		}
+		_refreshCredentialStorageWarning()
 	}
 
-	private static func _describe(_ error: Error, what: String) -> String {
-		let detail = (error as? CompanionSecretError)?.message
-			?? "The \(what) could not be stored securely."
-		return "\(what.capitalized) not saved: \(detail)"
+	private func _refreshCredentialStorageWarning() {
+		credentialStorageError = _credentialMigrationRetries.isEmpty && _credentialWriteRetries.isEmpty
+			? nil
+			: Self._credentialWarning
+	}
+
+	private func _reloadTrustedCertificate() {
+		let trimmedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !trimmedAddress.isEmpty else {
+			trustedCertificateFingerprint = nil
+			certificateTrustError = nil
+			return
+		}
+
+		do {
+			let base = try CompanionClient.baseURL(from: trimmedAddress)
+			guard base.scheme?.lowercased() == "https" else {
+				trustedCertificateFingerprint = nil
+				certificateTrustError = nil
+				return
+			}
+			let pin = try CompanionCertificateTrust.load(for: base)
+			trustedCertificateFingerprint = pin?.fingerprint
+			certificateTrustError = nil
+			if pairingFingerprint.isEmpty, let fingerprint = pin?.fingerprint {
+				pairingFingerprint = fingerprint
+			}
+		} catch let error as CompanionClientError {
+			trustedCertificateFingerprint = nil
+			if error == .invalidAddress || error == .missingAddress {
+				certificateTrustError = nil
+			} else {
+				certificateTrustError = error.localizedDescription
+			}
+		} catch {
+			trustedCertificateFingerprint = nil
+			certificateTrustError = error.localizedDescription
+		}
 	}
 
 	var isConfigured: Bool {
 		!address.trimmingCharacters(in: .whitespaces).isEmpty
 	}
 
-	/// The Web Manager prints its own address; this is the hint shown next to the
-	/// field so nobody has to guess the port.
+	/// HTTP has no certificate pairing; HTTPS requires a manually verified
+	/// fingerprint until this exact origin has a saved Keychain pin.
+	var requiresCertificatePairing: Bool {
+		do {
+			let base = try CompanionClient.baseURL(from: address)
+			return base.scheme?.lowercased() != "http"
+		} catch {
+			return true
+		}
+	}
+
+	var connectButtonTitle: String {
+		requiresCertificatePairing && trustedCertificateFingerprint == nil ? "Pair & Connect" : "Connect"
+	}
+
+	/// Forgetting is an explicit step before replacing a changed CA fingerprint.
+	func forgetTrustedCertificate() {
+		do {
+			let base = try CompanionClient.baseURL(from: address)
+			try CompanionCertificateTrust.forget(for: base)
+			trustedCertificateFingerprint = nil
+			certificateTrustError = nil
+			pairingFingerprint = ""
+			lastError = nil
+		} catch {
+			lastError = error.localizedDescription
+		}
+	}
+
+	/// HTTPS is the default. It requires a manually verified CA fingerprint on
+	/// first connection; HTTP has a separate explicit unencrypted-traffic opt-in.
 	var addressHint: String {
-		"http://<iphone-address>:<port> — see Settings → Web Manager in VexSign"
+		"Use the HTTPS URL and SHA-256 device CA fingerprint shown in VexSign → Settings → Web Manager. Pairing is saved in Keychain. For http://, enable the explicit unencrypted HTTP option above; HTTP has no certificate pairing."
 	}
 
 	// MARK: Refresh
@@ -181,30 +312,46 @@ final class CompanionStore: ObservableObject {
 			username: username.isEmpty ? nil : username,
 			password: password.isEmpty ? nil : password,
 			apiToken: apiToken.isEmpty ? nil : apiToken,
-			allowInsecureHTTP: allowInsecureHTTP
+			allowsInsecureHTTP: allowsInsecureHTTP,
+			pairingFingerprint: pairingFingerprint.isEmpty ? nil : pairingFingerprint
 		)
 	}
 
 	func refresh() async {
+		guard !isRefreshing else { return }
+		_retryCredentialPersistence()
 		guard isConfigured else {
 			lastError = CompanionClientError.missingAddress.errorDescription
 			return
 		}
-		guard !isRefreshing else { return }
 
 		isRefreshing = true
 		defer { isRefreshing = false }
 
 		do {
 			let fetched = try await client.snapshot()
-			snapshot = fetched
-			lastUpdated = Date()
+			let previous = snapshot
+			snapshot = CompanionSnapshot(
+				status: fetched.status,
+				library: _successValue(fetched.library) ?? previous?.library ?? [],
+				updates: _successValue(fetched.updates) ?? previous?.updates ?? [],
+				generatedAt: fetched.generatedAt
+			)
+			libraryResult = fetched.library
+			updatesResult = fetched.updates
+			lastUpdated = fetched.generatedAt
 			lastError = nil
 		} catch {
 			// Keep the previous snapshot on screen: a companion that blanks out
-			// every time the phone locks is useless.
+			// every time the phone locks is useless. The error remains visible.
 			lastError = error.localizedDescription
 		}
+		_reloadTrustedCertificate()
+	}
+
+	private func _successValue<Value>(in result: Result<Value, CompanionClientError>) -> Value? {
+		guard case .success(let value) = result else { return nil }
+		return value
 	}
 
 	/// First refresh when a scene appears.
