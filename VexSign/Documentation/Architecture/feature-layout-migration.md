@@ -1,5 +1,37 @@
 # Feature-oriented source migration
 
+## Current signing/library follow-up
+
+The signing/library commit `bf063e7`, based on `8daf7e7`, contains the
+[signing/library reliability follow-up](signing-library-reliability.md), including
+shared signing readiness, authenticated component resolution, fresh signature
+verification, compact Delete and transactional recovery. Its
+[device checklist](../DeviceTesting/SIGNING_LIBRARY_ACCEPTANCE.md) is still pending.
+The original inventory/hashes remain intact; the added/rewritten inventory and
+preservation evidence are refreshed for this working tree.
+
+Portable `make verify`, 36 native core regressions both normally and under
+ASan/UBSan, independent plistlib interoperability, 14 identity/readiness/output
+wiring checks passed at the recorded implementation checkpoint. Main integration
+adds two negative/positive preservation fixtures (**27 total**) and reruns the
+Cloud build/14 tests/contracts plus all **216 WebManager tests** on the updated
+dependencies. One upstream Starlette/httpx deprecation warning remains.
+Swift grammar checks are not type checking. **No local Apple build,
+Objective-C++/Security execution, XCTest or device result exists for this candidate.**
+Revision-specific CI results later in this document are historical; check new CI
+against the exact integrated PR head. Publication and main integration have now
+been explicitly authorized, preserving existing published commit history.
+
+### Main dependency integration
+
+The incoming base is `725a2769be00ad60542102f472bbb879c8136f86`. Its FastAPI,
+AWS SDK and BullMQ updates are retained in the relocated service owners; the Cloud
+lock and WebManager requirements match main byte-for-byte. The Cloud manifest keeps
+the already-migrated command paths and otherwise matches main. The
+[follow-up report](signing-library-reliability.md#main-integration-and-conflict-resolution)
+records exact paths/hashes and the narrowly audited lock exception. Original
+migration hashes and dependency-upstream provenance are not regenerated.
+
 ## Scope and source of truth
 
 This change implements the physical source layout and consumed-boundary migration
@@ -15,11 +47,11 @@ licenses, package pins, target identities or existing execution engines.
 - **Decision:** [ADR-0001](../Decisions/ADR-0001-feature-layered-source-tree.md).
 - **Current guide:** [architecture](ARCHITECTURE.md) and [dependency rules](dependency-rules.md).
 
-All original files have unique existing destinations: 943 remain byte-identical
-and 432 text originals are rewritten. Focused extractions and validation/docs add
-191 files without replacing the original inventory or its recorded hashes. The
-inventory includes this working tree's added/rewritten files, not an earlier
-checkpoint; rerun the audit after any further edits.
+All original files have unique existing destinations. The current byte-identical,
+rewritten-text and added-file counts are recorded in the linked JSON preservation
+evidence, independently compared with the original Git blobs. Added/rewritten
+inventories include this working tree, without replacing any original file hash.
+Rerun the audit after further edits.
 
 ## What changed
 
@@ -92,19 +124,26 @@ alias matches its canonical owner. The vendor manifest changes only package
 paths, not revisions or attribution. These checks do not claim a complete SBOM
 or establish distribution-license compliance.
 
-The 28 protected inputs—including original plists, entitlements, model contents,
+Of the 28 protected inputs—including original plists, entitlements, model contents,
 seven package manifests, all three resolved-pin files, the native input lock,
-Cloud lock/OpenAPI, FilePickerFix and the certificate-directory getter—are
-byte-identical. Bridge-header edits only relocate the same three unchanged
-headers. All seven target objects/products and 157 original Xcode object IDs
+Cloud lock/OpenAPI, FilePickerFix and the certificate-directory getter—26 remain
+byte-identical. One reviewed exception adds public Security-framework linkage
+to the app's existing vendor package manifest, without changing its upstream
+revision or pins. The original upstream manifest digest remains authoritative for
+isolated smoke preparation. The second exception admits only the exact incoming
+main Cloud dependency lock and separately records its superseded dependency URLs;
+it does not permit arbitrary lock changes or reset any original hash.
+Bridge-header edits only relocate the same three unchanged headers.
+All seven target objects/products and 157 original Xcode object IDs
 remain; the four added IDs are xcconfig references/their group. All 32 declared
 configuration setting sets are preserved after path relocation and xcconfig
 extraction. This does not evaluate Xcode-expanded settings or bundle placement.
 
 The only rewritten original app resource is the localization catalogue (relocated
-path-display text and three new English error/consent keys); other original
-translations are retained. No dependency update, license replacement, target
-renaming or native promotion is part of this work.
+path-display text and additive English error/consent/readiness keys); other original
+translations are retained. Apart from retaining main's explicitly recorded service
+dependency updates, no pin update, license replacement, target renaming or native
+promotion is part of this work.
 
 ## Architecture ratchet
 
@@ -120,7 +159,11 @@ Zero real debt is allowed; synthetic positive and negative fixtures keep the
 rules enabled, including distinguishing `app.isSigned` from a managed-object
 cast. CI never regenerates a baseline to make a check pass.
 
-## Validation record
+## Historical migration validation record
+
+This section records the earlier migration/native-CI checkpoint through `9aa3046`,
+not the signing/library candidate and main integration above. Its counts describe that
+checkpoint; current original-blob/grammar evidence is in the refreshed JSON report.
 
 The following portable checks were rerun after the projection, backup and
 direct-install lifetime follow-ups. The native-CI repair also reran `make verify`
@@ -347,13 +390,15 @@ named `VexSign-unsigned-9aa3046b41d08583a852b01a9f75666e9afee294-43622715168-1`.
 It is a disposable Debug test IPA, **not a signed release**; it must be re-signed
 with a valid compatible identity/profile before device installation. No physical
 device was connected here, and an already installed older artifact does not gain
-these fixes. This evidence-only documentation follow-up changes no execution or
-build input from `9aa3046`.
+these fixes. The historical documentation-only follow-up changed no execution or
+build input from `9aa3046`; the current signing/library draft does.
 
-GitHub reports PR #243 as conflicting with main at `725a276`, while read-only
-local merge-tree diagnostics are clean. No merge/rebase/base sync was applied,
-and no current-main service dependency update was silently copied over the
-protected original pins. The manually dispatched runs test the named branch
+At that checkpoint GitHub reported PR #243 as conflicting with main at `725a276`,
+while read-only local merge-tree diagnostics were clean. This is historical, not
+a new mergeability assertion. At that historical checkpoint no merge/rebase/base
+sync had been applied, and no current-main service dependency update was copied
+over the protected original pins. The subsequently authorized integration is
+recorded separately above. The manually dispatched runs test the named branch
 revision, not a PR merge commit. Mergeability and physical-device acceptance
 remain separate from those branch results.
 
@@ -371,7 +416,7 @@ python3 VexSign/Tools/Validation/architecture-rules/audit_feature_preservation.p
 
 The preservation audit is read-only (apart from an explicitly requested JSON
 report) and requires the recorded original Git revision locally; it never
-fetches, stages or changes a baseline. Its 24 offline fixture tests run in normal
+fetches, stages or changes a baseline. Its 27 offline fixture tests run in normal
 verification/CI without needing that historical Git object. The JSON records its
 exact file, legal-index, protected-input, target/configuration and grammar
 findings. The two intentionally incomplete URL-prefix sentinels from the old
@@ -417,8 +462,9 @@ background limits and evidence. Native Apple-account signing remains
 artifact registration, export, guest preparation and install submission do not
 establish verified installation, unattended renewal or computer-free bootstrap.
 
-Publishing this branch for a pull request and native CI was subsequently
-authorized. The portable results above precede that publication and are not
-native-build or XCTest results. Native CI findings must be recorded separately
-for the revision actually tested. No merge, tag, release, deployment or credential
-change is authorized by that verification step.
+Publication and main integration of the current signing/library candidate were
+explicitly authorized after the earlier implementation checkpoint. Existing
+published commit messages/history are retained; new commits use scoped,
+descriptive messages. This does not authorize merging the PR, tagging, releasing,
+deploying or changing credentials. Native CI findings must be recorded separately
+for the exact revision tested; portable checks do not establish device acceptance.
