@@ -411,9 +411,28 @@ The `Makefile` is the supported entry point; `make help` lists every target.
 
 ## Repository map
 
-One app source tree, separate companion targets, and explicit homes for tooling
-and deployable services. Start with [the architecture guide](Documentation/Architecture/README.md)
-for dependency rules and ownership.
+There is one application source root, `VexSign/`, and one directory per layer inside it:
+`App`, `Features`, `DesignSystem`, `Shared`, `Services`, `Storage`, `Networking`,
+`Security`, `System` and `Resources`. Repository-level directories sit beside it:
+`Platform` (TV, Vision, Watch and the widget extension), `Packages`, `Services` (the
+separately deployed `Cloud`, `WebManager` and `Integrations` backends), `Tests`, `Tools`,
+`Configuration` and `Documentation`. The unit target `VexSignTests` uses `Tests/` as its
+source root; the `VexSignUITests` target uses the sibling `UITests/` root. Anything the app
+must contain at runtime lives in
+`VexSign/Resources`, because the targets use Xcode folder-synchronization and only bundle
+what is inside their own folder. `App/` holds lifecycle, bootstrap, composition and
+navigation; `Features/` holds the user-facing screens; `Services/` orchestrates
+workflows; `Security/` owns signing, cryptography, certificate and policy decisions;
+`System/` owns the operating-system integrations. The companion targets live in
+`Platform/`. `SharedPlatformInfo/` stays in `VexSign/Resources/` because the iOS app
+bundles it. Existing target names, bundle identifiers, schemes and the experimental host
+integration are retained. `Documentation/Architecture/README.md` is the baseline for
+which layer owns what; its [`root-map.md`](Documentation/Architecture/root-map.md),
+[`dependency-rules.md`](Documentation/Architecture/dependency-rules.md) and
+[`security-boundaries.md`](Documentation/Architecture/security-boundaries.md) and
+[`adr/0001-production-architecture.md`](Documentation/Architecture/adr/0001-production-architecture.md)
+are the ratified production contract. `test_repository_layout.py` enforces the layout, including
+the exact tool-owned wrapper exceptions. Multi-child folders are not flattened.
 
 ```text
 VexSign/
