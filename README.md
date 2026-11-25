@@ -282,10 +282,8 @@ If a link does not open your app, copy the stable source URL shown below and add
 
 ### Start signing
 
-For computer-free first-install requirements and the full setup sequence, follow
-[the device journey guide](Documentation/Testing/DEVICE-JOURNEY.md). An unsigned
-IPA cannot install itself; account setup inside VexSign starts only after an
-eligible copy of VexSign is already installed.
+An unsigned IPA cannot install itself; account setup inside VexSign starts only
+after an eligible copy of VexSign is already installed.
 
 Download an **unsigned IPA** from [Releases](https://github.com/raynmahbub/VexSign/releases)
 and sign it with an existing sideloading tool/identity. Existing VexSign users can
@@ -363,8 +361,8 @@ promise to the user and, for a distributed build, to App Review.
 
 ### Evidence status
 
-The CI design, runner setup and report meanings are documented in
-[`Documentation/CI/automated-qa.md`](Documentation/CI/automated-qa.md).
+CI validation runs in `.github/workflows/ci.yml`; its reports distinguish
+portable gates, simulator evidence and skipped device jobs.
 
 | Evidence | Status |
 |---|---|
@@ -411,24 +409,9 @@ The `Makefile` is the supported entry point; `make help` lists every target.
 
 ## Repository map
 
-There is one application source root, `VexSign/`, and one directory per layer inside it:
-`App`, `Features`, `DesignSystem`, `Shared`, `Services`, `Storage`, `Networking`,
-`Security`, `System` and `Resources`. Repository-level directories sit beside it:
-`Platform` (TV, Vision, Watch and the widget extension), `Packages`, `Services` (the
-separately deployed `Cloud`, `WebManager` and `Integrations` backends), `Tests`, `Tools`,
-`Configuration` and `Documentation`. The unit target `VexSignTests` uses `Tests/` as its
-source root; the `VexSignUITests` target uses the sibling `UITests/` root. Anything the app
-must contain at runtime lives in
-`VexSign/Resources`, because the targets use Xcode folder-synchronization and only bundle
-what is inside their own folder. `App/` holds lifecycle, bootstrap, composition and
-navigation; `Features/` holds the user-facing screens; `Services/` orchestrates
-workflows; `Security/` owns signing, cryptography, certificate and policy decisions;
-`System/` owns the operating-system integrations. The companion targets live in
-`Platform/`. `SharedPlatformInfo/` stays in `VexSign/Resources/` because the iOS app
-bundles it. Existing target names, bundle identifiers, schemes and the experimental host
-integration are retained. `Documentation/Architecture/README.md` is the baseline for
-which layer owns what, and `test_repository_layout.py` enforces the layout, including the
-exact tool-owned wrapper exceptions. Multi-child folders are not flattened.
+One app source tree, separate companion targets, and explicit homes for tooling
+and deployable services. Start with [the architecture guide](Documentation/Architecture/README.md)
+for dependency rules and ownership.
 
 ```text
 VexSign/
@@ -447,6 +430,7 @@ VexSign/
 ├── Packages/                Swift packages and vendored dependencies
 ├── Services/                Separately deployed backends and integrations
 ├── Tests/                   App tests and shared test support
+├── UITests/                 XCUITest source root (VexSignUITests target)
 ├── Tools/                   Validation, build, audit and release tools
 ├── Configuration/           Build and signing configuration
 ├── Documentation/           Architecture, development and operations guides
@@ -467,9 +451,11 @@ Folder organization alone does not establish an Xcode build or device capability
 
 ## Quality & releases
 
-- **CI:** relevant PRs/main changes get portable policy checks, an unsigned build
-  and separate simulator unit/UI test jobs. Component workflows validate their
-  own paths separately.
+- **CI:** relevant PRs/main changes get portable policy checks. Native changes also
+  request an unsigned build and separate simulator unit/UI test jobs when the macOS
+  visibility gate permits them; private repositories currently skip those jobs. A green
+  portable check is not evidence of an iOS build. Component workflows validate their own
+  paths separately.
 - **Self-hosted Safari install:** distributors with an eligible pre-signed IPA can
   generate a first-install site from the signing screen.
 - **Stable:** reviewed version bump, matching `v<MARKETING_VERSION>` tag or manual
