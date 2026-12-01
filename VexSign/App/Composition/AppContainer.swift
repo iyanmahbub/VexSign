@@ -239,7 +239,12 @@ final class AppContainer: ObservableObject {
     // MARK: - Production Composition Root
 
     static func live() -> AppContainer {
-        let container = makeLiveGraph(core: .unwired())
+        let queue = SigningQueueCoordinator()
+        let injector = ElleKitTweakInjector()
+        let signer = ZsignCodeSigner(queue: queue, injector: injector) { id in
+            try SigningIdentityStore.certificateReference(for: id)
+        }
+        let container = makeLiveGraph(core: .unwired(codeSigner: signer, tweakInjector: injector))
         container.registerLiveBindings()
         return container
     }

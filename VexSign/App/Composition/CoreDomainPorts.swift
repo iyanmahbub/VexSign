@@ -15,14 +15,18 @@ struct CoreDomainPorts: Sendable {
 
     /// Without concrete engines, operations fail without performing I/O.
     /// A preview may supply synthetic identity metadata without touching Keychain.
-    static func unwired(previewIdentity: SigningIdentity? = nil) -> Self {
+    static func unwired(
+        previewIdentity: SigningIdentity? = nil,
+        codeSigner: (any CodeSigningPort)? = nil,
+        tweakInjector: (any TweakInjectingPort)? = nil
+    ) -> Self {
         let adapter = UnwiredCoreAdapter(previewIdentity: previewIdentity)
         return Self(
             archiveInspector: adapter,
             preflightAuditor: adapter,
             certificateVault: adapter,
-            codeSigner: adapter,
-            tweakInjector: adapter,
+            codeSigner: codeSigner ?? adapter,
+            tweakInjector: tweakInjector ?? adapter,
             installationTransport: adapter,
             repositorySync: adapter,
             containerManager: adapter
