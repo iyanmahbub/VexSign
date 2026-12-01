@@ -47,7 +47,7 @@ enum ProvisioningProfileParser {
               profile.Platform.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 64 }),
               let certificates = profile.DeveloperCertificates, (1...64).contains(certificates.count),
               Set(certificates).count == certificates.count,
-              certificates.allSatisfy({ SigningIdentity($0) != nil && SecCertificateCreateWithData(nil, $0 as CFData) != nil }),
+              certificates.allSatisfy({ ParsedSigningIdentity($0) != nil && SecCertificateCreateWithData(nil, $0 as CFData) != nil }),
               ProfileEntitlementAuthorization.isBoundedPropertyList(grants),
               let appID = grants["application-identifier"] as? String,
               case .success(let authorized) = ProfileApplicationIdentifierMatcher.parse(appID),

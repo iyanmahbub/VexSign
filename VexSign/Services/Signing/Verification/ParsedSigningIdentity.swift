@@ -1,21 +1,5 @@
-//
-//  SigningIdentity.swift
+//  ParsedSigningIdentity.swift
 //  VexSign
-//
-//  The certificate behind a signature, read from its DER.
-//
-//  The library knows which certificate the user *chose* — it is on the `Signed` entity. It has
-//  never known which certificate a stored bundle actually *carries*, so it could not tell a
-//  home-signed app from one signed elsewhere, could not show that app's real expiry, and could
-//  not warn before re-signing with a different identity (which makes iOS refuse the in-place
-//  update and takes the app's keychain data with it).
-//
-//  This reads the certificate out of its DER encoding: SHA-256 fingerprint (the comparison key),
-//  subject common name (what the warning calls it), serial and validity window (what the pill
-//  counts down). No Security framework, no `SecCertificateCopyValues`, no locale-dependent
-//  formatting — the same bytes give the same answer everywhere, which is also what makes it
-//  testable without a device.
-//
 
 import CryptoKit
 import Foundation
@@ -24,7 +8,7 @@ import NimbleExtensions
 // MARK: - Identity
 
 /// One X.509 certificate, as far as VexSign needs to describe it.
-struct SigningIdentity: Identifiable, Equatable, Sendable {
+struct ParsedSigningIdentity: Identifiable, Equatable, Sendable {
 	/// Lowercase hex SHA-256 of the DER encoding. The only thing identities are compared by.
 	let fingerprint: String
 	/// Subject common name, when the certificate has one.

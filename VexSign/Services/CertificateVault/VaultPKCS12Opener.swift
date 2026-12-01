@@ -43,7 +43,7 @@ final class VaultPKCS12Opener: VaultIdentityOpening {
             throw VaultError.malformedIdentity
         }
         let der = SecCertificateCopyData(certificate) as Data
-        guard let signingIdentity = SigningIdentity(der) else { throw VaultError.malformedIdentity }
+        guard let signingIdentity = ParsedSigningIdentity(der) else { throw VaultError.malformedIdentity }
         let proof: SigningIdentityStore.Proof
         do {
             proof = try SigningIdentityStore.probe(identity)

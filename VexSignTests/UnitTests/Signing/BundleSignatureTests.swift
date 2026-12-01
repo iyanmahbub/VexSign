@@ -100,7 +100,7 @@ final class BundleSignatureTests: XCTestCase {
 	// MARK: X.509
 
 	func testFixtureCertificateYieldsItsIdentity() throws {
-		let identity = try XCTUnwrap(SigningIdentity(certificateDER))
+		let identity = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
 
 		XCTAssertEqual(identity.fingerprint, expectedFingerprint)
 		XCTAssertEqual(identity.commonName, expectedCommonName)
@@ -112,19 +112,19 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testGarbageIsNotACertificate() {
-		XCTAssertNil(SigningIdentity(Data()))
-		XCTAssertNil(SigningIdentity(Data([0x00, 0x01, 0x02, 0x03])))
-		XCTAssertNil(SigningIdentity(Data(repeating: 0xff, count: 64)))
+		XCTAssertNil(ParsedSigningIdentity(Data()))
+		XCTAssertNil(ParsedSigningIdentity(Data([0x00, 0x01, 0x02, 0x03])))
+		XCTAssertNil(ParsedSigningIdentity(Data(repeating: 0xff, count: 64)))
 
 		// A well-formed SEQUENCE that is not a certificate.
-		XCTAssertNil(SigningIdentity(Data([0x30, 0x00])))
+		XCTAssertNil(ParsedSigningIdentity(Data([0x30, 0x00])))
 
 		// A certificate truncated mid-way through its validity field.
-		XCTAssertNil(SigningIdentity(certificateDER.prefix(certificateDER.count / 2)))
+		XCTAssertNil(ParsedSigningIdentity(certificateDER.prefix(certificateDER.count / 2)))
 	}
 
 	func testExpiryMath() throws {
-		let identity = try XCTUnwrap(SigningIdentity(certificateDER))
+		let identity = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
 		let day: TimeInterval = 86_400
 
 		XCTAssertFalse(identity.isExpired(at: notAfter.addingTimeInterval(-1)))
@@ -137,7 +137,7 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testACertificateWithoutAnExpiryIsNeverCalledExpired() {
-		let unknown = SigningIdentity(fingerprint: expectedFingerprint)
+		let unknown = ParsedSigningIdentity(fingerprint: expectedFingerprint)
 		XCTAssertNil(unknown.notAfter)
 		XCTAssertNil(unknown.daysRemaining())
 		XCTAssertFalse(unknown.isExpired(at: .distantFuture))
@@ -151,7 +151,7 @@ final class BundleSignatureTests: XCTestCase {
 		XCTAssertEqual(certificates.count, 1)
 
 		let der = try XCTUnwrap(certificates.first)
-		XCTAssertEqual(SigningIdentity.fingerprint(of: der), expectedFingerprint)
+		XCTAssertEqual(ParsedSigningIdentity.fingerprint(of: der), expectedFingerprint)
 		XCTAssertEqual(der, certificateDER)
 	}
 
@@ -262,7 +262,7 @@ final class BundleSignatureTests: XCTestCase {
 	// MARK: Match
 
 	func testTheSameCertificateMatches() throws {
-		let identity = try XCTUnwrap(SigningIdentity(certificateDER))
+		let identity = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
 		let match = SignerMatch.evaluate(bundle: [identity], selected: [identity], selectedLabel: "“Dev”")
 
 		guard case .same(let signer) = match else { return XCTFail("expected same") }
@@ -272,8 +272,8 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testADifferentCertificateIsAMismatch() throws {
-		let bundle = try XCTUnwrap(SigningIdentity(certificateDER))
-		let selected = SigningIdentity(fingerprint: String(repeating: "ab", count: 32), commonName: "Other")
+		let bundle = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
+		let selected = ParsedSigningIdentity(fingerprint: String(repeating: "ab", count: 32), commonName: "Other")
 
 		let match = SignerMatch.evaluate(bundle: [bundle], selected: [selected], selectedLabel: "“Other”")
 		guard case .different(let signer, let label) = match else { return XCTFail("expected different") }
@@ -287,8 +287,8 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testAChainThatContainsTheSelectedCertificateMatches() throws {
-		let signer = try XCTUnwrap(SigningIdentity(certificateDER))
-		let intermediate = SigningIdentity(fingerprint: String(repeating: "cd", count: 32), commonName: "CA")
+		let signer = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
+		let intermediate = ParsedSigningIdentity(fingerprint: String(repeating: "cd", count: 32), commonName: "CA")
 
 		let match = SignerMatch.evaluate(bundle: [signer, intermediate], selected: [intermediate], selectedLabel: "x")
 		XCTAssertFalse(match.isMismatch)
@@ -296,7 +296,7 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testNoCertificatesOnEitherSideIsUnknown() throws {
-		let identity = try XCTUnwrap(SigningIdentity(certificateDER))
+		let identity = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
 
 		XCTAssertFalse(SignerMatch.evaluate(bundle: [], selected: [identity], selectedLabel: "x").isMismatch)
 		XCTAssertFalse(SignerMatch.evaluate(bundle: [identity], selected: [], selectedLabel: "x").isMismatch)
@@ -362,7 +362,7 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testResolveReadsTheSignatureOfSignedApps() throws {
-		let identity = try XCTUnwrap(SigningIdentity(certificateDER))
+		let identity = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
 		let request = LibraryStatusStore.Request(
 			uuid: "uuid",
 			bundleIdentifier: "com.example.app",
@@ -394,7 +394,7 @@ final class BundleSignatureTests: XCTestCase {
 	}
 
 	func testSignatureRowsNameTheSignerAndItsExpiry() throws {
-		let identity = try XCTUnwrap(SigningIdentity(certificateDER))
+		let identity = try XCTUnwrap(ParsedSigningIdentity(certificateDER))
 		let status = LibraryAppStatus(installed: .installed, signature: .certificates([identity]))
 		let rows = status.signatureRows(certificateRow: "Matches")
 

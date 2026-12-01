@@ -111,7 +111,7 @@ enum ZsignEngine {
 			return .unreadableCertificate
 		}
 
-		let named = (profile.DeveloperCertificates ?? []).map { SigningIdentity.fingerprint(of: $0) }
+		let named = (profile.DeveloperCertificates ?? []).map { ParsedSigningIdentity.fingerprint(of: $0) }
         guard !named.isEmpty, named.contains(leafFingerprint) else {
 			return .certificateNotInProfile
 		}

@@ -56,8 +56,8 @@ enum SigningResolutionSession {
                     let path = component.id
                     let identifier = component.target.bundleIdentifier
                     let material = materials[candidate.id]
-                    let p12Digest = material.map { SigningIdentity.fingerprint(of: $0.p12Data) } ?? "missing"
-                    let profileDigest = material.map { SigningIdentity.fingerprint(of: $0.profileData) } ?? "missing"
+                    let p12Digest = material.map { ParsedSigningIdentity.fingerprint(of: $0.p12Data) } ?? "missing"
+                    let profileDigest = material.map { ParsedSigningIdentity.fingerprint(of: $0.profileData) } ?? "missing"
                     let identity: [String: Any] = ["path": path, "reference": candidate.identity.reference,
                         "certificate": candidate.identity.fingerprint, "p12": p12Digest]
                     let profile: [String: Any] = ["path": path, "digest": profileDigest]
@@ -73,10 +73,10 @@ enum SigningResolutionSession {
                         "p12": p12Digest, "entitlements": entitlementValue])
                 }
                 func digest(_ value: Any) throws -> String {
-                    SigningIdentity.fingerprint(of: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]))
+                    ParsedSigningIdentity.fingerprint(of: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]))
                 }
                 let bytes = try JSONSerialization.data(withJSONObject: ["components": bindings, "removals": removals.sorted(), "device": deviceBinding, "source": sourceFingerprint], options: [.sortedKeys])
-                authorization = .init(fingerprint: SigningIdentity.fingerprint(of: bytes), plannedRemovals: removals.sorted(),
+                authorization = .init(fingerprint: ParsedSigningIdentity.fingerprint(of: bytes), plannedRemovals: removals.sorted(),
                     sourceFingerprint: sourceFingerprint, componentFingerprint: try digest(componentBindings),
                     identityFingerprint: try digest(identityBindings), profileFingerprint: try digest(profileBindings),
                     requiredCapabilitiesFingerprint: try digest(capabilityBindings), deviceFingerprint: deviceBinding)
@@ -180,7 +180,7 @@ enum SigningResolutionSession {
                 }
                 assets[component.id] = .init(bundleIdentifier: component.target.bundleIdentifier,
                     certificateFingerprint: candidate.identity.fingerprint, teamIdentifier: candidate.profile.TeamIdentifier[0],
-                    profileDigest: SigningIdentity.fingerprint(of: material.profileData), entitlements: component.entitlements,
+                    profileDigest: ParsedSigningIdentity.fingerprint(of: material.profileData), entitlements: component.entitlements,
                     platform: component.target.platform, deviceUDID: deviceUDID)
             }
             guard validUntil > Date() else { throw ProvisioningProfileParser.Failure.expired }
@@ -246,11 +246,11 @@ enum SigningResolutionSession {
             try Task.checkCancellation()
             do {
                 let data = try CertificateInputReader.read(url)
-                let digest = SigningIdentity.fingerprint(of: data)
+                let digest = ParsedSigningIdentity.fingerprint(of: data)
                 if profiles[digest] != nil { continue }
                 let profile = try ProvisioningProfileParser.parse(data, now: now)
                 profiles[digest] = .init(profile: profile, data: data, digest: digest,
-                    certificateFingerprints: Set((profile.DeveloperCertificates ?? []).map { SigningIdentity.fingerprint(of: $0) }))
+                    certificateFingerprints: Set((profile.DeveloperCertificates ?? []).map { ParsedSigningIdentity.fingerprint(of: $0) }))
             } catch { notices.append(url.lastPathComponent + ": " + error.localizedDescription) }
         }
         for input in inventory {
@@ -324,7 +324,7 @@ enum SigningResolutionSession {
                     expiration: min(candidate.profile.ExpirationDate, candidate.identity.notAfter ?? .distantPast))
             }.sorted { $0.id < $1.id }
         }
-        let deviceBinding = SigningIdentity.fingerprint(of: Data((deviceUDID ?? "no-target-device-evidence").utf8))
+        let deviceBinding = ParsedSigningIdentity.fingerprint(of: Data((deviceUDID ?? "no-target-device-evidence").utf8))
         return Resolved(resolution: resolution, materials: materials, notices: Array(Set(notices)).sorted(),
             removals: removals.sorted(), choices: choices, preferences: options.componentSigningPreferences ?? [:], deviceBinding: deviceBinding, sourceFingerprint: sourceFingerprint)
     }
