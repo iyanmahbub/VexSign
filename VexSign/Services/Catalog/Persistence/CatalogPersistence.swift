@@ -1,8 +1,5 @@
-// MARK: - Catalog persistence
-//
-// Uses the existing `EcosystemDatabase` (WAL SQLite) instead of adding a second
-// database. Snapshots are written atomically after validation, so an interrupted
-// refresh cannot leave a partially replaced catalog behind.
+//  CatalogPersistence.swift
+//  VexSign
 
 import Foundation
 

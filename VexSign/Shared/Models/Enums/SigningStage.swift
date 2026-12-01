@@ -1,3 +1,6 @@
+//  SigningStage.swift
+//  VexSign
+
 import Foundation
 
 /// Stable persisted stage identifiers. Append only; never rename the raw values.

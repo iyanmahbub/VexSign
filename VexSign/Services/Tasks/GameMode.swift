@@ -1,15 +1,5 @@
-//
 //  GameMode.swift
 //  VexSign
-//
-//  Game Mode keeps VexSign off the network while you are playing: downloads are refused
-//  (new ones and paused ones), the scheduled automation pass is skipped, and whatever is
-//  already in the Library is left alone. It is deliberately a *pause*, not a queue — nothing
-//  is fetched in the background "because Game Mode was on", which is the whole point.
-//
-//  This is the app-side half of the feature. The other half is `Options.gameMode` on the
-//  signing screen, which stamps `GCSupportsGameMode` into a *signed* app's Info.plist.
-//
 
 import Foundation
 import UIKit

@@ -1,14 +1,5 @@
-//
 //  NotificationPreferences.swift
 //  VexSign
-//
-//  Persisted, typed preferences for notifications VexSign posts itself.
-//
-//  These are separate from the system's authorization switch: a user can allow
-//  notifications in iOS and still not want download progress or maintenance
-//  summaries. Every poster checks the matching topic before calling the
-//  notification service, so turning a switch off really stops the requests.
-//
 
 import Foundation
 import NimbleExtensions

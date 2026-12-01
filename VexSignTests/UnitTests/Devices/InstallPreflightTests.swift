@@ -1,10 +1,5 @@
-//
 //  InstallPreflightTests.swift
-//  VexSignTests
-//
-//  the install-method preflight names the missing prerequisite before the install, instead
-//  of letting it fail later with a socket error. The evaluation is pure, so it is tested here.
-//
+//  VexSign
 
 import Foundation
 import IDeviceSwift

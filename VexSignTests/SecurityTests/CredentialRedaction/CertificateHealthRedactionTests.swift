@@ -1,12 +1,5 @@
-//
 //  CertificateHealthRedactionTests.swift
-//  VexSignTests
-//
-//  Covers the shareable redacted certificate health card: it must keep the
-//  operational facts reviewers need (OCSP status, expiries, device scope,
-//  entitlement names) while never carrying profile payloads, entitlement
-//  values, bundle identifiers, team identifiers, or device UDIDs.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

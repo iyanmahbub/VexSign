@@ -1,25 +1,5 @@
-//
 //  RuntimeCapabilityReport.swift
 //  VexSign
-//
-//  What this build can do with an embedded runtime, in one place.
-//
-//  The answers already existed as three independent booleans — `isGuestBuild`,
-//  `isPrimaryHost` and `VEXEmbeddedRuntimeAvailable()` — read from whichever view needed
-//  one of them. A diagnostics export could not say which execution layout the user was
-//  running, and "guest keychain hooks are off in this build" was nowhere written down:
-//  it was knowledge held in a prose guide; the report is the maintained form.
-//
-//  This type does not add state. It derives a report from those same flags plus the
-//  injected facts a test can supply, and it is the single place that answers "can this
-//  build do X". `EmbeddedContainerRuntime.supportsScheduledGuestTasks` now reads it, so
-//  the boolean and the report cannot disagree.
-//
-//  Nothing here is a promise about the host: `available` means this build reaches the
-//  host entry point, not that the host accepted, ran, or signed anything. Execution
-//  evidence lives in `ContainerGuestState`, which distinguishes `unknown` from
-//  `imported` for exactly that reason.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,20 +1,5 @@
-//
 //  MachOInspector.swift
 //  VexSign
-//
-//  Structured, read-only Mach-O reporting for the files an IPA actually carries.
-//
-//  `MachOReader` answers one question (which dylibs does this binary load) and
-//  `ExecutablePreflight` answers another (is this slice signed-incompatible), both with a
-//  deliberately small, total result. This type answers the question the explorer and the
-//  signing sheet ask: what *is* this binary — which architectures, what minimum system,
-//  which libraries and search paths, is it encrypted, does it still carry a code signature —
-//  and what about it deserves the user's attention.
-//
-//  Everything here is bounds-checked and side-effect free. Parsing never mutates, never
-//  allocates proportional to a declared size, and returns typed diagnostics instead of
-//  throwing, because a malformed binary is a fact to display rather than a reason to fail.
-//
 
 import Foundation
 import NimbleExtensions

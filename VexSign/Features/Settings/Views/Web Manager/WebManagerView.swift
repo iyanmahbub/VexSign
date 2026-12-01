@@ -1,9 +1,5 @@
-//
 //  WebManagerView.swift
 //  VexSign
-//
-//  Controls the Web Manager server: TLS-protected upload page + WebDAV mount.
-//
 
 import SwiftUI
 import NimbleViews

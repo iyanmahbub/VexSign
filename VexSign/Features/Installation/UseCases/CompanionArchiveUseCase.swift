@@ -1,3 +1,6 @@
+//  CompanionArchiveUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Preparing a companion file neither signs it nor proves installation/import.

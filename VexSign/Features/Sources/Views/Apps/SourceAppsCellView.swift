@@ -1,9 +1,6 @@
-//
 //  SourceAppsCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
+
 import SwiftUI
 import AltSourceKit
 import NimbleViews
@@ -13,10 +10,10 @@ import NimbleExtensions
 
 struct SourceAppsCellView: View {
 	@AppStorage("VexSign.storeCellAppearance") private var _storeCellAppearance: Int = 0
-	
+
 	var source: ASRepository
 	var app: ASRepository.App
-	
+
 	var body: some View {
 		VStack {
 			HStack(spacing: 2) {
@@ -38,7 +35,7 @@ struct SourceAppsCellView: View {
 				}
 				DownloadButtonView(app: app, originURL: source.sourceURL)
 			}
-			
+
 			if _storeCellAppearance != 0,
 			   let desc = app.localizedDescription {
 				Text(desc)
@@ -49,22 +46,22 @@ struct SourceAppsCellView: View {
 			}
 		}
 	}
-	
+
 	static func appDescription(app: ASRepository.App) -> String {
 		let optionalComponents: [String?] = [
 			app.currentVersion,
 			app.currentDescription ?? .localized("An awesome application")
 		]
-		
+
 		let components: [String] = optionalComponents.compactMap { value in
 			guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines),
 				  !trimmed.isEmpty else {
 				return nil
 			}
-			
+
 			return trimmed
 		}
-		
+
 		return components.joined(separator: " • ")
 	}
 }

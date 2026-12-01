@@ -1,15 +1,5 @@
-//
 //  TweakFolderRules.swift
 //  VexSign
-//
-//  The two rules behind tweak folders, lifted out of `TweakManager`.
-//
-//  Both were private methods on an `ObservableObject` that reads and writes three JSON files on
-//  first use, so neither could be tested without a file system and a published object: the
-//  collision suffix that keeps two folders distinguishable, and the rule that deleting a folder
-//  never deletes a tweak. They are string and array functions, so they live here and
-//  `TweakFolderRulesTests` exercises them directly.
-//
 
 import Foundation
 

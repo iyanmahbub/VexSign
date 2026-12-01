@@ -1,3 +1,6 @@
+//  SigningRegressionFixture.swift
+//  VexSign
+
 import Foundation
 @testable import VexSign
 

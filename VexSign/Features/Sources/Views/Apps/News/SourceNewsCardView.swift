@@ -1,9 +1,5 @@
-//
 //  SourceNewsCardView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -13,14 +9,14 @@ import NimbleViews
 // MARK: - View
 struct SourceNewsCardView: View {
 	var new: ASRepository.News
-	
+
 	// MARK: Body
 	var body: some View {
 		ZStack(alignment: .bottomLeading) {
 			let placeholderView = {
 				Color.gray.opacity(0.2)
 			}()
-			
+
 			if let iconURL = new.imageURL {
 				LazyImage(url: iconURL) { state in
 					if let image = state.image {
@@ -36,7 +32,7 @@ struct SourceNewsCardView: View {
 			} else {
 				placeholderView
 			}
-			
+
 			LinearGradient(
 				gradient: Gradient(colors: [.black.opacity(0.8), .clear]),
 				startPoint: .bottom,
@@ -51,7 +47,7 @@ struct SourceNewsCardView: View {
 					.frame(maxHeight: .infinity, alignment: .bottom)
 			)
 			.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-			
+
 			Text(new.title)
 				.font(.headline)
 				.foregroundColor(.white)

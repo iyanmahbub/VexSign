@@ -1,9 +1,6 @@
-//
 //  SourcesView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 10.04.2025.
-//
+
 import AltSourceKit
 import SwiftUI
 import NimbleViews

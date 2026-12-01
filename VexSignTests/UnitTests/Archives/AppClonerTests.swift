@@ -1,11 +1,5 @@
-//
 //  AppClonerTests.swift
-//  VexSignTests
-//
-//  Cloning copies an app's bundle and registers a new library entry. The guards
-//  below run before any data is written: a clone of an app that is not on disk
-//  must fail loudly and leave nothing behind, rather than registering an empty row.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

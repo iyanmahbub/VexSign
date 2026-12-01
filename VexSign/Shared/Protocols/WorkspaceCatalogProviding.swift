@@ -1,3 +1,6 @@
+//  WorkspaceCatalogProviding.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

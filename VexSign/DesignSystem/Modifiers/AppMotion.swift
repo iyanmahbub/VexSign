@@ -1,9 +1,5 @@
-//
 //  AppMotion.swift
 //  VexSign
-//
-//  Created by VexSign Team on 22.11.2026.
-//
 
 import SwiftUI
 import UIKit

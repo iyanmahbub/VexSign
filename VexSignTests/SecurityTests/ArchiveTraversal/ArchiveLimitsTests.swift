@@ -1,12 +1,5 @@
-//
 //  ArchiveLimitsTests.swift
-//  VexSignTests
-//
-//  The archive-wide pass now has explicit bounds instead of two fixed numbers: one entry can no
-//  longer be arbitrarily large, a path can no longer be arbitrarily deep, and an entry whose
-//  expansion is out of proportion to its compressed size is rejected. Each test lowers one bound
-//  and proves it fires, so no fixture has to be gigabytes to prove the rule.
-//
+//  VexSign
 
 import Foundation
 import XCTest

@@ -1,20 +1,5 @@
-//
 //  RenewalScheduleLocalization.swift
 //  VexSign
-//
-//  Words for the renewal schedule. Same shape as
-//  `CertificateStatusLocalization.swift`: the domain type carries the decision, the
-//  platform layer carries the English, and the two cannot drift because this is the only
-//  place the strings exist.
-//
-//  Wording rules, matching the rest of the app:
-//
-//    * Always state the deadline and the consequence. Never "expiring soon".
-//    * Never claim a renewal happened. `blocked` says a person has to act; it does not say
-//      work was queued.
-//    * "Signed app" is the subject, because the user cares about the app that stops
-//      launching, not about a provisioning profile they never see.
-//
 
 import Foundation
 import NimbleExtensions

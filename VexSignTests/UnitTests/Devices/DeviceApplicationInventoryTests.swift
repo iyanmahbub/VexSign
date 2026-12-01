@@ -1,4 +1,6 @@
-// Synthetic native-result validation only. No FFI/device or installation acceptance.
+//  DeviceApplicationInventoryTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 import os

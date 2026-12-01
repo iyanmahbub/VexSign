@@ -1,11 +1,5 @@
-//
 //  TweakRepositoryView.swift
 //  VexSign
-//
-//  Add and refresh user-supplied tweak feeds without treating remote content as
-//  trusted code. Downloads are HTTPS-only and each file is still shown in the
-//  normal Tweak Manager before it can be selected for signing.
-//
 
 import SwiftUI
 import UIKit

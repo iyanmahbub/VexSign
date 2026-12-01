@@ -1,12 +1,5 @@
-//
 //  SelfReplacementPolicyTests.swift
-//  VexSignTests
-//
-//  "Reinstall" used to be a button that could not work in any configuration: every remote route
-//  was refused, correctly, and nothing else existed. The route that does work needs no remote
-//  party — sign the release here, serve it here, let iOS replace the bundle — and its conditions
-//  are one pure question. These tests are that question.
-//
+//  VexSign
 
 import Foundation
 import XCTest

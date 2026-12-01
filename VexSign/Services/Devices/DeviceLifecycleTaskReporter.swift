@@ -1,8 +1,5 @@
-// MARK: - Lifecycle task reporting
-//
-// The unified task center remains the only task owner. Device services speak to it through a
-// narrow ID-based port, so no mutable UnifiedTask reference escapes into presentation code or
-// across actor boundaries.
+//  DeviceLifecycleTaskReporter.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

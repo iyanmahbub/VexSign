@@ -1,3 +1,6 @@
+//  WorkspaceQuery.swift
+//  VexSign
+
 import SwiftUI
 
 /// A presentation-only projection, not a persistence query. The environment model

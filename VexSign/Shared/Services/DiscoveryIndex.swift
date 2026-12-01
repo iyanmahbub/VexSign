@@ -1,3 +1,6 @@
+//  DiscoveryIndex.swift
+//  VexSign
+
 import Foundation
 
 struct DiscoveryApp: Codable, Identifiable, Hashable, Sendable {

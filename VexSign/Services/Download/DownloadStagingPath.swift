@@ -1,3 +1,6 @@
+//  DownloadStagingPath.swift
+//  VexSign
+
 import Foundation
 
 /// Produces a unique, single-component path for an untrusted server filename.

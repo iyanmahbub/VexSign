@@ -1,3 +1,6 @@
+//  DirectPackageInstallationAdapter.swift
+//  VexSign
+
 import Foundation
 
 /// Reuses the authoritative import/installation pipelines. The adapter retains

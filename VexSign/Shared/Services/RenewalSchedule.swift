@@ -1,26 +1,5 @@
-//
 //  RenewalSchedule.swift
 //  VexSign
-//
-//  When a signed app must be re-signed, and whether that is a thing this device can do.
-//
-//  The rule this file exists for: a free Apple Account profile lasts seven days. iOS
-//  stops launching the app the moment it lapses, and the user finds out by tapping the
-//  icon. Every other part of the app knows whether a certificate is healthy; none of them
-//  knew when the app itself stops working.
-//
-//  Two deliberate refusals, both because this app is trusted with signed code:
-//
-//    * A renewal is never "due" without a date behind it. A credential with no readable
-//      expiry produces `unknown`, not a guess, because an invented date either panics the
-//      user or (worse) hides a real lapse.
-//    * A renewal that cannot be performed here is never reported as scheduled work. The
-//      status `blocked` says a human has to act; it does not pretend something was queued.
-//
-//  Pure: no clock, no file, no network, and Foundation only. Human-facing text lives in
-//  `Platform/VexSign/System/Localization/RenewalScheduleLocalization.swift`, as it does for every
-//  other domain status in this app.
-//
 
 import Foundation
 

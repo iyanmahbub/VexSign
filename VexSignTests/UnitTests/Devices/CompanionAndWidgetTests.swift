@@ -1,14 +1,5 @@
-//
 //  CompanionAndWidgetTests.swift
-//  VexSignTests
-//
-//  Covers the pure logic behind the new surfaces: the repository widget payload
-//  (shared with the widget extension), the companion wire format the Apple TV /
-//  Vision Pro / Watch apps speak, and the App Intent entities' resolution rules.
-//
-//  Everything here is pure — no network, no device, no Core Data writes — so it
-//  runs on any host.
-//
+//  VexSign
 
 import Foundation
 import Security

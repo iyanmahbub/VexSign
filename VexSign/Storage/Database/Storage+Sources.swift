@@ -1,9 +1,5 @@
-//
 //  Storage+Sources.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 12.04.2025.
-//
 
 import CoreData
 import AltSourceKit
@@ -16,7 +12,7 @@ extension Storage {
 		let request: NSFetchRequest<AltSource> = AltSource.fetchRequest()
 		return fetchOnQueue(request)
 	}
-	
+
 	func addSource(
 		_ url: URL,
 		name: String? = "Unknown",
@@ -46,14 +42,14 @@ extension Storage {
 				return
 			}
 		}
-		
+
 		let new = AltSource(context: context)
 		new.name = name
 		new.date = Date()
 		new.identifier = identifier
 		new.sourceURL = url
 		new.iconURL = iconURL
-		
+
 		do {
 			if !deferSave {
 				try context.save()
@@ -65,7 +61,7 @@ extension Storage {
 			completion(error)
 		}
 	}
-	
+
 	func addSource(
 		_ url: URL,
 		repository: ASRepository,
@@ -110,7 +106,7 @@ extension Storage {
 				}
 			)
 		}
-		
+
 		saveContext()
 		if addedAny {
 			Task { await AnalyticsStore.shared.record(.repositoriesAdded) }

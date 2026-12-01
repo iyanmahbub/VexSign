@@ -1,9 +1,5 @@
-//
 //  Storage+Shared.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 17.04.2025.
-//
 
 import CoreData
 import OSLog
@@ -22,12 +18,12 @@ extension Storage {
 		? FileManager.default.signed(uuid)
 		: FileManager.default.unsigned(uuid)
 	}
-	
+
 	func getAppDirectory(for app: AppInfoPresentable) -> URL? {
 		guard let url = getUuidDirectory(for: app) else { return nil }
 		return FileManager.default.getPath(in: url, for: "app")
 	}
-	
+
 	/// - Returns: false when the row survives the delete, so a caller can say so instead of
 	///   leaving the user with a tap that did nothing.
 	@discardableResult

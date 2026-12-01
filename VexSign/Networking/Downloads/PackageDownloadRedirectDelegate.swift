@@ -1,11 +1,5 @@
-//
 //  PackageDownloadRedirectDelegate.swift
 //  VexSign
-//
-//  Shared redirect delegate for URLSession transfers of untrusted package files.
-//  Enforces the package size cap mid-stream and refuses TLS downgrades on
-//  redirect. The URL policy itself lives in Security (Policies); this is the
-//  transport half of that policy.
 
 import Foundation
 

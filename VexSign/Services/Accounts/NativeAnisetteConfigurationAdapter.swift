@@ -1,3 +1,6 @@
+//  NativeAnisetteConfigurationAdapter.swift
+//  VexSign
+
 import Foundation
 import NativeSigning
 

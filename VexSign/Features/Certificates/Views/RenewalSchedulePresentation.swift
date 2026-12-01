@@ -1,20 +1,5 @@
-//
 //  RenewalSchedulePresentation.swift
 //  VexSign
-//
-//  The bridge between the stored certificate list and `RenewalPlanner`.
-//
-//  Why this exists as its own file: three different screens will want the same answer
-//  ("is this credential about to stop signing, and can it be fixed here?"), and the
-//  previous behaviour — a bare `expiration < 7 days` check in the header and an
-//  `isExpiringSoon` flag inside `NativeSigningManager` — gave three opinions about the
-//  same certificate. Everything now routes through `RenewalPlanner` so the row, the
-//  header and the background pass cannot disagree.
-//
-//  This is presentation, not domain: it may import SwiftUI for the pill colour. The
-//  renewal path is a value supplied by the owning source; this layer does not reach into
-//  account or signing-engine singletons.
-//
 
 import SwiftUI
 import NimbleViews

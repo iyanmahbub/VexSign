@@ -1,14 +1,5 @@
-//
 //  CertificateImportDiagnosis.swift
 //  VexSign
-//
-//  The reasons a certificate pair can be rejected beyond the parser's own
-//  vocabulary: an empty file, a profile that names no certificate, a `.p12` that
-//  belongs to another identity, and an expired profile that was authenticated.
-//
-//  These exist so a failed import names one cause and one next step instead of
-//  asking the user to re-check the password, which was usually not the problem.
-//
 
 import Foundation
 import NimbleExtensions

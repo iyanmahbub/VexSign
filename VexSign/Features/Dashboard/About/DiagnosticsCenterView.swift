@@ -1,7 +1,5 @@
-//
 //  DiagnosticsCenterView.swift
-//  VexSign — Unified Diagnostics & Health Center
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

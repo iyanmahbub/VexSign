@@ -1,5 +1,6 @@
-// Guided bootstrap, in the existing Installation / Tunnel navigation.
-// All advanced actions use the same PairingBridge/storage/native owners.
+//  TunnelView.swift
+//  VexSign
+
 import SwiftUI
 import NimbleViews
 import NimbleExtensions

@@ -1,23 +1,5 @@
-//
 //  SigningRecordIdentity.swift
 //  VexSign
-//
-//  Which recorded signing runs describe one library copy.
-//
-//  A signing run has two identities, and they belong to different copies:
-//
-//    * the copy it was started from - its input, recorded as the task's `subjectID`;
-//    * the copy it produced - its output, recorded as `context.artifactID` once it completes.
-//
-//  Library details looked a run up by `subjectID` alone and called it the "last recorded signing
-//  result". For a signed copy that answers the wrong question. The run that produced the copy was
-//  never found, because its subject was the copy it started from; and a later re-sign that failed
-//  was found and shown as this copy's result, although a failed run never touches the copy it
-//  started from. A valid signed copy therefore read "Failed".
-//
-//  The rule lives here, away from the task center and the views, so it can be tested without
-//  either.
-//
 
 import Foundation
 

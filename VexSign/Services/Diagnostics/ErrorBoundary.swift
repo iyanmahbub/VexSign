@@ -1,3 +1,6 @@
+//  ErrorBoundary.swift
+//  VexSign
+
 import Foundation
 
 /// Centralized boundary for translating domain, network, security, and OS errors into

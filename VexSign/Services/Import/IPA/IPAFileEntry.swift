@@ -1,10 +1,5 @@
-//
 //  IPAFileEntry.swift
 //  VexSign
-//
-//  One row in the IPA Explorer: a file or folder inside an IPA's `Payload/…app` tree, plus the
-//  type detection that decides how it opens (plist editor, text editor, image viewer, info view).
-//
 
 import Foundation
 import SwiftUI

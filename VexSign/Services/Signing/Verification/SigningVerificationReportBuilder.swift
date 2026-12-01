@@ -1,15 +1,5 @@
-//
 //  SigningVerificationReportBuilder.swift
 //  VexSign
-//
-//  Converts the verifier's own report, plus display-only public metadata from
-//  the bundle it just checked, into the bounded value persisted on the task.
-//
-//  This builder runs only after `SignatureVerifier.Report.requireVerified()`
-//  has accepted the output. A failure here can degrade the display fields, but
-//  it can never manufacture a verification verdict: `verdict` always comes from
-//  the verifier's own report.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  BatchSigningAdapter.swift
+//  VexSign
+
 import Foundation
 import UIKit
 import Combine

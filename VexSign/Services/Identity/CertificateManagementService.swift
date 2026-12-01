@@ -1,10 +1,5 @@
-//
 //  CertificateManagementService.swift
 //  VexSign
-//
-//  Certificate import, PKCS#12 verification, pairing file validation/installation,
-//  and controlled certificate export.
-//
 
 import Foundation
 import UIKit

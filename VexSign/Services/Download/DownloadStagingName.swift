@@ -1,3 +1,6 @@
+//  DownloadStagingName.swift
+//  VexSign
+
 import Foundation
 
 /// Concurrent downloads never share a destination, even when servers suggest the same filename.

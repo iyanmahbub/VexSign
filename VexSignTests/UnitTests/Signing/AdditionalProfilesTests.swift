@@ -1,10 +1,5 @@
-//
 //  AdditionalProfilesTests.swift
-//  VexSignTests
-//
-//  Per-bundle provisioning profiles: which nested bundle gets which profile, and how that
-//  changes what preflight reports as uncovered.
-//
+//  VexSign
 
 import Foundation
 import XCTest

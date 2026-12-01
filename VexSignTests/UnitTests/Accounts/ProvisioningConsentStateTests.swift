@@ -1,14 +1,5 @@
-//
 //  ProvisioningConsentStateTests.swift
-//  VexSignTests
-//
-//  The provisioning flow used to keep six approval booleans in `@State` across two
-//  view files, and the rule that decided whether it could submit lived inside a
-//  `.disabled(…)` expression. Nothing could test it, and the screen offered no
-//  sentence when it was disabled. These tests are the table that used to be
-//  unreachable: what counts as complete, what a reset clears, and which reason the
-//  button reports first.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

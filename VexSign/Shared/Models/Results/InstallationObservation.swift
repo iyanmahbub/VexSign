@@ -1,3 +1,6 @@
+//  InstallationObservation.swift
+//  VexSign
+
 import Foundation
 
 /// Rendering facts projected from the authoritative installer. The only installed

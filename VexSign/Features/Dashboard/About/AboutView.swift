@@ -1,10 +1,5 @@
-//
 //  AboutView.swift
 //  VexSign
-//
-//  A compact About screen: identity, version,
-//  capabilities, and useful links. Detailed diagnostics stay in Settings.
-//
 
 import SwiftUI
 import NimbleViews

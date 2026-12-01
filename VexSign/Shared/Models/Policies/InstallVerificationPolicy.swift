@@ -1,20 +1,5 @@
-//
 //  InstallVerificationPolicy.swift
 //  VexSign
-//
-//  How often, and how many times, the device is asked whether an install landed.
-//
-//  Verification used to ask once a second until its deadline, and gave every lookup one second
-//  to answer. Two things followed. A lookup that needed longer than a second was abandoned every
-//  time, so a device that was merely slow looked exactly like a device that hides the answer.
-//  And nothing said how many times the device had been asked, so "Verifying installation" on
-//  screen could not be told apart from a check that had stopped running.
-//
-//  The policy is a schedule and nothing else: a pause that grows between checks, a lookup timeout
-//  that grows with it, and a count of checks that cannot be exceeded. It holds no evidence and
-//  reaches no verdict. `InstallConfirmation` still decides what a reading means, and when time
-//  is up.
-//
 
 import Foundation
 

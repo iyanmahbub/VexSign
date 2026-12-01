@@ -1,9 +1,5 @@
-//
 //  Presentation.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import UIKit
 import NimbleExtensions

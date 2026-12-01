@@ -1,9 +1,5 @@
-//
 //  MachOUtils.h
 //  VexSign
-//
-//  Created by VexSign Team on 12.06.2025.
-//
 
 @import Darwin;
 @import Foundation;

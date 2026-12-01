@@ -1,3 +1,6 @@
+//  CertificateWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 struct CertificateWorkspaceState {

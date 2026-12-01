@@ -1,11 +1,5 @@
-//
 //  CertificateVaultModel.swift
 //  VexSign
-//
-//  UI state for the vault. The model never parses a PKCS#12, profiles, Keychain
-//  data, or IPA bytes itself: it only reads security-scoped files through the
-//  vault and hands the results to the SwiftUI views.
-//
 
 import Foundation
 import SwiftUI

@@ -1,21 +1,5 @@
-//
 //  ProtectedFileAttributesTests.swift
-//  VexSignTests
-//
-//  Regression tests for the two simulator failures in #136.
-//
-//  `ProtectedCertificateFiles.migrate` applied `.protectionKey` with `setAttributes`. The iOS
-//  simulator has no data-protection classes, so that call is refused there — and because it
-//  runs *before* the first move, migration aborted with nothing copied:
-//
-//    testPartialCertificateMigrationCanResumeWithoutOverwrite  → destination/a.p12 missing
-//    testDirectoryFailureReportsWarningAndRetainsOriginalBytes → fell back to the legacy URL
-//
-//  The refusal is now tolerated (there is no protection class to set on that volume) while
-//  every other error still propagates, so a device cannot silently lose protection. The seam
-//  is injected here, which means these tests assert the policy on any host rather than
-//  depending on which filesystem the simulator happens to use.
-//
+//  VexSign
 
 import Foundation
 import XCTest

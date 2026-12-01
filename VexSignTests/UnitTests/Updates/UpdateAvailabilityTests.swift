@@ -1,10 +1,5 @@
-//
 //  UpdateAvailabilityTests.swift
 //  VexSign
-//
-//  Stable bundle identity, central version/build comparison, source
-//  availability, compatibility, dismissal and re-check after install.
-//
 
 import Foundation
 import XCTest

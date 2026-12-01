@@ -1,12 +1,5 @@
-//
 //  VaultCompatibility.swift
 //  VexSign
-//
-//  A pure, deterministic decision about one certificate/profile pair. It never
-//  signs, never talks to Apple, and never guesses missing metadata. An absent
-//  field produces `incomplete`; an unreadable app entitlement set produces
-//  `requiresAdditionalValidation`, never `compatible`.
-//
 
 import Foundation
 

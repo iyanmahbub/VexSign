@@ -1,11 +1,5 @@
-//
 //  Toast.swift
 //  VexSign
-//
-//  A tiny shared toast/HUD system. Call `Toast.success("…")` from anywhere; a single
-//  banner shows at the top of the window, queued (never stacked), de-duplicated, with
-//  optional haptics. Attach `.toastLayer()` once at the app root.
-//
 
 import SwiftUI
 import UIKit

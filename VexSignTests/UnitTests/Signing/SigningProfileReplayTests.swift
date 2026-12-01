@@ -1,16 +1,5 @@
-//
 //  SigningProfileReplayTests.swift
-//  VexSignTests
-//
-//  What a saved signing profile may hand to a later run.
-//
-//  "Re-sign with last settings", Update All and named presets all replay an `Options` snapshot.
-//  That snapshot used to include the URLs of tweak files staged for one sign in the temporary
-//  directory. The first run consumed those files, so every replay stopped in the Customize step
-//  with "no such file" - on a signed copy that was valid. Profiles written that way are already
-//  on users' devices, which is why the rule is applied when a profile is read as well as when it
-//  is saved.
-//
+//  VexSign
 
 import Foundation
 import XCTest

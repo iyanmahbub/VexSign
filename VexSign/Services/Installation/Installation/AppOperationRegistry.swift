@@ -1,3 +1,6 @@
+//  AppOperationRegistry.swift
+//  VexSign
+
 import Foundation
 import os
 import NimbleExtensions

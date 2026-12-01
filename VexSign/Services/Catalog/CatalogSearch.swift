@@ -1,8 +1,5 @@
-// MARK: - Unified catalog search
-//
-// Search is a pure, deterministic projection over validated snapshots. It never
-// invents popularity or ratings, and it preserves every source listing for a
-// bundle identifier instead of collapsing unrelated publishers.
+//  CatalogSearch.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

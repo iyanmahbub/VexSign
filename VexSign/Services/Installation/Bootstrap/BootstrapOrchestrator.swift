@@ -1,10 +1,5 @@
-// Guided computer-free bootstrap coordinator.
-//
-// The state machine lives in BootstrapJourney. This coordinator only drives the
-// two steps VexSign can perform itself on iOS 27+ (RPPairing host + a fresh
-// device identity query) through the existing PairingHostBridge/PairingBridge
-// owners. Account, signing and installation evidence is handed in by the
-// existing feature flows via recordHandoff(_:), never invented here.
+//  BootstrapOrchestrator.swift
+//  VexSign
 
 import Foundation
 import Combine

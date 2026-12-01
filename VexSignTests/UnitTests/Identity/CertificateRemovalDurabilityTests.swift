@@ -1,21 +1,5 @@
-//
 //  CertificateRemovalDurabilityTests.swift
-//  VexSignTests
-//
-//  What happens when deleting a certificate cannot delete its files.
-//
-//  A certificate's directory holds the imported `.p12` — its private key — and the profile.
-//  Removing the row is what tells the user the credential is gone from VexSign, so a file
-//  removal that fails silently leaves usable key material on disk behind a screen that says
-//  the certificate was deleted. These tests pin the two behaviours that make that safe:
-//
-//    1. the row is still deleted (a certificate that cannot be removed is worse), and
-//    2. the failing removal is recorded rather than swallowed.
-//
-//  The orphan semantics that make (1) recoverable — a folder with no row is a leftover, and
-//  an unreadable certificate list protects every folder — are already pinned by
-//  `StorageLibrarySnapshotTests` and are not duplicated here.
-//
+//  VexSign
 
 import CoreData
 import Combine

@@ -1,16 +1,5 @@
-//
 //  StabilityRegressionTests.swift
-//  VexSignTests
-//
-//  Regressions from the consolidated field report on issue #137 (VexSign 1.2.1, iOS 27.2.1).
-//
-//  The crash: `-[NSManagedObject valueForUndefinedKey:]` during a SwiftUI view update. Build
-//  1.2.1 (tag v1.2.1, e930ceb) contained exactly one string-keyed read of a managed object:
-//  `RepositoryRow` fell back to `source.value(forKey: "apps")` when a repository's catalogue was
-//  not loaded. `AltSource` has never had an `apps` attribute or relationship, so Core Data raised
-//  `NSUnknownKeyException` out of the row's body. The read is gone; these tests pin the two facts
-//  that made it fatal and the replacement.
-//
+//  VexSign
 
 import CoreData
 import CryptoKit

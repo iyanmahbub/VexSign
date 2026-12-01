@@ -1,18 +1,5 @@
-//
 //  BackupRestorePolicyTests.swift
-//  VexSignTests
-//
-//  The rules a restore applies before it writes anything, and the rules a backup applies to what
-//  it may carry.
-//
-//  Both existed as inline `if … continue` chains inside `BackupManager.restore` and a prefix test
-//  inside `makeBackup`, where nothing could assert them: the full path needs a decrypted container,
-//  the real app container and Core Data. These are the parts that are decided from booleans.
-//
-//  The settings policy is the one with a lasting consequence: a backup is a file the user keeps,
-//  copies and may restore on another install. Anything credential-shaped must never be inside one,
-//  and must never be written back into `UserDefaults` by a restore.
-//
+//  VexSign
 
 import Foundation
 import NimbleExtensions

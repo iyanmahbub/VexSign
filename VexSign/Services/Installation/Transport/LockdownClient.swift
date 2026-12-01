@@ -1,5 +1,6 @@
-// VexSign's adapter for an actual, short-lived device-service identity query.
-// A returned snapshot is point-in-time evidence, not a persistent live session.
+//  LockdownClient.swift
+//  VexSign
+
 import Foundation
 import IDeviceSwift
 

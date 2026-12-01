@@ -1,7 +1,5 @@
-//
 //  TelegramLinkParser.swift
 //  VexSign
-//
 
 import Foundation
 import UIKit

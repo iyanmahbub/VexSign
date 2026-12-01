@@ -1,3 +1,6 @@
+//  AnalyticsView.swift
+//  VexSign
+
 import SwiftUI
 import Charts
 import NimbleExtensions

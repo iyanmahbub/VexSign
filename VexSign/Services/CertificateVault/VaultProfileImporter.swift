@@ -1,11 +1,5 @@
-//
 //  VaultProfileImporter.swift
 //  VexSign
-//
-//  Converts an authenticated provisioning profile into a bounded, displayable
-//  inventory record. Parsing is delegated to the existing CMS verifier: an XML
-//  plist found in arbitrary bytes is never treated as a provisioned profile.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  SigningIdentityPolicyValues.swift
+//  VexSign
+
 import Foundation
 
 enum SigningIdentityPolicy {

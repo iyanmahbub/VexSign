@@ -1,7 +1,5 @@
-//
 //  ArchiveEngine.swift
 //  VexSign
-//
 
 import Foundation
 import ZIPFoundation

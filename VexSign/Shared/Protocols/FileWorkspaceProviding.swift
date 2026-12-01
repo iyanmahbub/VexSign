@@ -1,3 +1,6 @@
+//  FileWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 struct FileWorkspaceRoots {

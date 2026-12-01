@@ -1,3 +1,6 @@
+//  DownloadManager+Recovery.swift
+//  VexSign
+
 import Foundation
 import NimbleExtensions
 

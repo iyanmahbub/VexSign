@@ -1,14 +1,5 @@
-//
 //  NestedBundleAuditTests.swift
-//  VexSignTests
-//
-//  Tests for what the selected profile can do for the extensions inside an app.
-//
-//  The app trees here are built on disk — real `Info.plist` files, real directories — so the scan
-//  is exercised the way it runs on a device. The profiles are injected rather than parsed: a
-//  nested bundle's own `embedded.mobileprovision` cannot be produced without a CMS-signed profile,
-//  and the interesting logic is the comparison, not the decoder.
-//
+//  VexSign
 
 import Foundation
 import XCTest

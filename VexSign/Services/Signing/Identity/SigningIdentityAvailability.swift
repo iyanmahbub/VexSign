@@ -1,3 +1,6 @@
+//  SigningIdentityAvailability.swift
+//  VexSign
+
 import Foundation
 
 /// One answer to "is there an identity that could still be used to sign?"

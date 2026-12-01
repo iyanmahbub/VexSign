@@ -1,9 +1,5 @@
-//
 //  UIUserInterfaceStyle+cases.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 14.06.2025.
-//
 
 import UIKit
 import NimbleExtensions
@@ -12,7 +8,7 @@ extension UIUserInterfaceStyle: @retroactive CaseIterable {
 	public static var allCases: [UIUserInterfaceStyle] {
 		[.unspecified, .dark, .light]
 	}
-	
+
 	var label: String {
 		switch self {
 		case .unspecified: .localized("Default")

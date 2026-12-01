@@ -1,7 +1,5 @@
-//
 //  FavoritesAndAutoUpdatesSettingsView.swift
-//  VexSign — Favorites and Auto Updates Settings
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

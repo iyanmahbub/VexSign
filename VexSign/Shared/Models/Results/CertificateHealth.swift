@@ -1,3 +1,6 @@
+//  CertificateHealth.swift
+//  VexSign
+
 import Foundation
 
 struct CertificateHealth: Identifiable, Sendable {

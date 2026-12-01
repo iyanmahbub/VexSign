@@ -1,11 +1,5 @@
-//
 //  SigningVerificationReportTests.swift
-//  VexSignTests
-//
-//  The persisted verification report is user-facing evidence. It must stay
-//  bounded, must not carry engine secrets or private paths, and must never be
-//  invented from a stage or a finished run.
-//
+//  VexSign
 
 import Foundation
 import XCTest

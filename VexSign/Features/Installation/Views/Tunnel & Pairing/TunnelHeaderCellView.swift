@@ -1,16 +1,12 @@
-//
-//  TunnelHeaderView.swift
+//  TunnelHeaderCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 29.04.2025.
-//
 
 import SwiftUI
 import NimbleExtensions
 
 struct TunnelHeaderView: View {
 	@State var lastHeartbeatTime = Date()
-	
+
 	var body: some View {
 		HStack {
 			Text(.localized("Status"))
@@ -27,18 +23,18 @@ struct TunnelPulseRing: View {
 	private let _animationDuration = 10.0
 	private let _colorStartThreshold = 0.5
 	private let _colorTransitionDuration = 9.0
-	
+
 	@Binding var lastHeartbeat: Date
-	
+
 	var body: some View {
 		TimelineView(.animation) { timeline in
 			let timeSinceHeartbeat = timeline.date.timeIntervalSince(lastHeartbeat)
 			let progress = min(1.0, max(0.0, timeSinceHeartbeat / _animationDuration))
-			
+
 			let colorTransitionProgress = min(1.0,
 				max(0.0, (timeSinceHeartbeat - _colorStartThreshold) / _colorTransitionDuration)
 			)
-			
+
 			Circle()
 				.fill(Color(
 					red: colorTransitionProgress,

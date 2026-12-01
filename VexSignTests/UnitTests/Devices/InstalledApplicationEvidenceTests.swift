@@ -1,4 +1,6 @@
-// Synthetic state/receipt tests, never physical or Apple trust evidence.
+//  InstalledApplicationEvidenceTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 import IDeviceSwift

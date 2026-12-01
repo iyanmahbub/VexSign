@@ -1,8 +1,5 @@
-// MARK: - Isolated temporary storage for modification attempts
-//
-// Every staged package or configuration lives under a unique, owned directory.
-// The original IPA in the library is never written to. A failed or cancelled
-// attempt removes only what it created.
+//  InjectionWorkspace.swift
+//  VexSign
 
 import Foundation
 

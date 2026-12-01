@@ -1,3 +1,6 @@
+//  DownloadAdmission.swift
+//  VexSign
+
 import Foundation
 
 /// Admission result for a transfer request.

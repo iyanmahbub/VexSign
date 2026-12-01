@@ -1,3 +1,6 @@
+//  SigningResolutionSession.swift
+//  VexSign
+
 import Foundation
 import CoreFoundation
 import CryptoKit

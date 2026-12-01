@@ -1,3 +1,6 @@
+//  CompanionIPAStager.swift
+//  VexSign
+
 import Foundation
 
 /// Copies in bounded chunks so cancellation stops I/O and partial files are removed.

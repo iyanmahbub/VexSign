@@ -1,10 +1,5 @@
-/// Bridges the NativeSigning module's NativeAccountBackend with VexSign's
-/// main app workflows (UnifiedTaskCenter, OptionsManager, SigningProfileStore, etc.).
-///
-/// Experimental authentication, owner-bound inventory and receipt-bound
-/// certificate-store handoff. Mutations/key export require separate explicit
-/// approvals; strict CMS authentication is required. Signing/install remain ordinary
-/// user actions. Scoped unattended renewal is not connected.
+//  NativeSigningManager.swift
+//  VexSign
 
 import Foundation
 import Combine

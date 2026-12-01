@@ -1,6 +1,5 @@
-// MARK: - SigningMethod
-/// Represents the three distinct signing paths available in VexSign.
-/// Each path has different capabilities, limits, and requirements.
+//  SigningMethod.swift
+//  VexSign
 
 import Foundation
 import SwiftUI

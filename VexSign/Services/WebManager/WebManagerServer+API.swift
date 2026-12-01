@@ -1,33 +1,5 @@
-//
 //  WebManagerServer+API.swift
 //  VexSign
-//
-//  Automation surface on the existing Web Manager server: a small REST API next to
-//  the browser UI and WebDAV share. Everything is JSON unless it streams a file.
-//
-//      GET  /api/status     certificate state, library + update counts
-//      GET  /api/library    every app in the library the vault does not hide
-//      GET  /api/updates    apps a source has a newer version of
-//      POST /api/sign       upload an IPA, sign it with the default certificate,
-//                           stream the signed IPA back
-//      POST /api/cleanup    run the cleanup sweep, report the bytes reclaimed
-//      POST /api/widget     rewrite the Home Screen widget payload
-//
-//  Auth: the whole server sits behind the Basic-auth middleware when a password is
-//  configured, and `WebManagerSensitiveAccessMiddleware` adds a second gate to the
-//  endpoints that expose signing identity or destroy content (`/api/sign`, every
-//  `/api/certs*` route, every DELETE). There a configured API token is mandatory;
-//  without a token the route requires Basic auth, and is refused outright when the
-//  server runs without a password.
-//
-//  The App Lock is deliberately *not* part of that gate. Browsing the Web Manager
-//  from a computer is a normal thing to do while the phone sits locked on a desk,
-//  so this surface authenticates with its own password/token instead of the
-//  device-owner gesture. What the lock does cover is what a hidden app means:
-//  `GET /api/library`, `GET /api/updates`, the `/api/status` counts and the
-//  `/api/cleanup` report all leave hidden apps out, because the vault is only
-//  revealable with biometrics inside the app.
-//
 
 import Foundation
 import Vapor

@@ -1,9 +1,5 @@
-//
 //  ConditionalDownloadHeader.swift
 //  VexSign
-//
-//  Extracted from DownloadHeaderView.swift for maintainability.
-//
 
 import SwiftUI
 import Foundation
@@ -12,18 +8,18 @@ import NimbleExtensions
 struct ConditionalDownloadHeaderView: View {
     let downloads: [Download]
     @State private var viewState: HeaderState = .collapsed
-    
+
     static var sessionState: HeaderState? = nil
-    
+
     enum HeaderState: String, CaseIterable {
         case expanded
         case collapsed
         case minimized
     }
-    
+
     init(downloads: [Download]) {
         self.downloads = downloads
-        
+
         if let savedSessionState = Self.sessionState {
             _viewState = State(initialValue: savedSessionState)
         } else {
@@ -38,7 +34,7 @@ struct ConditionalDownloadHeaderView: View {
             }
         }
     }
-    
+
     var body: some View {
         if !downloads.isEmpty {
             VStack(spacing: 0) {
@@ -48,13 +44,13 @@ struct ConditionalDownloadHeaderView: View {
                         downloads: downloads,
                         viewState: $viewState
                     )
-                    
+
                 case .collapsed:
                     CollapsedConditionalHeader(
                         downloads: downloads,
                         viewState: $viewState
                     )
-                    
+
                 case .expanded:
                     ExpandedConditionalHeader(
                         downloads: downloads,
@@ -75,7 +71,7 @@ struct MinimizedConditionalHeader: View {
     @Binding var viewState: ConditionalDownloadHeaderView.HeaderState
     @State private var dragOffset: CGFloat = 0
     @StateObject private var model = DownloadsSummaryModel()
-    
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: model.summary.phase.icon)
@@ -94,9 +90,9 @@ struct MinimizedConditionalHeader: View {
                 .font(.caption.weight(.medium))
                 .foregroundColor(model.summary.phase == .paused ? .orange : .primary)
                 .contentTransition(.numericText())
-            
+
             Spacer()
-            
+
             Button {
                 viewState = .collapsed
                 ConditionalDownloadHeaderView.sessionState = .collapsed
@@ -179,14 +175,14 @@ struct CollapsedConditionalHeader: View {
                         .font(.caption.weight(.medium))
                         .lineLimit(1)
                 }
-                
+
                 Text(model.summary.detail)
                     .font(.caption2)
                     .foregroundColor(model.summary.phase.tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            
+
             Spacer()
 
             HStack(spacing: 8) {
@@ -200,7 +196,7 @@ struct CollapsedConditionalHeader: View {
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(Text(.localized("Minimize downloads")))
-                
+
                 Button {
                     viewState = .expanded
                     ConditionalDownloadHeaderView.sessionState = .expanded
@@ -291,7 +287,7 @@ struct ExpandedConditionalHeader: View {
             }
             .padding(.bottom, 4)
             .padding(.horizontal)
-            
+
             if downloads.count == 1, let firstDownload = downloads.first {
                 DownloadItemView(download: firstDownload)
                     .padding(.horizontal)

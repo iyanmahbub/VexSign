@@ -1,18 +1,5 @@
-//
 //  LogRedaction.swift
 //  VexSign
-//
-//  Masks what must not reach a log a user can share.
-//
-//  `FileLogger` writes to `Documents/Logs/vexsign.log`, which is exposed over USB file sharing and
-//  through the Web Manager, and it mirrors everything to OSLog. That stream carries engine output,
-//  request URLs and header lines verbatim — so a password typed into the signing sheet, or a bearer
-//  token sent to a repository, would sit there readable forever.
-//
-//  The rules are deliberately narrow. A pattern that fires on ordinary text hides the very thing a
-//  log is kept for, so nothing here matches a bare word: every rule needs a key, a header name,
-//  a URL's userinfo or a known private device/simulator container root before it acts.
-//
 
 import Foundation
 

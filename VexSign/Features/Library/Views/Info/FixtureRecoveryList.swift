@@ -1,3 +1,6 @@
+//  FixtureRecoveryList.swift
+//  VexSign
+
 import SwiftUI
 
 /// Entry metadata only: marker contents are not passed through navigation or shown here.

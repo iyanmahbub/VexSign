@@ -1,23 +1,5 @@
-//
 //  LibraryIntegrityAudit.swift
 //  VexSign
-//
-//  The invariants the library store has never declared, checked.
-//
-//  `Storage` stores a row and a directory per application, and the two are linked only by
-//  a `uuid` string. Nothing in the model enforces that the uuid is present, that two rows
-//  do not share one, or that the directory still exists. Core Data will happily keep a
-//  `Signed` row whose `certificate` was deleted, and the store has no unique constraint on
-//  `uuid`, so a duplicate is possible even though no current caller creates one.
-//
-//  None of that is visible until a user hits it — an app tile that opens an empty screen, a
-//  "sign" that fails on a missing bundle, a row whose identity nobody can name. This type
-//  reports those states without changing them: it is an audit, not a repair. Nothing here
-//  deletes, moves or rewrites a record, which is why it can run from a diagnostics export.
-//
-//  The export carries counts only. Row names, bundle identifiers and uuids stay on the
-//  device: a support bundle should not list what the user has installed.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  ProfileEntitlementAuthorization.swift
+//  VexSign
+
 import Foundation
 
 /// Authorization is typed and recursive. A profile is a capability ceiling, not

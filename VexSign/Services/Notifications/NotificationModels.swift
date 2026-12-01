@@ -1,12 +1,5 @@
-//
 //  NotificationModels.swift
 //  VexSign
-//
-//  Value types shared by every notification poster. A caller describes what
-//  happened in allow-listed fields; the service turns that into a request.
-//  Nothing here accepts a dictionary of arbitrary data, which is what keeps
-//  passwords, tokens and device identifiers out of lock-screen payloads.
-//
 
 import Foundation
 import UserNotifications

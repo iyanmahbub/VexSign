@@ -1,18 +1,5 @@
-//
 //  CleanupOperationGuardTests.swift
-//  VexSignTests
-//
-//  Cleanup and the files of an operation that is still running.
-//
-//  Signing and installation keep their work in the temporary directory. A cleanup pass that ran
-//  because one operation had finished cleared that directory for all of them: the others then
-//  stopped part-way on a file that had just been there. A pass that removed leftovers could do
-//  worse: a copy that is being produced is a folder with no row until it is registered, so its
-//  bundle was deleted just before the row that points at it was written.
-//
-//  A pass now asks whether anything is still running, and what is being produced. These tests
-//  pin both questions and what a pass does with the answers.
-//
+//  VexSign
 
 import Foundation
 import XCTest

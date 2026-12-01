@@ -1,7 +1,5 @@
-// MARK: - Injection filter evaluation
-//
-// Pure, deterministic decisions: which tweaks apply to which executable of an
-// application, and why. Malformed or absent filters never widen the target set.
+//  InjectionConfigurationEngine.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

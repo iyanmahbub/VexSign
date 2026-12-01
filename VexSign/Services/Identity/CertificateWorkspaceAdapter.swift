@@ -1,3 +1,6 @@
+//  CertificateWorkspaceAdapter.swift
+//  VexSign
+
 import Foundation
 import Combine
 import UserNotifications

@@ -1,15 +1,5 @@
-//
 //  InstallQueueTransitionTests.swift
-//  VexSignTests
-//
-//  The queue's transitions were the least covered part of it: `pause`/`resume`/`canSkip`
-//  appear in tests, `advance`, `activate`, `reconcileOnForeground` and `sheetDismissed`
-//  appeared in none. Those four need the shared singletons (`UnifiedTaskCenter`,
-//  `InstallQueueWindow`, `UIApplication.shared`) and a live `AppInstaller`, so they cannot be
-//  driven directly here — see `Makefile` (`make test`) for that gap and the seam
-//  it needs. What *is* pure is the method mapping every one of those branches keys off, and
-//  the preparation rule built on it; those are pinned below.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

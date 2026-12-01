@@ -1,21 +1,5 @@
-//
 //  BundleSignature.swift
 //  VexSign
-//
-//  Which certificate signed a stored bundle, read from the bundle itself.
-//
-//  A signed Mach-O ends in a code-signature superblob; inside it, slot `CSSLOT_SIGNATURESLOT`
-//  holds a CMS (PKCS#7) SignedData whose `certificates` set carries the signer's certificate.
-//  Reading it answers three questions the library could not answer before:
-//
-//    * is this app signed at all, or ad-hoc signed with no certificate (`noCertificates`);
-//    * which identity did the user actually keep (`ParsedSigningIdentity`, from the DER);
-//    * when does that identity expire, as opposed to whatever the `CertificatePair` row says.
-//
-//  This display reader reports the CMS's claimed signer, selected by SignerInfo,
-//  not by certificate SET order. Fresh output receives independent cryptographic
-//  verification in SignatureVerifier before it can enter the signed library.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,12 +1,5 @@
-//
 //  VexSignTVApp.swift
-//  VexSignTV
-//
-//  Apple TV companion. It is a *mirror*, not a signer: the television has no
-//  certificate, no storage for IPAs and no `installd`, so what it can genuinely
-//  do is show what the iPhone is doing — certificate countdown, library, pending
-//  updates — on a big screen, from the Web Manager the phone already runs.
-//
+//  VexSign
 
 import SwiftUI
 

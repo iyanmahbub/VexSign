@@ -1,3 +1,6 @@
+//  AnalyticsLocalization.swift
+//  VexSign
+
 import Foundation
 import NimbleExtensions
 

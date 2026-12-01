@@ -1,18 +1,5 @@
-//
 //  DER.swift
 //  VexSign
-//
-//  Just enough ASN.1 DER to answer "which certificate signed this bundle".
-//
-//  A code signature's CMS blob is DER, and the only thing VexSign needs out of it is the set of
-//  embedded certificates — plus, from each certificate, the subject's common name, the serial
-//  and the validity window. That is a small, well-bounded subset: definite lengths, one tag byte,
-//  and constructed elements that contain their children back to back.
-//
-//  Everything here reads bytes that came from a file a user imported, so every length is bounds
-//  checked, indefinite lengths are refused, and nothing recurses without a limit. A parser that
-//  crashes on a corrupt bundle would turn "cannot read the signature" into "cannot open the app".
-//
 
 import Foundation
 

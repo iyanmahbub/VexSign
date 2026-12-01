@@ -1,11 +1,5 @@
-//
 //  FileManager+documentsBackup.swift
 //  VexSign
-//
-//  The device-backup half of the Documents policy. `FileManager+documents.swift`
-//  is a preserved input from the migration and stays byte-identical, so the rule
-//  that decides which folders ride into an iCloud/iTunes backup lives here.
-//
 
 import Foundation
 

@@ -1,20 +1,5 @@
-//
 //  WebManagerTransferLimits.swift
 //  VexSign
-//
-//  What the Web Manager will accept, and what it will refuse before it fills the device.
-//
-//  `ServerApplicationFactory` sets `defaultMaxBodySize` (32 MB), but that caps *collected*
-//  bodies. Every upload route here streams — `POST /upload/:name`, WebDAV `PUT` and
-//  `POST /api/sign` all drain the body straight to disk so a 2 GB IPA never becomes a 2 GB
-//  allocation — and a streamed body does not consult that cap at all. Without the numbers
-//  below, "how much may a client write" had no answer: the app container grew until the
-//  volume was full, and then the database, the library store and every pending download
-//  failed too, for a reason that had nothing to do with them.
-//
-//  Both checks are pure functions so the arithmetic is testable without a socket, a
-//  simulator certificate or a nearly-full device.
-//
 
 import Foundation
 

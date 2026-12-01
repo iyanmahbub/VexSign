@@ -1,20 +1,5 @@
-//
 //  InstallEvidenceReportingTests.swift
-//  VexSignTests
-//
-//  Regressions from two field receipts (OTA, 1.2.1):
-//
-//    Verifying installation +4.9s → Failed +35.0s, evidence installation-evidence-unavailable
-//    Verifying installation +4.0s → Failed +34.1s, evidence installation-evidence-unavailable
-//
-//  Both are the 30s `unavailableEvidence` deadline. On modern iOS the private LaunchServices
-//  lookups are filtered, so `InstalledAppProbe` can return nil even when an app installed
-//  correctly. The timeout is deliberately unconfirmed, not proof of rejection; the UI still
-//  reports that it could not verify and tells the user to check before retrying.
-//
-//  Also covers the placeholder case: a placeholder is evidence iOS is still installing, so it
-//  must not be cut off by the short no-evidence deadline.
-//
+//  VexSign
 
 import Foundation
 import IDeviceSwift

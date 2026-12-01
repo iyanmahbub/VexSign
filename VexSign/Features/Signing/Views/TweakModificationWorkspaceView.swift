@@ -1,8 +1,5 @@
-// MARK: - Tweak modification workspace
-//
-// Every row below is backed by real package inspection, the real tweak library,
-// a deterministic plan or the signing pipeline's own verification report. No
-// progress value or success state is simulated here.
+//  TweakModificationWorkspaceView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews

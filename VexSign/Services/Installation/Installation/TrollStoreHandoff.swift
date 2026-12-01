@@ -1,23 +1,5 @@
-//
 //  TrollStoreHandoff.swift
 //  VexSign
-//
-//  The one place VexSign talks to TrollStore.
-//
-//  TrollStore deliberately registers no URL scheme of its own: since 1.3 it
-//  replaces Apple's `apple-magnifier` scheme so jailbreak detectors cannot spot
-//  it. `TrollStore/TSSceneDelegate.m` only acts on two shapes —
-//
-//      apple-magnifier://install?url=<IPA URL>
-//      apple-magnifier://enable-jit?bundle-id=<Bundle ID>
-//
-//  — and does nothing for any other host, including `trollstore://…`. On a
-//  device without TrollStore (or with its "URL Scheme" setting off) the same
-//  URL just opens Magnifier, so a hand-off must never be reported as success on
-//  `open` alone. Detection has the mirror-image problem: every iOS device
-//  answers `canOpenURL("apple-magnifier://")`, so that probe cannot be used to
-//  claim TrollStore is installed.
-//
 
 import Foundation
 import UIKit

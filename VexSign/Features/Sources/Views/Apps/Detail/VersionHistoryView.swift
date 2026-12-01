@@ -1,9 +1,5 @@
-//
 //  VersionHistoryView.swift
 //  VexSign
-//
-//  Created by Nagata Asami on 27/7/25.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -12,11 +8,11 @@ import NimbleExtensions
 // MARK: - VersionHistoryView
 struct VersionHistoryView: View {
 	@Environment(\.dismiss) var dismiss
-	
+
     let app: ASRepository.App
     let versions: [ASRepository.App.Version]
     var originURL: URL? = nil
-    
+
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 12) {
@@ -41,7 +37,7 @@ struct VersionHistoryView: View {
                             } label: {
                                 Label(version.version, systemImage: "arrow.down")
                             }
-                            
+
                             Button {
                                 UIPasteboard.general.string = downloadURL.absoluteString
                             } label: {
@@ -49,7 +45,7 @@ struct VersionHistoryView: View {
                             }
                         }
                     }
-                    
+
                     Divider().padding(.horizontal)
                 }
             }

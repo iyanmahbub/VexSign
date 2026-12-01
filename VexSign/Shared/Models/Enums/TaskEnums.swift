@@ -1,3 +1,6 @@
+//  TaskEnums.swift
+//  VexSign
+
 import Foundation
 
 enum UnifiedTaskKind: String, Codable, CaseIterable, Sendable {

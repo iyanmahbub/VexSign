@@ -1,3 +1,6 @@
+//  SigningInputValidation.swift
+//  VexSign
+
 import Foundation
 
 /// Validate files immediately before the native engine consumes them. UI preflight

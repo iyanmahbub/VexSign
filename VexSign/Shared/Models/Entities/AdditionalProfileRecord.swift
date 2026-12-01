@@ -1,3 +1,6 @@
+//  AdditionalProfileRecord.swift
+//  VexSign
+
 import Foundation
 
 struct AdditionalProfileRecord: Equatable, Identifiable {

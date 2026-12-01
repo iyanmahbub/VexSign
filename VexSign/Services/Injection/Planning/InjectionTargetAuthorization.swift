@@ -1,9 +1,5 @@
-// MARK: - Authorized target gate
-//
-// A structured modification plan carries explicit include/exclude rules. When
-// those rules are present, the signing engine asks this gate before it places
-// or injects anything. Absent or malformed rules select nothing: there is no
-// implicit "inject into every app" fallback.
+//  InjectionTargetAuthorization.swift
+//  VexSign
 
 import Foundation
 

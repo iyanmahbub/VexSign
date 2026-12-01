@@ -1,20 +1,5 @@
-//
 //  Certificate+PPQ.swift
 //  VexSign
-//
-//  PPQ / PPQLess classification for a certificate + provisioning profile pair.
-//
-//  Apple can revoke a sideloaded app the moment it queries the provisioning
-//  profile ("PPQ"). Whether that happens is decided by the profile, not by
-//  VexSign: development profiles are queryable, distribution-style profiles
-//  (Ad Hoc / In-House / App Store) are not. This file turns the decoded
-//  `.mobileprovision` into that answer so the UI can badge it and the signing
-//  options can gate JIT, which needs `get-task-allow` — a development-profile
-//  only entitlement.
-//
-//  Nothing here modifies the profile: signing still passes the untouched
-//  `.mobileprovision` to Zsign, so a PPQLess pair stays PPQLess.
-//
 
 import Foundation
 import SwiftUI

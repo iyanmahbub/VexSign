@@ -1,3 +1,6 @@
+//  SigningReadiness.swift
+//  VexSign
+
 import Foundation
 
 /// One approval policy shared by the checklist, action panel and review sheet.

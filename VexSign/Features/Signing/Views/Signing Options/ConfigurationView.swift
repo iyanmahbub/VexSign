@@ -1,9 +1,5 @@
-//
-//  SigningOptionsView.swift
+//  ConfigurationView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 15.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -15,7 +11,7 @@ struct ConfigurationView: View {
 	@AppStorage("VexSign.autoShowSigningLogs") private var _autoShowLogs: Bool = false
 	@State var isRandomAlertPresenting = false
 	@State var randomString = ""
-	
+
 	// MARK: Body
     var body: some View {
 		NBList(.localized("Signing Options")) {
@@ -78,7 +74,7 @@ extension ConfigurationView {
 			}
 		}
 	}
-	
+
 	@ViewBuilder
 	private func _randomMenuAlert() -> some View {
 		TextField(.localized("String"), text: $randomString)
@@ -87,7 +83,7 @@ extension ConfigurationView {
 				_optionsManager.options.ppqString = randomString
 			}
 		}
-		
+
 		Button(.localized("Cancel"), role: .cancel) {}
 	}
 }

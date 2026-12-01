@@ -1,6 +1,5 @@
-// Adapted from KorSign's ArchiveHandler.archive(compressForTransfer:).
-// Original file notice: Created by samara on 22.04.2025; KorSign contributors.
-// GNU GPL version 3; see LICENSE.
+//  ArchiveTransferPolicy.swift
+//  VexSign
 
 /// Pairing upload is often transport-bound. Use fast compression when a transfer
 /// would otherwise send an uncompressed IPA, without changing export preferences.

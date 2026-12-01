@@ -1,20 +1,5 @@
-//
 //  FeatureStatusRegistry.swift
 //  VexSign
-//
-//  The end-to-end feature status system. Each major feature is tracked as a
-//  pipeline — setting → persisted value → real consumer — with an honest
-//  status instead of a blanket "supported".
-//
-//  Statuses:
-//    implemented  The full chain is wired in code and exercised by unit tests
-//                 where it can be (Settings → persistence → consumer).
-//    needsDevice  Wired end-to-end, but the last mile (signing/installing on
-//                 real hardware) could not be validated in CI and needs a
-//                 device pass.
-//
-//  The registry powers Settings → About → Feature Status.
-//
 
 import Foundation
 import NimbleExtensions

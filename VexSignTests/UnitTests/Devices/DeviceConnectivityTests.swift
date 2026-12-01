@@ -1,10 +1,5 @@
-// MARK: - DeviceConnectivityTests
-/// The device layer's states and capability answers, tested as values.
-///
-/// Nothing here needs a device, a cable or a pairing record: the inspector takes data, the
-/// record is a value, and the resolver takes states. That is deliberate — the picker's old
-/// behaviour (a file became a trusted device with a fresh identity per load) was untestable
-/// precisely because it was entangled with the filesystem and the framework.
+//  DeviceConnectivityTests.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

@@ -1,16 +1,5 @@
-//
 //  AntiRevokeManager.swift
 //  VexSign
-//
-//  DNS anti-revoke, done honestly. Apple's device-side revocation check resolves a handful of
-//  verification hosts (ocsp.apple.com, …). Stock iOS — no MDM, no jailbreak — can only reroute
-//  DNS one way: a per-device DNS configuration profile the user installs themselves.
-//
-//  A profile alone does not block anything. It pins a DNS-over-HTTPS server, and blocking
-//  happens only if that server refuses to answer Apple's revocation hosts. So this builder
-//  takes the endpoint from the user (a sinkhole DoH they trust) instead of shipping our own
-//  hosted service. It also cannot un-revoke a certificate Apple has already revoked.
-//
 
 import Foundation
 import UIKit

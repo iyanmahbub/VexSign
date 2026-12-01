@@ -1,10 +1,5 @@
-//
 //  PreferencesMigrationTests.swift
-//  VexSignTests
-//
-//  Upgrade tests for representative legacy preference stores. They use an
-//  isolated UserDefaults suite: no user, simulator or device data is touched.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

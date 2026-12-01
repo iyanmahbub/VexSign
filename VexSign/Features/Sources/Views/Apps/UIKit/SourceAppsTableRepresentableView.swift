@@ -1,9 +1,5 @@
-//
-//  SourceAppsTableView.swift
+//  SourceAppsTableRepresentableView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -27,7 +23,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
     let onSelect: (SourceAppsView.SourceAppRoute) -> Void
     let onUIReady: (() -> Void)?
     let onRefresh: (() async -> Void)?
-    
+
     func makeUIView(context: Context) -> UITableView {
         let tableView = UITableView(frame: .zero, style: .plain)
         configureTableView(tableView, context: context)
@@ -36,7 +32,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
         animateTableView(tableView, context: context)
         return tableView
     }
-    
+
     func configureTableView(_ tableView: UITableView, context: Context) {
         tableView.delegate = context.coordinator
         tableView.dataSource = context.coordinator
@@ -55,7 +51,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
             tableView.allowsSelection = false
         }
     }
-    
+
     func setupTableHeader(_ tableView: UITableView, context: Context) {
         let combinedNews = CombinedSourceNews.items(from: sources)
         let hasNews = !combinedNews.isEmpty
@@ -127,7 +123,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
             tableView.tableHeaderView = container
         }
     }
-    
+
     func setupRefreshControl(_ tableView: UITableView, context: Context) {
         let refreshControl = UIRefreshControl()
         refreshControl.addTarget(
@@ -138,17 +134,17 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
         tableView.refreshControl = refreshControl
         context.coordinator.refreshControl = refreshControl
     }
-    
+
     func animateTableView(_ tableView: UITableView, context: Context) {
         tableView.alpha = 0
-        
+
         UIView.transition(with: tableView, duration: 0.5, options: [.transitionCrossDissolve], animations: {
             tableView.alpha = 1
         }, completion: { _ in
             context.coordinator.onUIReady?()
         })
     }
-    
+
     func updateUIView(_ tableView: UITableView, context: Context) {
         let coordinator = context.coordinator
         coordinator.uiTableView = tableView
@@ -215,7 +211,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
             }
         }
     }
-    
+
     func detectChanges(coordinator: Coordinator) -> (hasChanges: Bool, searchChanged: Bool, needsReload: Bool, sourcesChanged: Bool, listChanged: Bool) {
         // O(1) version check — avoids deep-comparing [ASRepository] value structs (O(N) main-thread stall on 100k+ apps).
         let sourcesChanged = coordinator.sourcesVersion != sourcesVersion
@@ -232,7 +228,7 @@ struct SourceAppsTableRepresentableView: UIViewRepresentable {
 
         return (hasChanges, searchChanged, needsReload, sourcesChanged, listChanged)
     }
-    
+
     func makeCoordinator() -> Coordinator {
         Coordinator(
             sources: sources,
@@ -278,7 +274,7 @@ extension SourceAppsTableRepresentableView {
 
         var lastScrollToAppId: String?
         weak var uiTableView: UITableView?
-        
+
         struct Cache {
             var allApps: [(source: ASRepository, app: ASRepository.App)] = []
             var sortedApps: [(source: ASRepository, app: ASRepository.App)] = []
@@ -305,7 +301,7 @@ extension SourceAppsTableRepresentableView {
                 sectionCumulative = []
             }
         }
-        
+
         var cache = Cache()
         var highlightState = HighlightState()
         var searchWorkItem: DispatchWorkItem?
@@ -322,30 +318,30 @@ extension SourceAppsTableRepresentableView {
         let pageSize = 200
         var displayLimit = 200
         var isGrowingWindow = false
-        
+
         struct HighlightState {
             var currentCell: UITableViewCell?
             var currentIndexPath: IndexPath?
             var timer: Timer?
             var isScrolling = false
-            
+
             mutating func clear() {
                 timer?.invalidate()
                 timer = nil
-                
+
                 if let cell = currentCell {
                     UIView.animate(withDuration: 0.2) {
                         cell.backgroundColor = .clear
                     }
                 }
-                
+
                 currentCell = nil
                 currentIndexPath = nil
             }
         }
-        
+
         // MARK: - Initialization
-        
+
         init(
             sources: [ASRepository],
             sourcesVersion: Int,
@@ -384,7 +380,7 @@ extension SourceAppsTableRepresentableView {
                 invalidateCache()
             }
         }
-        
+
         @objc func handleRefresh(_ refreshControl: UIRefreshControl) {
             Task { @MainActor in
                 // Keep the refresh control pinned to the top during refresh.
@@ -401,18 +397,18 @@ extension SourceAppsTableRepresentableView {
                 refreshControl.endRefreshing()
             }
         }
-        
+
         // MARK: - Computed Properties
-        
+
         var allAppsWithSource: [(source: ASRepository, app: ASRepository.App)] {
             if !cache.allApps.isEmpty {
                 return cache.allApps
             }
-            
+
             cache.allApps = sources.flatMap { source in
                 source.apps.map { (source: source, app: $0) }
             }
-            
+
             cache.searchableApps = cache.allApps.map { entry in
                 let searchComponents = [
                     entry.app.name,
@@ -421,13 +417,13 @@ extension SourceAppsTableRepresentableView {
                     entry.app.localizedDescription,
                     entry.app.id // bundle identifier
                 ].compactMap { $0?.lowercased() }
-                
+
                 return (app: entry, searchString: searchComponents.joined(separator: " "))
             }
-            
+
             return cache.allApps
         }
-        
+
         var sortedApps: [(source: ASRepository, app: ASRepository.App)] {
             // Never build synchronously on main — the flatten+sort over 100k+ apps is
             // the tab-open freeze. If cold, schedule off-main and return what we have;
@@ -443,7 +439,7 @@ extension SourceAppsTableRepresentableView {
             guard !isBuilding, !sources.isEmpty else { return }
             invalidateCache(rebuildBase: cache.allApps.isEmpty, resetWindow: false)
         }
-        
+
         // MARK: - Search Handling
 
         func updateSearchText(_ newSearchText: String) {
@@ -467,23 +463,23 @@ extension SourceAppsTableRepresentableView {
             searchWorkItem = workItem
             DispatchQueue.global(qos: .userInteractive).asyncAfter(deadline: .now() + 0.2, execute: workItem)
         }
-        
+
         // MARK: - Scrolling & Highlighting
-        
+
         func scrollToApp(withId appId: String) {
             guard let tableView = uiTableView, !highlightState.isScrolling else { return }
-            
+
             highlightState.isScrolling = true
             highlightState.clear()
-            
+
             let allApps = sortedApps
-            
+
             guard let targetIndex = allApps.firstIndex(where: { $0.app.currentUniqueId == appId }) else {
                 highlightState.isScrolling = false
                 retryScrollAfterDelay(appId: appId)
                 return
             }
-            
+
             let indexPath = calculateIndexPath(for: targetIndex, in: allApps)
 
             // Grow the window to the target row before scrolling — targetIndex is the flattened position displayLimit measures.
@@ -492,12 +488,12 @@ extension SourceAppsTableRepresentableView {
             }
 
             tableView.reloadData()
-            
+
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 self?.performScroll(to: indexPath, in: tableView)
             }
         }
-        
+
         func retryScrollAfterDelay(appId: String) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 guard let self = self else { return }
@@ -508,7 +504,7 @@ extension SourceAppsTableRepresentableView {
                 }
             }
         }
-        
+
         func performScroll(to indexPath: IndexPath, in tableView: UITableView) {
             guard tableView.numberOfSections > indexPath.section,
                   tableView.numberOfRows(inSection: indexPath.section) > indexPath.row else {
@@ -516,28 +512,28 @@ extension SourceAppsTableRepresentableView {
                 AppNavigationManager.shared.clearPendingNavigation()
                 return
             }
-            
+
             tableView.scrollToRow(at: indexPath, at: .middle, animated: true)
             highlightState.currentIndexPath = indexPath
-            
+
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
                 self?.highlightCell(at: indexPath)
                 self?.highlightState.isScrolling = false
-                
+
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     AppNavigationManager.shared.navigationCompletedSuccessfully()
                 }
             }
         }
-        
+
         func highlightCell(at indexPath: IndexPath) {
             guard let tableView = uiTableView,
                   let cell = tableView.cellForRow(at: indexPath) else { return }
-            
+
             highlightState.clear()
             highlightState.currentIndexPath = indexPath
             highlightState.currentCell = cell
-            
+
             UIView.animate(withDuration: 0.3, animations: {
                 cell.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.3)
             }) { [weak self] _ in
@@ -546,6 +542,6 @@ extension SourceAppsTableRepresentableView {
                 }
             }
         }
-        
+
     }
 }

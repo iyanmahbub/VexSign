@@ -1,11 +1,5 @@
-//
 //  DiagnosticStopwatch.swift
 //  VexSign
-//
-//  Real interval measurement: an OSSignposter interval for Instruments and a
-//  ContinuousClock duration for an exportable event. No simulated timings and
-//  no thresholds — every number here is observed on the device that ran the work.
-//
 
 import Foundation
 import OSLog

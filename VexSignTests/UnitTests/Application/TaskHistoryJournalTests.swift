@@ -1,3 +1,6 @@
+//  TaskHistoryJournalTests.swift
+//  VexSign
+
 import XCTest
 import os
 @testable import VexSign
@@ -75,7 +78,7 @@ final class TaskHistoryJournalTests: XCTestCase {
         }
         let journal = TaskHistoryJournal(url: url, io: io)
         _ = await journal.load()
-        for index in 0..<25 { 
+        for index in 0..<25 {
             let issue = await journal.save([snapshot(String(index))])
             XCTAssertNil(issue)
         }

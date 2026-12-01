@@ -1,13 +1,5 @@
-//
 //  UpdateAllManager.swift
 //  VexSign
-//
-//  "Update All": one tap that takes every app with a pending update, downloads it,
-//  re-signs it with the settings it was originally signed with (or the current
-//  defaults), and queues the installs in order. The install itself still goes
-//  through InstallQueue, so the user stays in the loop exactly like the App Store
-//  does with its update prompt.
-//
 
 import Foundation
 import SwiftUI

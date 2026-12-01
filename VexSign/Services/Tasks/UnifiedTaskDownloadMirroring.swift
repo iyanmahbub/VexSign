@@ -1,9 +1,5 @@
-//
 //  UnifiedTaskDownloadMirroring.swift
 //  VexSign
-//
-//  Download mirroring from DownloadManager to UnifiedTaskCenter.
-//
 
 import Foundation
 import Combine

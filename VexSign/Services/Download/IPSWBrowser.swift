@@ -1,16 +1,5 @@
-//
 //  IPSWBrowser.swift
 //  VexSign
-//
-//  Browses Apple firmware (IPSW) files through the free ipsw.me catalog and
-//  hands the chosen file to the existing download manager. Nothing is flashed —
-//  VexSign only fetches the file, the restore itself is Finder/Apple Configurator
-//  or a jailbreak tool's job.
-//
-//  Catalog endpoints (both return JSON):
-//      GET https://api.ipsw.me/v4/devices              -> [{name, identifier, ...}]
-//      GET https://api.ipsw.me/v4/device/<identifier>  -> {name, identifier, firmwares: [...]}
-//
 
 import Foundation
 import OSLog

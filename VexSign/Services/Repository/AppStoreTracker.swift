@@ -1,14 +1,5 @@
-//
 //  AppStoreTracker.swift
 //  VexSign
-//
-//  Asks the public iTunes Search API what the latest App Store version of a
-//  bundle ID is, so the library can badge apps that have a newer public release
-//  than the sideloaded copy. Lookup is by bundle ID (the API supports it
-//  directly), so no name guessing and no scraping.
-//
-//  Read-only: nothing here installs or downloads anything.
-//
 
 import Foundation
 import OSLog

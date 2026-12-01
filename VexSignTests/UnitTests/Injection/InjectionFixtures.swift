@@ -1,10 +1,5 @@
-//
 //  InjectionFixtures.swift
-//  VexSignTests
-//
-//  Deterministic, synthetic fixtures only. No real tweak, IPA, certificate or
-//  proprietary application content is present in this repository.
-//
+//  VexSign
 
 import Foundation
 @testable import VexSign

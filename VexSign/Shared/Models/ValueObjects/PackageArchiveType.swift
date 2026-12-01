@@ -1,15 +1,5 @@
-//
 //  PackageArchiveType.swift
 //  VexSign
-//
-//  What a chosen file actually is, decided from its bytes instead of its name.
-//
-//  Import used to look only at the extension, so a `.zip` full of an app was
-//  rejected by the picker before it was ever opened, and a file whose name said
-//  `.ipa` but whose content was not a ZIP failed deep inside extraction with an
-//  unrelated message. The first bytes say which format a file really is, so the
-//  decision lives here, in one place, and the picker and the importer agree.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  IdentifiedArrayBinding.swift
+//  VexSign
+
 import SwiftUI
 
 /// SwiftUI can read a row binding while its removal animation is still running.

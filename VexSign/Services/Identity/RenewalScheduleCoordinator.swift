@@ -1,21 +1,5 @@
-//
 //  RenewalScheduleCoordinator.swift
 //  VexSign
-//
-//  Owns the live renewal plans for the certificate screen, the Library badges and the
-//  background pass. One cache, refreshed from credentials the app already has; this file
-//  adds no new survey of certificate material and never reads a `.p12`.
-//
-//  Why a coordinator and not a computed property: plans are derived from dates that only
-//  change when a credential changes, but they are read from several screens and from the
-//  background task. Recomputing per row would show "3 days" in one place and "2 days" in
-//  another once the clock crossed midnight. The cache is refreshed explicitly and
-//  published once.
-//
-//  It is @MainActor like the rest of the observable layer, and owns no task: the
-//  background pass belongs to `BackgroundAutomation`, which already knows how to ask for
-//  execution time. Adding a second scheduler here would give the app two of them.
-//
 
 import Foundation
 import Combine

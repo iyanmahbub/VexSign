@@ -1,3 +1,6 @@
+//  AppPreferencesBootstrap.swift
+//  VexSign
+
 import Foundation
 
 /// Idempotent nonsecret preferences migration/default registration.

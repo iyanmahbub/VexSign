@@ -1,11 +1,5 @@
-// MARK: - Signing provider boundary
-//
-// Provider-specific adapters live behind this interface. No generic "call any
-// API with these fields" client exists: a provider must have a verified real
-// workflow before an adapter is registered. Community NexCerts and the local
-// certificate-file flow are the only external sources enabled here. Apple
-// Account provisioning is owned by NativeSigning and is represented as a
-// capability, not reimplemented as an HTTP provider.
+//  SigningProvider.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

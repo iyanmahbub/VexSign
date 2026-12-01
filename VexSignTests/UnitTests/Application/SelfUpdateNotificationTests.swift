@@ -1,11 +1,5 @@
-//
 //  SelfUpdateNotificationTests.swift
-//  VexSignTests
-//
-//  The release notification is the only unprompted thing the updater says, so the rules that
-//  decide when it fires are pinned here: once per version, never for a skipped version, never
-//  without permission, and never on top of the launch prompt that is already showing it.
-//
+//  VexSign
 
 import Foundation
 import UserNotifications

@@ -1,18 +1,5 @@
-//
 //  SigningService.swift
 //  VexSign
-//
-//  The one place a signing run starts, reports and stops.
-//
-//  Before this, `PackageSigningCoordinator.signPackage` spawned an unstructured `Task.detached` and reported
-//  progress through two hard-coded constants. Nothing could stop it: the batch screen's Cancel
-//  only prevented the *next* item, and the signing sheet had no affordance at all.
-//
-//  The pipeline is not rewritten. `SigningHandler` still copies, modifies, signs, verifies and
-//  registers in that order; it now reports each stage as it begins and checks for cancellation
-//  between them. Ownership of the run — and therefore the ability to cancel it and clean up
-//  after it — lives here.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,9 +1,5 @@
-//
-//  SigningAppPropertiesView.swift
+//  SigningPropertiesView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 17.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -12,15 +8,15 @@ import NimbleExtensions
 // MARK: - View
 struct SigningPropertiesView: View {
 	@Environment(\.dismiss) var dismiss
-	
+
 	@State private var text: String = ""
 	@State private var prefix: String = ""
 	@State private var suffix: String = ""
-	
+
 	var saveButtonDisabled: Bool {
 		text == initialValue && prefix.isEmpty && suffix.isEmpty
 	}
-	
+
 	var title: String
 	var initialValue: String
 	@Binding var bindingValue: String?

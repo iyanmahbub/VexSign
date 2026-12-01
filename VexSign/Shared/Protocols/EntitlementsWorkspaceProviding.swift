@@ -1,3 +1,6 @@
+//  EntitlementsWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

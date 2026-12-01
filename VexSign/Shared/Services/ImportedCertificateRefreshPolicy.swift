@@ -1,12 +1,5 @@
-//
 //  ImportedCertificateRefreshPolicy.swift
 //  VexSign
-//
-//  Imported material does not have a seven-day refresh cadence. Its deadline is
-//  the earlier of the leaf certificate and profile expiry, and revocation is a
-//  warning that no refresh can repair. A scheduled pass may warn about those
-//  dates; it never queues a weekly refresh for an imported identity.
-//
 
 import Foundation
 

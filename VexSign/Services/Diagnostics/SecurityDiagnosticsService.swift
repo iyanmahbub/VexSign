@@ -1,16 +1,5 @@
-//
 //  SecurityDiagnosticsService.swift
 //  VexSign
-//
-//  A read-only view of the security evidence the app actually has. Each row is
-//  produced by calling the same validator the product uses — signature structure,
-//  provisioning-profile CMS, release-manifest trust, archive policy, transport
-//  policy and log redaction — and every row says when it could not check anything.
-//
-//  There is deliberately no score: a missing artifact is `unsupported`, not a
-//  failure, and a warning is not presented as a pass. This view cannot make an
-//  install decision; it only reports what has been checked on this device.
-//
 
 import Foundation
 import NimbleExtensions

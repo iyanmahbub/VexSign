@@ -1,9 +1,5 @@
-//
 //  InstallProgressView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 23.04.2025.
-//
 
 import SwiftUI
 import NimbleExtensions
@@ -31,7 +27,7 @@ struct InstallProgressView: View {
 		.accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
 		.accessibilityIdentifier(A11y.Install.progress)
 	}
-	
+
 	@ViewBuilder
 	private func _appIcon() -> some View {
 		ZStack {
@@ -39,7 +35,7 @@ struct InstallProgressView: View {
 				.opacity(0.2)
 				.frame(width: 54, height: 54)
 				.foregroundStyle(Color.black)
-			
+
 			VexAppIconView(app: app)
 				.frame(width: 54, height: 54)
 				.mask(
@@ -53,24 +49,24 @@ struct InstallProgressView: View {
 				.appAnimation(.smooth, value: installation.overallProgress)
 		}
 	}
-	
+
 	struct PieShape: Shape {
 		var progress: Double
-		
+
 		func path(in rect: CGRect) -> Path {
 			var path = Path()
 			let center = CGPoint(x: rect.midX, y: rect.midY)
 			let radius = min(rect.width, rect.height) / 2
 			let startAngle = Angle(degrees: -90)
 			let endAngle = Angle(degrees: -90 + progress * 360)
-			
+
 			path.move(to: center)
 			path.addArc(center: center, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: false)
 			path.closeSubpath()
-			
+
 			return path
 		}
-		
+
 		var animatableData: Double {
 			get { progress }
 			set { progress = newValue }

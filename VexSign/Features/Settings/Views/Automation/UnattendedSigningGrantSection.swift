@@ -1,9 +1,5 @@
-//
 //  UnattendedSigningGrantSection.swift
 //  VexSign
-//
-//  Where the user allows, sees and ends background signing.
-//
 
 import SwiftUI
 import NimbleExtensions

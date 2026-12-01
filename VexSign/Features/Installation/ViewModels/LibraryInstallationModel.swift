@@ -1,3 +1,6 @@
+//  LibraryInstallationModel.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

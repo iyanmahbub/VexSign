@@ -1,9 +1,5 @@
-//
 //  Haptics.swift
 //  VexSign
-//
-//  Created by VexSign Team on 01.11.2026.
-//
 
 import UIKit
 

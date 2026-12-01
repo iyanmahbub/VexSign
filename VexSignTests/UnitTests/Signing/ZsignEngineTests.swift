@@ -1,14 +1,5 @@
-//
 //  ZsignEngineTests.swift
-//  VexSignTests
-//
-//  Tests for the seam between VexSign and the pinned `zsign` engine.
-//
-//  The engine itself is C++ linked into the app, so it is not invoked here — these tests cover
-//  the parts that are VexSign's own and that a bad edit can silently invert: the provisioning
-//  flag handed to the engine, the shape of a request, and the cache directory the handler clears
-//  before every run.
-//
+//  VexSign
 
 import Foundation
 import XCTest

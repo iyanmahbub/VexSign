@@ -1,10 +1,5 @@
-// MARK: - Source registration and metadata
-//
-// The Core Data `AltSource` row remains the canonical configured source. This
-// registry stores only catalog-specific metadata (format, schema, validation,
-// health) keyed by the same stable id, so there is no second source list to
-// keep in sync. URL policy and duplicate detection are enforced here before
-// anything is persisted.
+//  SourceRegistry.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

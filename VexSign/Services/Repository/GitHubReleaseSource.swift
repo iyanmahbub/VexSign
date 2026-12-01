@@ -1,11 +1,5 @@
-//
 //  GitHubReleaseSource.swift
 //  VexSign
-//
-//  Adapts a GitHub repository's latest release IPA asset to the AltStore feed
-//  model used by Discover. The repository itself remains the saved source URL;
-//  release metadata is fetched from GitHub's public API on each refresh.
-//
 
 import Foundation
 import AltSourceKit

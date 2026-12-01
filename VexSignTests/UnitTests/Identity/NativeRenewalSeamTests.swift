@@ -1,19 +1,5 @@
-//
 //  NativeRenewalSeamTests.swift
-//  VexSignTests
-//
-//  Pins the difference between two things the codebase used to treat as one:
-//
-//    * `SigningMethodCapabilities.nativeAppleAccountSigning` — whether this build signs an
-//      in-process CMS signature against an Apple account. Held `.notIntegrated` by a
-//      device-evidence gate in `check-native-handoff.py`.
-//    * Renewability — whether fresh signing material can be obtained here. An imported
-//      `.p12` pair can always be renewed; a free-account profile needs a signed-in session.
-//
-//  Conflating them made every free-account certificate report `Cannot renew here`, which
-//  was wrong and was the most alarming status the screen could show. This test fails if the
-//  conflation returns.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

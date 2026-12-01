@@ -1,19 +1,5 @@
-//
 //  SelfPackageExporter.swift
 //  VexSign
-//
-//  Packages the running build as an IPA.
-//
-//  Reinstalling VexSign on a device that trusts it — a TrollStore install, or a
-//  copy someone already signed — needs the bundle and nothing else. Requiring a
-//  certificate and a profile for that was a rule borrowed from installing other
-//  apps: the in-place update path refuses a copy that is not signed, correctly,
-//  but a TrollStore device never needed the signature in the first place.
-//
-//  This uses the same `AppArchiver` the installer and the Web Manager already
-//  use to turn an `.app` into an IPA, so the output is the shape those routes
-//  produce rather than a second implementation of it.
-//
 
 import Foundation
 import NimbleExtensions

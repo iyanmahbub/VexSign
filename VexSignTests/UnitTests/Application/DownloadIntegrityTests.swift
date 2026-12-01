@@ -1,13 +1,5 @@
-//
 //  DownloadIntegrityTests.swift
-//  VexSignTests
-//
-//  Tests for a source that publishes a size gets that size enforced before the importer
-//  ever sees the file.
-//
-//  These use real files in a temporary directory, because the thing under test is the comparison
-//  against what is on disk — a stub of `FileManager` would test the stub.
-//
+//  VexSign
 
 import Foundation
 import AltSourceKit

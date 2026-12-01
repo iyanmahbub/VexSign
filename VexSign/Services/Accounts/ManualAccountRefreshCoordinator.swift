@@ -1,15 +1,5 @@
-//
 //  ManualAccountRefreshCoordinator.swift
 //  VexSign
-//
-//  Runs one explicit account refresh in order. Each step is injected so the
-//  workflow can be tested without Apple, Core Data, a signing engine or a device.
-//  The production caller supplies the existing account adapter, the ordinary
-//  certificate-signing pipeline, the install queue and an install-evidence probe.
-//
-//  A stage that fails or is cancelled ends the run. No later stage is attempted,
-//  and an outcome is recorded for the stage that actually stopped it.
-//
 
 import Foundation
 

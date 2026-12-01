@@ -1,10 +1,5 @@
-// MARK: - Strict TAR extraction for tweak packages
-//
-// Tweak archives are untrusted. Unlike the general IPA path this extractor
-// refuses, rather than skips, any entry it cannot represent safely: a symlink,
-// a hard link, a device node, a traversal path or an ambiguous path. It writes
-// only into a caller-owned temporary directory and cleans that directory if
-// any check fails.
+//  StrictTarExtractor.swift
+//  VexSign
 
 import Foundation
 import SWCompression

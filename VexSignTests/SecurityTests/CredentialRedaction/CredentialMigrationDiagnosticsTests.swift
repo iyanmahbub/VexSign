@@ -1,3 +1,6 @@
+//  CredentialMigrationDiagnosticsTests.swift
+//  VexSign
+
 import XCTest
 import Security
 import CoreData

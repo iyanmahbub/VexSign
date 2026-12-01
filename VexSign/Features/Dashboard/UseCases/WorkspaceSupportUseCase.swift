@@ -1,3 +1,6 @@
+//  WorkspaceSupportUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Builds sanitized diagnostic feedback URLs and opens sandbox shared folders outside `SettingsView`.

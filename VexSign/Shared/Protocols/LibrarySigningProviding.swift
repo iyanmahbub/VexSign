@@ -1,3 +1,6 @@
+//  LibrarySigningProviding.swift
+//  VexSign
+
 import Foundation
 
 struct LibrarySigningRequest {

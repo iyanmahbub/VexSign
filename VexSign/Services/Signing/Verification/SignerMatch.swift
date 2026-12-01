@@ -1,18 +1,5 @@
-//
 //  SignerMatch.swift
 //  VexSign
-//
-//  Does the certificate about to sign match the one the bundle already carries?
-//
-//  Re-signing a library app with a different certificate is legal and sometimes deliberate, but
-//  it is not a no-op: the app already installed on the device was signed by the old identity, so
-//  iOS refuses to update it in place and the app's keychain items — logins, tokens, app-group
-//  data — do not survive the delete-and-reinstall that is the only way through.
-//
-//  This is the comparison, and the sentence that explains that consequence. It is deliberately
-//  conservative: without certificates on both sides it answers `unknown`, because a warning
-//  nobody can act on is worse than no warning.
-//
 
 import Foundation
 import NimbleExtensions

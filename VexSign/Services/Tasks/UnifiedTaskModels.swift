@@ -1,9 +1,5 @@
-//
 //  UnifiedTaskModels.swift
 //  VexSign
-//
-//  Model types for the unified task pipeline.
-//
 
 import Foundation
 import OSLog

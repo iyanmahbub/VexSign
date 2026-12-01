@@ -1,32 +1,5 @@
-//
 //  DeviceConnectivity.swift
 //  VexSign
-//
-//  What VexSign knows about the device it signs for — and, just as importantly, what it does
-//  not know.
-//
-//  The picker used to answer harder questions than it could support. A pairing file on disk
-//  became a device row, `isTrusted` was written as `true` in two places (one of them
-//  `?? true` when the query failed), and each row's identity was a fresh `UUID()` that changed
-//  on every refresh. Nothing in that chain is evidence: a file is not an authorization, and an
-//  identifier that is regenerated per load cannot be used to detect duplicates or to keep
-//  selection across a refresh.
-//
-//  This file supplies the missing vocabulary. Three separate states, because they fail
-//  separately and are fixed separately:
-//
-//  * `DevicePresence` — is a device there, and is it usable right now?
-//  * `DevicePairingState` — is the record on disk present, complete and readable?
-//  * `DeviceTrust` — has anything actually proved that this device authorized this host?
-//
-//  Trust starts at `.unknown` and can only be raised by device-side evidence. Nothing in this
-//  file raises it: a readable pairing record means the record is readable, not that the device
-//  would accept a session. That distinction is the whole point of the type.
-//
-//  The capability resolver is the same idea applied to operations: one place that says whether
-//  a paired install, an OTA install, an inventory read or an uninstall can work, given the
-//  states above — instead of each screen deciding for itself from a Bool.
-//
 
 import Foundation
 import IDeviceSwift

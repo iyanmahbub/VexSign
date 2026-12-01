@@ -1,10 +1,6 @@
-// The background-task types are shared across threads, but only some of them can carry a compiler-
-// checked `Sendable` conformance. This file records which, so a later "tidy up" cannot quietly add
-// the `@unchecked` escapes the branch deliberately avoided.
-//
-// These assertions are compile-time facts expressed as tests: removing one of the conformances
-// listed below stops this file compiling, which is the point. Absence cannot be asserted (see the
-// note on the class), so the un-conformed types are documented instead.
+//  BackgroundTaskSendabilityTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 @testable import VexSign

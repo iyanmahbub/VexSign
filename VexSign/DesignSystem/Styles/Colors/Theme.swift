@@ -1,8 +1,5 @@
-//
 //  Theme.swift
-//  VexSign — central design tokens (single source of truth)
-//  All surfaces, spacing, radius and semantic colors live here.
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

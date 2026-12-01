@@ -1,11 +1,5 @@
-//
-//  Server.swift
-//  vexsign
-//
-//  Created by VexSign Contributors on 22.08.2024.
-//  Copyright © 2024 Lakr Aream. All Rights Reserved.
-//  ORIGINALLY LICENSED UNDER GPL-3.0, MODIFIED FOR USE FOR VEXSIGN
-//
+//  ServerInstaller.swift
+//  VexSign
 
 import Foundation
 import Vapor
@@ -122,7 +116,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 			await _shutdownServerAsync()
 		}
 	}
-	
+
     /// Stop accepting requests without blocking the main actor in synchronous deinit.
     /// In-flight response completions independently retain their archive lease.
     func stop() async {
@@ -135,7 +129,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 		_shutdownServer()
 		backgroundTaskManager?.stop()
 	}
-	
+
 	private func _configureRoutes() {
 		_server?.get("**") { [weak self] req async throws -> Response in
 			guard let self else { return Response(status: .badGateway) }
@@ -227,7 +221,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 			}
 		}
 	}
-	
+
 	// installd fails silently when unreachable, so prove it first — but not for Semi Local, where probing a LAN address would prompt for local network access.
 	func selfCheck() async -> Error? {
 		guard getServerMethod() != 1 else { return nil }
@@ -259,7 +253,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 			return error
 		}
 	}
-	
+
 	/// Synchronous teardown for `deinit`, where awaiting is impossible.
 	/// Vapor marks these calls `noasync`; the async twin below is used from
 	/// `start()` so the server is never torn down from an async context.
@@ -284,7 +278,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 			FileLogger.error("server shutdown failed: \(error)", category: "install")
 		}
 	}
-	
+
 	private func _updateStatus(_ newStatus: InstallerStatusViewModel.InstallerStatus) {
 		DispatchQueue.main.async {
 			self.viewModel.updateTransportStatus(newStatus)

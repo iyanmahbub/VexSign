@@ -1,5 +1,6 @@
-// Presentation state for the EXISTING PairingBridge/native/storage owners.
-// Does not sign, provision, install, host RPPairing, or own a second transport.
+//  DeviceBootstrapModel.swift
+//  VexSign
+
 import Foundation
 import Combine
 import IDeviceSwift

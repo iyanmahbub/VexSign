@@ -1,9 +1,5 @@
-//
-//  SigningAppAlternativeIconView.swift
+//  SigningAlternativeIconView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 18.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -12,13 +8,13 @@ import NimbleExtensions
 // MARK: - View
 struct SigningAlternativeIconView: View {
 	@Environment(\.dismiss) var dismiss
-	
+
 	@State private var _alternateIcons: [(name: String, path: String)] = []
-	
+
 	var app: AppInfoPresentable
 	@Binding var appIcon: UIImage?
 	let isModifing: Bool
-	
+
 	// MARK: Body
 	var body: some View {
 		NBList(.localized("Alternative Icons"), displayMode: .inline, type: .list) {
@@ -56,24 +52,24 @@ extension SigningAlternativeIconView {
 				Image(uiImage: image)
 					.appIconStyle(size: 32)
 			}
-			
+
 			Text(icon.name)
 				.font(.headline)
 				.foregroundColor(.primary)
 		}
 		.padding(.vertical, 4)
 	}
-	
+
 	private func _iconUrl(_ path: String) -> UIImage? {
 		guard let app = app.bundleURL else {
 			return nil
 		}
 		return UIImage(contentsOfFile: app.appendingPathComponent(path).relativePath)?.resizeToSquare()
 	}
-	
+
 	private func _loadAlternateIcons() {
 		guard let appDirectory = app.bundleURL else { return }
-		
+
 		let infoPlistPath = appDirectory.appendingPathComponent("Info.plist")
 		guard
 			let infoPlist = NSDictionary(contentsOf: infoPlistPath),
@@ -82,7 +78,7 @@ extension SigningAlternativeIconView {
 		else {
 			return
 		}
-		
+
 		_alternateIcons = alternateIconsDict.compactMap { name, details in
 			if let files = details["CFBundleIconFiles"] as? [String], let path = files.first {
 				return (name, path)

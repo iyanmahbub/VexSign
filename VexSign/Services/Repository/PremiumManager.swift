@@ -1,9 +1,5 @@
-//
 //  PremiumManager.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import Foundation
 import AltSourceKit

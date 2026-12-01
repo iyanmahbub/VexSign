@@ -1,16 +1,5 @@
-//
 //  DownloadManager+TransferControl.swift
 //  VexSign
-//
-//  Network policy and transfer lifecycle: which downloads may start, and pausing,
-//  cancelling, resuming and completing them.
-//
-//  Split out of `DownloadManager.swift` along a boundary the file already had.
-//  Everything here is gated by `networkPolicyAllowsStarting` and the download
-//  slots; nothing here parses a package or registers an import. The bodies are
-//  unchanged — the audit asks for splits along existing responsibilities with
-//  characterization tests, not a rewrite.
-//
 
 import Foundation
 import NimbleExtensions

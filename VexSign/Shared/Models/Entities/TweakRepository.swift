@@ -1,10 +1,5 @@
-//
 //  TweakRepository.swift
 //  VexSign
-//
-//  Metadata for user-added tweak feeds. A feed is not treated as verified just
-//  because it is reachable; the same local trust rule as app repositories applies.
-//
 
 import Foundation
 

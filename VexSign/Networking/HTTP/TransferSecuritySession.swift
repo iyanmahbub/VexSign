@@ -1,3 +1,6 @@
+//  TransferSecuritySession.swift
+//  VexSign
+
 import Foundation
 
 /// Executes one-off file downloads (direct-install IPAs, firmware IPSWs) through

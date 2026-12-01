@@ -1,34 +1,5 @@
-//
 //  SourceProvenance.swift
 //  VexSign
-//
-//  a repository can prove who it is, and VexSign says so instead of asking the user to
-//  toggle a "trusted" badge by hand. The existing badge stays (it is the user's own opinion); this
-//  is evidence.
-//
-//  The format is deliberately boring, because a signature scheme nobody else can implement is a
-//  lock with no key:
-//
-//      {
-//        "name": "Example",
-//        "apps": [ … ],
-//        "vexsign": {
-//          "algorithm": "ed25519",
-//          "publicKey": "<base64, 32 raw bytes>",
-//          "signature": "<base64, 64 bytes>",
-//          "publisher": "Example"          // optional, display only
-//        }
-//      }
-//
-//  The signature covers the *canonical* form of the document: the `vexsign` member removed, the
-//  rest re-serialised with sorted keys and no whitespace. Both sides of the scheme use that rule,
-//  which is why it is written down here.
-//
-//  Policy, and why: unsigned is the normal case for every AltStore repository in existence, so an
-//  unsigned feed is accepted and labelled unsigned. A feed that *claims* a signature and does not
-//  verify is rejected — that is either a broken publisher or an attacker, and neither deserves a
-//  refresh.
-//
 
 import Foundation
 import CryptoKit

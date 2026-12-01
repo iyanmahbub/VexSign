@@ -1,15 +1,5 @@
-//
 //  OperationOutcomeJournal.swift
 //  VexSign
-//
-//  A bounded, local record of what operations did at each stage. It stores only
-//  correlation IDs, stage names, statuses, timestamps and sanitized reasons.
-//  No app names, identifiers, credentials, paths or raw errors are persisted.
-//
-//  The journal is an actor created by the composition root. Every instance reads
-//  the same protected file, so a diagnostic export sees outcomes written by an
-//  earlier instance without a global singleton.
-//
 
 import Foundation
 

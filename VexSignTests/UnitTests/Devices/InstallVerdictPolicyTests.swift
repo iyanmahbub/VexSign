@@ -1,7 +1,5 @@
-//
 //  InstallVerdictPolicyTests.swift
-//  VexSignTests
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

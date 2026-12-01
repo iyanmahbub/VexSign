@@ -1,5 +1,5 @@
-// MARK: - BackgroundAutomationTests
-/// Unit tests for the BackgroundAutomation functionality.
+//  BackgroundAutomationTests.swift
+//  VexSign
 
 import Foundation
 import Testing

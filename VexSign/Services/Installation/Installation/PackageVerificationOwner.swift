@@ -1,3 +1,6 @@
+//  PackageVerificationOwner.swift
+//  VexSign
+
 import Foundation
 
 /// In-memory ownership for verification → decision → import. Cancellation is terminal.

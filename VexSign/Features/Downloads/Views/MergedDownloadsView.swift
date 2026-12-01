@@ -1,9 +1,5 @@
-//
 //  MergedDownloadsView.swift
 //  VexSign
-//
-//  Extracted from DownloadHeaderView.swift for maintainability.
-//
 
 import SwiftUI
 import Foundation
@@ -31,7 +27,7 @@ struct MergedDownloadsView: View {
                         .foregroundColor(.secondary)
                         .lineLimit(showDetails ? nil : 2)
                 }
-                
+
                 Spacer()
 
                 ZStack(alignment: .topTrailing) {
@@ -47,7 +43,7 @@ struct MergedDownloadsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(.localized("More")))
-                    
+
                     if showCustomMenu {
                         VStack(alignment: .leading, spacing: 0) {
                             Button {
@@ -65,7 +61,7 @@ struct MergedDownloadsView: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            
+
                             Divider()
 
                             Button {
@@ -111,7 +107,7 @@ struct MergedDownloadsView: View {
                 .padding(.vertical, 2)
                 .opacity(dragOffset > 5 ? Double(1 - (dragOffset / 50)) : 1)
             }
-            
+
             if showDetails {
                 VStack(spacing: 6) {
                     ForEach(downloads, id: \.id) { download in
@@ -123,7 +119,7 @@ struct MergedDownloadsView: View {
                     insertion: .push(from: .top).combined(with: .opacity),
                     removal: .move(edge: .top).combined(with: .opacity)
                 ))
-                
+
                 HStack {
                     Spacer()
                     Image(systemName: "chevron.compact.up")
@@ -136,7 +132,7 @@ struct MergedDownloadsView: View {
                 }
                 .padding(.top, 4)
             }
-            
+
             DownloadPhaseBar(phase: summary.phase, progress: summary.progress)
 
             HStack {
@@ -210,14 +206,14 @@ struct MergedDownloadsView: View {
             let name = download.fileName
             return name.count > 20 ? String(name.prefix(17)) + "..." : name
         }
-        
+
         var preview = names.joined(separator: ", ")
         if downloads.count > 3 {
             preview += " +\(downloads.count - 3) more"
         }
         return preview
     }
-    
+
     private func stopAllDownloads() {
         withAppAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             showCustomMenu = false
@@ -230,7 +226,7 @@ struct MergedDownloadsView: View {
             }
         }
     }
-    
+
     private func toggleDetails() {
         withAppAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             showCustomMenu = false

@@ -1,19 +1,5 @@
-//
 //  UserFacingErrorTests.swift
-//  VexSignTests
-//
-//  What a failure says when it reaches the screen. Three flows forwarded errors that were not
-//  `LocalizedError`, so `localizedDescription` produced "The operation couldn't be completed.
-//  (VexSign.TweakHandlerError error 0.)" — a message that names a type and an ordinal instead
-//  of the file and the next step:
-//
-//  - tweak injection (signing) for an archive it cannot decompress,
-//  - the Apple account session coordinator (login), and
-//  - the durable session journal behind it.
-//
-//  These pin the wording rules rather than the exact sentences: every case answers with
-//  something actionable, and none of them echoes a path, a reference, or a raw system error.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

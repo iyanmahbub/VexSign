@@ -1,9 +1,5 @@
-//
-//  StatusViewModel.swift
+//  InstallerStatusAdapter.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 24.04.2025.
-//
 
 import Foundation
 import Combine
@@ -51,7 +47,7 @@ extension InstallerStatusViewModel {
     }
 
 	var statusImage: String { Self.image(for: status) }
-	
+
 	var statusLabel: String { Self.label(for: status) }
 
 	/// The transport's own wording, without needing a model instance.

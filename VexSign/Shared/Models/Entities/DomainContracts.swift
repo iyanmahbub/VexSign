@@ -1,3 +1,6 @@
+//  DomainContracts.swift
+//  VexSign
+
 import Foundation
 
 // MARK: - Domain Errors

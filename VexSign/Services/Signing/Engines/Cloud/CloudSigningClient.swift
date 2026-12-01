@@ -1,22 +1,5 @@
-//
 //  CloudSigningClient.swift
 //  VexSign
-//
-//  Native iOS bridge to the fastify/Postgres/BullMQ cloud-signing microservice.
-//
-//  The transport, not the product. Remote signing itself is refused on this build
-//  (`privateKeyUploadDisabled`): sending a p12 and its password to a cluster needs a consent
-//  surface that does not exist yet. What is exercised in practice is the health check and the
-//  uploader.
-//
-//  Every shape below is taken from `Services/Cloud/openapi.json`, which the service regenerates
-//  from its zod schemas and CI diffs, so it is the contract rather than a description of one.
-//  Three of the previous models were guessed and none of them could decode a real response:
-//  `POST /api/sign` answers `202 {id,state}` (not `{jobId}`), `GET /api/jobs/{id}` answers
-//  `{id,kind,state,result,error_code,output_sha256,created_at,finished_at,installURL?}` (not
-//  `{status,progress,step,downloadUrl,error}`), and `/api/sign` requires an `Idempotency-Key`
-//  header this client never sent.
-//
 
 import Foundation
 import UIKit

@@ -1,11 +1,5 @@
-//
-//  Server+Compute.swift
-//  vexsign
-//
-//  Created by VexSign Contributors on 22.08.2024.
-//  Copyright © 2024 Lakr Aream. All Rights Reserved.
-//  ORIGINALLY LICENSED UNDER GPL-3.0, MODIFIED FOR USE FOR VEXSIGN
-//
+//  ServerInstaller+Compute.swift
+//  VexSign
 
 import Foundation
 import UIKit.UIGraphicsImageRenderer
@@ -30,26 +24,26 @@ extension ServerInstaller {
 	var payloadEndpoint: URL {
 		_endpoint(path: "/\(id)-\(installToken).ipa")
 	}
-	
+
 	var pageEndpoint: URL {
 		_endpoint(
 			path: "/install",
 			queryItems: [URLQueryItem(name: "token", value: installToken)]
 		)
 	}
-	
+
 	var iTunesLink: String {
 		Self.installLink(manifest: plistEndpoint.absoluteString)
 	}
-	
+
 	var iTunesLinkExternal: String? {
 		guard let manifestUrl else {
 			return nil
 		}
-		
+
 		return Self.installLink(manifest: manifestUrl.absoluteString)
 	}
-	
+
 	static func installLink(manifest url: String) -> String {
 		var components = URLComponents()
 		components.scheme = "itms-services"
@@ -68,15 +62,15 @@ extension ServerInstaller {
 	var displayImageLargeEndpoint: URL {
 		_endpoint(path: "/\(installToken)-app512x512.png")
 	}
-	
+
 	var displayImageSmallData: Data {
 		_createIcon(57)
 	}
-	
+
 	var displayImageLargeData: Data {
 		_createIcon(512)
 	}
-	
+
 	private func _createIcon(_ r: CGFloat) -> Data {
 		let renderer = UIGraphicsImageRenderer(size: .init(width: r, height: r))
 		let image = renderer.image { ctx in

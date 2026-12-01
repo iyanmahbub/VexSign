@@ -1,11 +1,5 @@
-//
 //  StorageRulesTests.swift
-//  VexSignTests
-//
-//  The cleanup rules are two UserDefaults keys plus the comparison that decides
-//  whether the launch-time check shows a warning. The comparison is now a pure
-//  function precisely so it can be tested without walking Documents.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

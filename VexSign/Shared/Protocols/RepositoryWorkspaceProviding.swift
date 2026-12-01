@@ -1,3 +1,6 @@
+//  RepositoryWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 struct RepositoryCatalogState<Catalog: Sendable>: Sendable {

@@ -1,4 +1,5 @@
-// GPL-3.0; see LICENSE.
+//  LibraryAppWorkflowAction.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

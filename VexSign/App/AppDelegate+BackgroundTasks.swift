@@ -1,11 +1,5 @@
-//
 //  AppDelegate+BackgroundTasks.swift
 //  VexSign
-//
-//  Background-task registration and handlers, split out of VexSignApp.swift so
-//  the launch path and the BGTaskScheduler plumbing can be read independently.
-//  Behaviour is unchanged; these are extension methods on the same AppDelegate.
-//
 
 import Foundation
 import BackgroundTasks
@@ -132,7 +126,7 @@ extension AppDelegate {
             )
         }
     }
-	
+
 	@available(iOS 26.0, *)
 	private func _handleContinuedProcessing(task: BGContinuedProcessingTask) {
         // Progress reporting is required by the system for a continued-processing task.
@@ -212,7 +206,7 @@ extension AppDelegate {
             runner.start()
         }
     }
-	
+
 	private func _handleBackgroundRefresh(task: BGAppRefreshTask) {
         // Same single-owner rule as the download handlers: the body and the expiration handler
         // both used to call setTaskCompleted, so an expiration landing between them reported

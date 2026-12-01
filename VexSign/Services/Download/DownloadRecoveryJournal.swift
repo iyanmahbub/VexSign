@@ -1,3 +1,6 @@
+//  DownloadRecoveryJournal.swift
+//  VexSign
+
 import Foundation
 
 /// Atomic checkpoints, not permission to replay an interrupted database commit.

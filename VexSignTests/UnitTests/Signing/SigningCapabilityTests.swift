@@ -1,11 +1,5 @@
-//
 //  SigningCapabilityTests.swift
-//  VexSignTests
-//
-//  The capability vocabulary and the nested-bundle plan, tested as values rather than
-//  through a running sign: neither type touches Core Data, a session or the engine, so the
-//  status ordering and the signing order can be asserted on a temporary directory.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

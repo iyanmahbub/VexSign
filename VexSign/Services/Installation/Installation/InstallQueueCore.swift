@@ -1,9 +1,5 @@
-//
 //  InstallQueueCore.swift
 //  VexSign
-//
-//  Core queue logic for the installation queue.
-//
 
 import Foundation
 import SwiftUI

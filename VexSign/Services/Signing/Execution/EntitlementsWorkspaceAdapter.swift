@@ -1,3 +1,6 @@
+//  EntitlementsWorkspaceAdapter.swift
+//  VexSign
+
 import Foundation
 import Combine
 

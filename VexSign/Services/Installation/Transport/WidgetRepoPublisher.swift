@@ -1,12 +1,5 @@
-//
 //  WidgetRepoPublisher.swift
 //  VexSign
-//
-//  Fills the "Repository Apps" widget: it snapshots the repositories that are
-//  already loaded in `SourceCatalogStore`, marks the apps that have an update, and
-//  pre-fetches their icons into the app group so the extension never needs the
-//  network. Runs off the main actor apart from the reads it starts from.
-//
 
 import Foundation
 import SwiftUI

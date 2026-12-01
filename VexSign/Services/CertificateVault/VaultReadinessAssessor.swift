@@ -1,12 +1,5 @@
-//
 //  VaultReadinessAssessor.swift
 //  VexSign
-//
-//  Turns an existing, read-only IPA inspection plus the vault inventory into a
-//  plain statement of signing readiness. This is an assessment boundary only:
-//  no signing is performed and structural signature evidence is never described
-//  as cryptographically verified.
-//
 
 import Foundation
 

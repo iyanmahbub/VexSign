@@ -1,5 +1,5 @@
-// MARK: - SigningMethodsTrollStoreViews
-/// TrollStore IPA handoff and refresh helper sheets for SigningMethodsView.
+//  SigningMethodsTrollStoreViews.swift
+//  VexSign
 
 import SwiftUI
 import UIKit
