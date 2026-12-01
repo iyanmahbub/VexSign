@@ -1,12 +1,8 @@
-//
 //  VexSignWidgetExtensionBundle.swift
-//  VexSignWidgetExtension
-//
-//  Created by VexSign Team Dev on 10/8/25.
-//
+//  VexSign
 
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct VexSignWidgetExtensionBundle: WidgetBundle {
@@ -15,5 +11,9 @@ struct VexSignWidgetExtensionBundle: WidgetBundle {
         SigningLiveActivity()
         VexSignStatusWidget()
         VexSignRepoAppsWidget()
+        if #available(iOS 18.0, *) {
+            VexSignRefreshControlWidget()
+            VexSignSignerControlWidget()
+        }
     }
 }
