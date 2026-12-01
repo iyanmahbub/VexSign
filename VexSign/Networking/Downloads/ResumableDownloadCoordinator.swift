@@ -11,10 +11,15 @@ actor ResumableDownloadCoordinator {
         let estimatedSecondsRemaining: TimeInterval?
     }
 
-    private var activeCount = 0
+    private let resumeStore: TransferResumeStore
+    private var active: Set<TransferResumeStore.Record> = []
+
+    init(resumeStore: TransferResumeStore = TransferResumeStore()) {
+        self.resumeStore = resumeStore
+    }
 
     /// Returns a private, verified artifact. The caller owns the resulting directory.
-    /// Resume data is consumed only within this operation and is never persisted by the app.
+    /// Reissuing the same request restores any retained system resume data.
     func download(
         from source: URL, sha256: String, wifiOnly: Bool = true,
         progress: @escaping @Sendable (Progress) -> Void = { _ in }
@@ -24,9 +29,13 @@ actor ResumableDownloadCoordinator {
               sha256.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }) else {
             throw VexSignError.invalidInput("A secure download URL and SHA-256 checksum are required.")
         }
-        guard activeCount < 4 else { throw VexSignError.network("Too many package downloads are active.") }
-        activeCount += 1
-        defer { activeCount -= 1 }
+        let transfer = TransferResumeStore.Record(source: source, digest: sha256.lowercased(), wifiOnly: wifiOnly, resumeData: nil)
+        guard active.count < 4, active.insert(transfer).inserted else {
+            throw VexSignError.network("This transfer is already active or the download limit was reached.")
+        }
+        defer { active.remove(transfer) }
+        let restored = try await resumeStore.load(transfer)?.resumeData
+        try await resumeStore.save(transfer)
         let files = FileManager.default
         let directory = try DownloadStagingPath.createTemporaryDirectory(label: "VerifiedTransfer")
         let candidate = directory.appendingPathComponent("partial")
@@ -54,18 +63,30 @@ actor ResumableDownloadCoordinator {
         callbacks.maxConcurrentOperationCount = 1
         let session = URLSession(configuration: configuration, delegate: worker, delegateQueue: callbacks)
         defer { session.invalidateAndCancel() }
-        let downloaded = try await withTaskCancellationHandler {
-            try Task.checkCancellation()
-            var request = URLRequest(url: source)
-            request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
-            session.downloadTask(with: request).resume()
-            for try await result in channel.stream { return result }
-            try Task.checkCancellation()
-            throw VexSignError.network("The package download ended before completion.")
-        } onCancel: {
-            channel.continuation.finish(throwing: CancellationError())
-            session.invalidateAndCancel()
+        let downloaded: URL
+        do {
+            downloaded = try await withTaskCancellationHandler {
+                try Task.checkCancellation()
+                var request = URLRequest(url: source)
+                request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+                if let restored, !restored.isEmpty {
+                    worker.markResumed()
+                    session.downloadTask(withResumeData: restored).resume()
+                } else {
+                    session.downloadTask(with: request).resume()
+                }
+                for try await result in channel.stream { return result }
+                try Task.checkCancellation()
+                throw VexSignError.network("The package download ended before completion.")
+            } onCancel: {
+                channel.continuation.finish(throwing: CancellationError())
+                session.invalidateAndCancel()
+            }
+        } catch let interruption as TransferInterruption {
+            try await resumeStore.save(.init(source: source, digest: transfer.digest, wifiOnly: wifiOnly, resumeData: interruption.resumeData))
+            throw VexSignError.network("The transfer was interrupted. Retry to resume the download.")
         }
+        try await resumeStore.remove(transfer)
         guard try FileIntegrity.sha256(of: downloaded, cancellationCheck: { try Task.checkCancellation() }) == sha256.lowercased() else {
             throw VexSignError.checksumVerificationFailed
         }
@@ -75,6 +96,10 @@ actor ResumableDownloadCoordinator {
         published = true
         return result
     }
+}
+
+private struct TransferInterruption: Error {
+    let resumeData: Data
 }
 
 /// All mutable transfer counters belong to the serial delegate queue. The actor
@@ -103,6 +128,8 @@ private final class BackgroundTransferDelegate: NSObject, URLSessionDownloadDele
         self.results = results
         self.progress = progress
     }
+
+    func markResumed() { state.withLock { $0.attempts = 1 } }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                     didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
@@ -175,11 +202,11 @@ private final class BackgroundTransferDelegate: NSObject, URLSessionDownloadDele
         guard !current.finished else { return }
         if let failure = error as? URLError,
            [.networkConnectionLost, .timedOut, .notConnectedToInternet].contains(failure.code),
-           !current.limited, current.attempts < 2,
+           !current.limited,
            let resume = failure.userInfo["NSURLSessionDownloadTaskResumeData"] as? Data,
-           !resume.isEmpty, resume.count <= 512 * 1024 {
-            state.withLock { $0.attempts += 1 }
-            session.downloadTask(withResumeData: resume).resume()
+           !resume.isEmpty, resume.count <= TransferResumeStore.maximumResumeBytes {
+            state.withLock { $0.finished = true }
+            results.finish(throwing: TransferInterruption(resumeData: resume))
             return
         }
         state.withLock { $0.finished = true }
