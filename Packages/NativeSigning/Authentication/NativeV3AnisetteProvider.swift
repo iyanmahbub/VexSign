@@ -1,3 +1,6 @@
+//  NativeV3AnisetteProvider.swift
+//  VexSign
+
 import Foundation
 import Security
 import LocalAuthentication
@@ -79,13 +82,19 @@ protocol NativeV3AnisetteTransport: Sendable {
 /// Apple ID, password, portal session or 2FA code from this provider.
 actor SystemNativeV3AnisetteTransport: NativeV3AnisetteTransport {
     private let manager: AnisetteDataManager
+    private let endpoint: URL
     init(endpoint: URL, directory: URL) {
+        self.endpoint = endpoint
         manager = AnisetteDataManager(mode: .remote(server: endpoint), baseDirectory: directory,
                                       allowsLegacyFallback: false)
     }
     func headers(identifier: UUID, blob: Data?) async throws -> (data: AnisetteData, blob: Data?) {
+        let identity = try await AnisetteClientIdentity.fetch(from: endpoint)
         manager.clearCache()
         let result = try await manager.fetchAnisetteData(identifier: identifier, existingAdiBlob: blob)
+        guard identity.matches(clientInfo: result.data.clientInfo, userAgent: result.data.userAgent) else {
+            throw NativeV3AnisetteError.invalidResponse
+        }
         return (result.data, result.newAdiBlob)
     }
 }

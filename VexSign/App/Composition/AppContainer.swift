@@ -19,6 +19,8 @@ import NimbleExtensions
 final class AppContainer: ObservableObject {
     let core: CoreDomainPorts
     let bootstrapper: AppBootstrapper
+    let grandSlamAuth: GrandSlamAuthClient
+    let resumableDownloads: ResumableDownloadCoordinator
 
     let cloudConfiguration: CloudConfigurationModel
     let backups: BackupWorkspaceUseCase
@@ -136,10 +138,14 @@ final class AppContainer: ObservableObject {
         homeURLDownload: @escaping (URL) -> Bool,
         homeRevealTab: @escaping (TabEnum) -> Void,
         core: CoreDomainPorts = .unwired(),
-        bootstrapper: AppBootstrapper = AppBootstrapper()
+        bootstrapper: AppBootstrapper = AppBootstrapper(),
+        grandSlamAuth: GrandSlamAuthClient = GrandSlamAuthClient(account: { NativeSigningManager.shared }),
+        resumableDownloads: ResumableDownloadCoordinator = ResumableDownloadCoordinator()
     ) {
         self.core = core
         self.bootstrapper = bootstrapper
+        self.grandSlamAuth = grandSlamAuth
+        self.resumableDownloads = resumableDownloads
         self.cloudConfiguration = CloudConfigurationModel(useCase: CloudConfigurationUseCase(provider: cloudConfiguration))
         self.backups = BackupWorkspaceUseCase(provider: backupWorkspace)
         self.tasks = TaskWorkspaceModel(useCase: TaskWorkspaceUseCase(provider: taskWorkspace))
@@ -244,7 +250,20 @@ final class AppContainer: ObservableObject {
         let signer = ZsignCodeSigner(queue: queue, injector: injector) { id in
             try SigningIdentityStore.certificateReference(for: id)
         }
-        let container = makeLiveGraph(core: .unwired(codeSigner: signer, tweakInjector: injector))
+        let installation = InstallationCoordinator(selectMode: {
+            switch try SigningModeManager.shared.pipeline().installMethod {
+            case .server: return .loopback
+            case .idevice: return .pairedTunnel
+            default: throw VexSignError.installationRejected
+            }
+        }, openLink: { url in
+            await withCheckedContinuation { continuation in
+                UIApplication.shared.open(url, options: [:]) { accepted in continuation.resume(returning: accepted) }
+            }
+        })
+        let container = makeLiveGraph(core: .unwired(
+            codeSigner: signer, tweakInjector: injector, installationTransport: installation
+        ))
         container.registerLiveBindings()
         return container
     }

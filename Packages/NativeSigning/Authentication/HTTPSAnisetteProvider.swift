@@ -1,3 +1,6 @@
+//  HTTPSAnisetteProvider.swift
+//  VexSign
+
 import Foundation
 import SideSign
 
@@ -262,5 +265,44 @@ private struct AnisetteHeaderJSON {
             } else { index += 1 }
         }
         throw HTTPSAnisetteProviderError.invalidResponse
+    }
+}
+
+/// Noncredential metadata used to bind a v3 provider's advertised header identity.
+public struct AnisetteClientIdentity: Sendable, Equatable {
+    public let clientInfo: String
+    public let userAgent: String
+
+    public init(document: Data) throws {
+        guard !document.isEmpty, document.count <= 16 * 1024 else {
+            throw HTTPSAnisetteProviderError.invalidResponse
+        }
+        var parser = AnisetteHeaderJSON(bytes: Array(document))
+        let fields = try parser.parse()
+        var expected: [String: String] = [:]
+        for (name, value) in fields where name == "client_info" || name == "user_agent" {
+            guard expected[name] == nil, !value.isEmpty, value.utf8.count <= 2_048,
+                  value == value.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !value.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else {
+                throw HTTPSAnisetteProviderError.invalidResponse
+            }
+            expected[name] = value
+        }
+        guard let clientInfo = expected["client_info"], let userAgent = expected["user_agent"] else {
+            throw HTTPSAnisetteProviderError.invalidResponse
+        }
+        self.clientInfo = clientInfo
+        self.userAgent = userAgent
+    }
+
+    public static func fetch(from base: URL) async throws -> Self {
+        let endpoint = base.appendingPathComponent("v3").appendingPathComponent("client_info")
+        let response = try await SystemAnisetteHeaderTransport().fetch(from: endpoint, maximumBytes: 16 * 1024)
+        guard response.url == endpoint, response.status == 200 else { throw HTTPSAnisetteProviderError.invalidResponse }
+        return try Self(document: response.body)
+    }
+
+    public func matches(clientInfo: String, userAgent: String) -> Bool {
+        self.clientInfo.utf8.elementsEqual(clientInfo.utf8) && self.userAgent.utf8.elementsEqual(userAgent.utf8)
     }
 }
