@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+python3 - "$1" <<'PY'
+import os, re, subprocess, sys
+from pathlib import Path
+message = Path(sys.argv[1]).read_text()
+lines = message.splitlines()
+if len(lines) < 3 or len(lines[0]) > 72 or not re.fullmatch(r'[a-z]+\([a-z0-9-]+\): [A-Z][^\n]*', lines[0]) or lines[1] or not any(re.match(r'^- \S', line) for line in lines[2:]):
+    sys.exit('Commit message must have a scoped subject, blank line, and technical bullet body.')
+if re.search(r'\b(?:phase|step|ai|arena|bot|feather|ryuksign|korsign|odysseus|freesign|batsign|forgesign|samara|claration|khcrysalis)\b|Co-authored-by', message, re.I):
+    sys.exit('Commit message contains prohibited terminology.')
+def identity(kind):
+    return subprocess.check_output(['git', 'var', f'GIT_{kind}_IDENT'], text=True).split('>')[0] + '>'
+expected = 'iyanmahbub <iyanmahbub@users.noreply.github.com>'
+if any(identity(kind) != expected for kind in ('AUTHOR', 'COMMITTER')):
+    sys.exit('Commit author and committer must match the repository identity.')
+PY

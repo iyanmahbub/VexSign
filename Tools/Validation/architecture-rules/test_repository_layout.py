@@ -34,7 +34,7 @@ ALIASES = (
 # as tool configuration; every other root file must be on this reviewed list.
 ROOT_FILES = {
     ".editorconfig", ".gitattributes", ".gitignore", ".swiftformat", ".swiftlint.yml",
-    "LICENSE", "Makefile", "README.md", "AGENTS.md", "app-repo.json",
+    "LICENSE", "Makefile", "README.md", "CONVENTIONS.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "app-repo.json",
     # LicensePlistBuildTool reads only <project root>/license_plist.yml (Plugins/LicensePlistBuildTool).
     "license_plist.yml",
 }
@@ -359,7 +359,7 @@ class RepositoryLayoutTests(unittest.TestCase):
         for canonical, alias in ALIASES:
             self.assertEqual((ROOT / canonical).read_bytes(), (ROOT / alias).read_bytes(), alias)
         self.assertEqual(json.loads((ROOT / "app-repo.json").read_text())["sourceURL"],
-                         "https://raw.githubusercontent.com/raynmahbub/VexSign/main/app-repo.json")
+                         "https://raw.githubusercontent.com/iyanmahbub/VexSign/main/app-repo.json")
 
     def test_no_placeholder_or_empty_scaffolding(self):
         for path in ROOT.rglob("*"):
