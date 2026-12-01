@@ -1,9 +1,12 @@
+//  SecurityPolicyGateway.swift
+//  VexSign
+
 import Foundation
 
 /// Centralized security policy gateway implementing `SecurityPolicyValidating`
 /// so deep-link handlers, direct installers, firmware browsers, and source flows
 /// enforce one uniform set of transport, scheme, and extension rules.
-struct SecurityPolicyGateway: SecurityPolicyValidating, Sendable {
+struct SecurityPolicyGateway: SecurityPolicyValidating, RepositoryTransportPreferences, Sendable {
     private static let allowedTweakExtensions: Set<String> = ["dylib", "deb", "framework", "bundle", "zip"]
     /// Characters accepted in a callback scheme: RFC 3986's `ALPHA *( ALPHA / DIGIT / "+" / "-" /
     /// "." )` plus `_`.
@@ -17,6 +20,16 @@ struct SecurityPolicyGateway: SecurityPolicyValidating, Sendable {
     /// in the wild do use it, and refusing one would break a working export for a receiving app
     /// this repository knows nothing about.
     private static let schemeCharacters = "abcdefghijklmnopqrstuvwxyz0123456789+-._"
+
+    var allowsLocalHTTP: Bool { SourceURLPolicy.allowInsecureHTTP }
+
+    func normalizedRepositoryURL(_ address: String) throws -> URL {
+        try SourceURLPolicy.normalizeAndValidate(address)
+    }
+
+    func setAllowsLocalHTTP(_ allowed: Bool) {
+        SourceURLPolicy.allowInsecureHTTP = allowed
+    }
 
     func validatePackageDownloadURL(_ url: URL) throws {
         try PackageDownloadURLPolicy.validateInitialURL(url)

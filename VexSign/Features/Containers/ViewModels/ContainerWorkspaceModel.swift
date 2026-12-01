@@ -1,42 +1,41 @@
-// MARK: - Container workspace state
-//
-// Views only bind to published values. Storage, archive validation, hand-off and
-// task reporting happen in the injected services.
+//  ContainerWorkspaceModel.swift
+//  VexSign
 
 import Foundation
 import SwiftUI
-import Combine
+import Observation
 import NimbleExtensions
 
 @MainActor
-final class ContainerWorkspaceModel: ObservableObject {
-    @Published private(set) var containers: [AppContainerRecord] = []
-    @Published private(set) var selected: AppContainerRecord?
-    @Published private(set) var libraryApps: [LibraryAppRecord] = []
-    @Published private(set) var usage: [String: ContainerUsage] = [:]
-    @Published private(set) var recoveryReport: ContainerRecoveryReport = .empty
-    @Published private(set) var isBusy = false
-    @Published var message: String?
-    @Published var error: String?
-    @Published var searchText = ""
+@Observable
+final class ContainerWorkspaceModel {
+    private(set) var containers: [AppContainerRecord] = []
+    private(set) var selected: AppContainerRecord?
+    private(set) var libraryApps: [LibraryAppRecord] = []
+    private(set) var usage: [String: ContainerUsage] = [:]
+    private(set) var recoveryReport: ContainerRecoveryReport = .empty
+    private(set) var isBusy = false
+    var message: String?
+    var error: String?
+    var searchText = ""
 
-    private let store: ContainerStore
-    private let archives: ContainerArchiveService
-    private let handoff: ContainerURLHandoff
-    private let tasks: ContainerTaskReporter
+    private let store: any ContainerWorkspaceProviding
+    private let archives: any ContainerArchivesProviding
+    private let handoff: any ContainerHandoffProviding
+    private let tasks: any ContainerTaskReporting
     private let workspaceProvider: @MainActor () -> WorkspaceSnapshot
 
     init(
-        store: ContainerStore = ContainerStore(),
-        archives: ContainerArchiveService? = nil,
-        handoff: ContainerURLHandoff? = nil,
-        tasks: ContainerTaskReporter? = nil,
-        workspaceProvider: @escaping @MainActor () -> WorkspaceSnapshot = { .empty }
+        store: any ContainerWorkspaceProviding,
+        archives: any ContainerArchivesProviding,
+        handoff: any ContainerHandoffProviding,
+        tasks: any ContainerTaskReporting,
+        workspaceProvider: @escaping @MainActor () -> WorkspaceSnapshot
     ) {
         self.store = store
-        self.archives = archives ?? ContainerArchiveService(store: store)
-        self.handoff = handoff ?? ContainerURLHandoff()
-        self.tasks = tasks ?? ContainerTaskReporter()
+        self.archives = archives
+        self.handoff = handoff
+        self.tasks = tasks
         self.workspaceProvider = workspaceProvider
     }
 
@@ -74,7 +73,7 @@ final class ContainerWorkspaceModel: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
-            let record = try await store.create(displayName: name, detail: detail)
+            let record = try await store.create(displayName: name, detail: detail, application: nil, checkpoint: nil)
             await load()
             message = String.localized("Created container %@.", arguments: record.displayName)
             return record
@@ -86,7 +85,7 @@ final class ContainerWorkspaceModel: ObservableObject {
     }
 
     func updateDetail(_ container: AppContainerRecord, detail: String) async {
-        await perform { try await store.update(id: container.id, detail: detail) }
+        await perform { try await store.update(id: container.id, detail: detail, compatibility: nil, runtimeHint: nil) }
     }
 
     func setPreference(_ container: AppContainerRecord, key: String, value: ContainerPreferenceValue?) async {
@@ -111,7 +110,7 @@ final class ContainerWorkspaceModel: ObservableObject {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         await perform {
             try await store.addResource(id: container.id, from: url,
-                                        relativePath: url.lastPathComponent)
+                                        relativePath: url.lastPathComponent, checkpoint: nil)
         }
     }
 
@@ -120,7 +119,7 @@ final class ContainerWorkspaceModel: ObservableObject {
     }
 
     func duplicate(_ container: AppContainerRecord, name: String) async {
-        await perform { try await store.duplicate(id: container.id, displayName: name) }
+        await perform { try await store.duplicate(id: container.id, displayName: name, checkpoint: nil) }
     }
 
     func delete(_ container: AppContainerRecord) async {
@@ -138,15 +137,15 @@ final class ContainerWorkspaceModel: ObservableObject {
         isBusy = true
         let taskID = await tasks.begin(title: container.displayName,
                                        subtitle: .localized("Exporting container"), subjectID: container.id)
-        await tasks.transition(id: taskID, to: .extracting, progress: 0.2)
+        await tasks.transition(id: taskID, to: .extracting, progress: 0.2, error: nil)
         defer { isBusy = false }
         do {
-            let result = try await archives.export(id: container.id, password: password)
-            await tasks.transition(id: taskID, to: .completed, progress: 1)
+            let result = try await archives.export(id: container.id, password: password, checkpoint: nil)
+            await tasks.transition(id: taskID, to: .completed, progress: 1, error: nil)
             message = .localized("The container export is ready to save.")
             return result
         } catch {
-            await tasks.transition(id: taskID, to: .failed, error: error.localizedDescription)
+            await tasks.transition(id: taskID, to: .failed, progress: nil, error: error.localizedDescription)
             self.error = error.localizedDescription
             return nil
         }
@@ -164,18 +163,18 @@ final class ContainerWorkspaceModel: ObservableObject {
         isBusy = true
         let taskID = await tasks.begin(title: .localized("Restore container"),
                                        subtitle: .localized("Validating archive"), subjectID: nil)
-        await tasks.transition(id: taskID, to: .verifying, progress: 0.2)
+        await tasks.transition(id: taskID, to: .verifying, progress: 0.2, error: nil)
         defer { isBusy = false }
         do {
             let authorization: ContainerRestoreAuthorization = replaceID.map { .replace(id: $0) } ?? .createNew
             let restored = try await archives.restore(file: file, password: password,
-                                                       authorization: authorization)
-            await tasks.transition(id: taskID, to: .completed, progress: 1)
+                                                       authorization: authorization, checkpoint: nil)
+            await tasks.transition(id: taskID, to: .completed, progress: 1, error: nil)
             await load()
             selected = restored
             message = String.localized("Restored container %@.", arguments: restored.displayName)
         } catch {
-            await tasks.transition(id: taskID, to: .failed, error: error.localizedDescription)
+            await tasks.transition(id: taskID, to: .failed, progress: nil, error: error.localizedDescription)
             self.error = error.localizedDescription
         }
     }
@@ -194,7 +193,7 @@ final class ContainerWorkspaceModel: ObservableObject {
         }
         isBusy = true
         defer { isBusy = false }
-        let outcome = await handoff.handoff(route: route, bundleIdentifier: bundle)
+        let outcome = await handoff.handoff(route: route, bundleIdentifier: bundle, openURL: nil)
         message = outcome.message
         if outcome != .openedUnverified && outcome != .embeddedHostRequested { error = outcome.message }
     }

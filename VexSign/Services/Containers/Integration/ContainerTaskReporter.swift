@@ -1,12 +1,10 @@
-// MARK: - Container task reporting
-//
-// Keeps the shared task center behind a small service so presentation code does
-// not consume the engine directly.
+//  ContainerTaskReporter.swift
+//  VexSign
 
 import Foundation
 
 @MainActor
-final class ContainerTaskReporter {
+final class ContainerTaskReporter: ContainerTaskReporting {
     private let center: UnifiedTaskCenter
 
     init(center: UnifiedTaskCenter = .shared) {

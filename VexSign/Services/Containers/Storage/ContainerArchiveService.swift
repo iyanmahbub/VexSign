@@ -1,14 +1,11 @@
-// MARK: - Container export and restore
-//
-// Exports are ordinary ZIP archives holding a JSON manifest and container-owned
-// resource files. Optional encryption reuses VexSign's authenticated BackupCrypto
-// stream format; no new cryptographic format is invented here.
+//  ContainerArchiveService.swift
+//  VexSign
 
 import Foundation
 import ZIPFoundation
 import NimbleExtensions
 
-actor ContainerArchiveService {
+actor ContainerArchiveService: ContainerArchivesProviding {
     private let store: ContainerStore
     private let limits: ArchiveSafetyValidator.Limits
     private let appVersion: String

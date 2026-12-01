@@ -12,6 +12,8 @@ import NimbleExtensions
 final class DownloadsTabViewModel {
     private(set) var downloadedFiles: [DownloadedFileItem] = []
 
+    private(set) var restoredTransfers: [RestoredTransfer] = []
+    private let transferRecovery: (any RestoredTransfersProviding)?
     private let downloadedFilesManager: DownloadedFilesManaging
     private let securityPolicy: SecurityPolicyValidating
     private let platform: PlatformSystemAdapting
@@ -23,13 +25,28 @@ final class DownloadsTabViewModel {
         securityPolicy: SecurityPolicyValidating,
         platform: PlatformSystemAdapting,
         startDownloadHandler: @escaping (URL) -> Bool,
-        clearCompletedHandler: @escaping () -> Void = {}
+        clearCompletedHandler: @escaping () -> Void = {},
+        transferRecovery: (any RestoredTransfersProviding)? = nil
     ) {
         self.downloadedFilesManager = downloadedFiles
         self.securityPolicy = securityPolicy
         self.platform = platform
         self.startDownloadHandler = startDownloadHandler
         self.clearCompletedHandler = clearCompletedHandler
+        self.transferRecovery = transferRecovery
+    }
+
+    func reloadRestoredTransfers() async {
+        do {
+            let entries = try await transferRecovery?.restoredTransfers() ?? []
+            if !Task.isCancelled { restoredTransfers = entries }
+        } catch {
+            if !Task.isCancelled { platform.notifyError(.localized("Could not list interrupted transfers"), sticky: false) }
+        }
+    }
+
+    func retry(_ entry: RestoredTransfer) async throws -> URL? {
+        try await transferRecovery?.retry(entry)
     }
 
     var stagingDirectoryURL: URL {
