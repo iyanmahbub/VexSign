@@ -1,4 +1,3 @@
-//
 //  BundleSignature.swift
 //  VexSign
 //
@@ -15,7 +14,6 @@
 //  This display reader reports the CMS's claimed signer, selected by SignerInfo,
 //  not by certificate SET order. Fresh output receives independent cryptographic
 //  verification in SignatureVerifier before it can enter the signed library.
-//
 
 import Foundation
 import NimbleExtensions

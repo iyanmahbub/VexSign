@@ -1,3 +1,6 @@
+//  SigningCompletionAction.swift
+//  VexSign
+
 /// What the user chose to do with a signed copy once the signing sheet has produced it.
 ///
 /// The signed copy stays in the library for every choice. Whether it was kept used to be decided

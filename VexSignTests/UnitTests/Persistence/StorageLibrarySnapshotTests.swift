@@ -1,6 +1,5 @@
-//
 //  StorageLibrarySnapshotTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Cleanup decides what to delete from a LibrarySnapshot. If the certificate
 //  fetch fails, the snapshot carries an empty certificate set — and an empty set
@@ -15,7 +14,6 @@
 //  copy this process is producing, or has produced, is not a leftover.
 //
 //  Pure value-type tests: no filesystem, no CoreData, no simulator state.
-//
 
 import Foundation
 import XCTest

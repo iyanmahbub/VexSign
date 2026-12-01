@@ -1,6 +1,5 @@
-//
 //  UserFacingErrorTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  What a failure says when it reaches the screen. Three flows forwarded errors that were not
 //  `LocalizedError`, so `localizedDescription` produced "The operation couldn't be completed.
@@ -13,7 +12,6 @@
 //
 //  These pin the wording rules rather than the exact sentences: every case answers with
 //  something actionable, and none of them echoes a path, a reference, or a raw system error.
-//
 
 import XCTest
 @testable import VexSign

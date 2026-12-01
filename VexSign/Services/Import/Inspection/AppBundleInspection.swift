@@ -1,3 +1,6 @@
+//  AppBundleInspection.swift
+//  VexSign
+//
 // Structured, read-only description of an imported application bundle.
 //
 // This model is produced without executing the imported app, modifying its

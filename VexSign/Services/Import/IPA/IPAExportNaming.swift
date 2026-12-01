@@ -1,7 +1,6 @@
-// IPAExportNaming.swift
-// Adapted from KorSign, Utilities/Handlers/ArchiveHandler.swift.
-// Original file: Created by samara on 22.04.2025; KorSign contributors.
-// Modified for VexSign; see LICENSE.
+//  IPAExportNaming.swift
+//  VexSign
+//
 // Licensed under GNU GPL version 3; see the repository LICENSE.
 
 import Foundation
@@ -32,7 +31,7 @@ enum IPAExportNaming {
 		return stem.isEmpty ? "App" : stem
 	}
 
-    /// Adapted from KorSign's moveToArchive collision handling. Keep the source
+    /// Move-to-archive collision handling. Keep the source
     /// intact on failure; only an existing destination warrants a numbered retry.
     static func movePackage(_ source: URL, to directory: URL, name: String?, version: String?) throws -> URL {
         let manager = FileManager.default

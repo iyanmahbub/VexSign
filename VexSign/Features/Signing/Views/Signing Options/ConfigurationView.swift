@@ -1,9 +1,5 @@
-//
-//  SigningOptionsView.swift
+//  ConfigurationView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 15.04.2025.
-//
 
 import SwiftUI
 import NimbleViews

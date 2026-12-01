@@ -1,3 +1,6 @@
+//  BootstrapJourney.swift
+//  VexSign
+//
 // Computer-free bootstrap journey.
 //
 // This is a pure state machine over evidence produced by the EXISTING owners

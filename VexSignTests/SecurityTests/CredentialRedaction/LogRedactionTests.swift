@@ -1,12 +1,10 @@
-//
 //  LogRedactionTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Tests for the log a user can export must not contain their secrets.
 //
 //  Every rule is asserted in both directions — what it must mask, and what it must leave alone.
 //  A redaction rule that over-fires is worse than none: it hides the reason a sign failed.
-//
 
 import Foundation
 import XCTest

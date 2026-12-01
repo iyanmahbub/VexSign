@@ -1,3 +1,6 @@
+//  WorkspaceSnapshot.swift
+//  VexSign
+
 import Foundation
 
 /// Values crossing the persistence boundary. `id` is an opaque store identity, not a

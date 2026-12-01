@@ -1,4 +1,3 @@
-//
 //  DiagnosticEvent.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  Center and written to an export. Every field is either a fixed code or a
 //  bounded, redacted string — nothing here can carry a raw error, a private URL
 //  or a free-form path out of the app.
-//
 
 import Foundation
 import NimbleExtensions

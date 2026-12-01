@@ -1,7 +1,6 @@
 # Signing-to-installation pipeline audit — 2026-11-27
 
-Scope: `main` at `8083ac4` (branch `arena/0443ad57-vexsign`, same commit). Follow-up to
-GitHub issue #307 and the deep-audit brief dated 2026-11-27.
+Scope: `main` at `8083ac4`.
 
 Evidence labels:
 
@@ -24,16 +23,16 @@ No application source was changed by this audit. This file is the only addition.
 | The two Postgres/Redis integration tests ran (not skipped) on GitHub | `services.yml` provides Postgres 17 and Redis 7 and sets both URLs. Run logs could not be downloaded (`gh run view --log` returned nothing), so the skip count on GitHub is unknown. | Not verified |
 | The native-host check (`Combined native host · build only`, `embedded-container.yml`) passes on 8083ac4 | **No run exists for 8083ac4.** `embedded-container.yml` only triggers on paths that do not include `Services/Cloud/**`, and 8083ac4 only touches `Services/Cloud/`. The commit therefore shows no green native-host check; it is absent, not passing. | Verified (GitHub: no run) |
 | The main `CI` workflow passes on 8083ac4 | No `CI` run exists for 8083ac4 for the same reason (`ci.yml` paths do not cover `Services/Cloud/**`). | Verified (GitHub: no run) |
-| Issue #307 is closed | Still `OPEN`. Its body says to close only when `main` is green again. | Verified (GitHub) |
+| The tracking issue is closed | Still `OPEN`. Its body says to close only when `main` is green again. | Verified (GitHub) |
 
 **Conclusion.** The Node type mismatch is fixed and the cloud job is green on GitHub.
 The failing native-host check has not been re-run on the fixed code. Its absence on
-8083ac4 looks like green, but the path filter means it never ran. Issue #307 should stay
+8083ac4 looks like green, but the path filter means it never ran. The tracking issue should stay
 open until the native-host check runs on a commit that includes this fix.
 
 **Acceptance criterion A1.** Dispatch `embedded-container.yml` (`checks` job, `make verify`) against
-8083ac4 or its successor and record a `success` conclusion before closing #307. This starts macOS
-jobs, so it needs approval: `gh workflow run embedded-container.yml --ref arena/0443ad57-vexsign`.
+8083ac4 or its successor and record a `success` conclusion before closing the tracking issue. This starts macOS
+jobs, so it needs approval: `gh workflow run embedded-container.yml --ref main`.
 
 ## 2. Pipeline trace and findings
 
@@ -176,8 +175,8 @@ Each row needs evidence before the corresponding claim changes.
 | F-5 skipped integration tests pass silently | **Closed in CI** | `services.yml` cloud job now fails if any test reports `# SKIP` or `# skipped N`. | Not verified on GitHub. Postgres and Redis are not available in this sandbox, so the two tests were not run here. |
 | F-6 paired install not gated in feature list | **Closed** | `README.md` feature bullet now states paired install is disabled in every build. | None. |
 | F-7 native-host check skipped cloud changes | **Closed** | `embedded-container.yml` now triggers on `Services/Cloud/**` for push and pull request. | Cost: cloud-only changes now start the macOS build job too. Narrow it if that is too expensive. |
-| F-8 stale audit read as current | **Closed** | Historical banner added to `Docs/Audit/complete-implementation-verification-2026-11.md`. | None. |
-| A1 native-host run on current code | Open | Not dispatched: it starts macOS jobs and needs approval. | `gh workflow run embedded-container.yml --ref arena/0443ad57-vexsign`, then confirm #307 can close. |
+| F-8 stale audit read as current | **Closed** | The superseded implementation audit is not published; `Docs/Audit/` keeps current audits only. | None. |
+| A1 native-host run on current code | Open | Not dispatched: it starts macOS jobs and needs approval. | `gh workflow run embedded-container.yml --ref main`, then confirm the tracking issue can close. |
 
 ### Verification run for this section
 

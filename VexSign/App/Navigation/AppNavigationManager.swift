@@ -1,9 +1,7 @@
-//
 //  AppNavigationManager.swift
 //  VexSign
 //
 //  Navigation manager for handling app scrolling and tab switching
-//
 
 import Foundation
 import SwiftUI

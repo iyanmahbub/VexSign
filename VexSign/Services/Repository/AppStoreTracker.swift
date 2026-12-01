@@ -1,4 +1,3 @@
-//
 //  AppStoreTracker.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  directly), so no name guessing and no scraping.
 //
 //  Read-only: nothing here installs or downloads anything.
-//
 
 import Foundation
 import OSLog

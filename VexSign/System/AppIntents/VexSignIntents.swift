@@ -1,10 +1,8 @@
-//
 //  VexSignIntents.swift
 //  VexSign
 //
 //  Shortcuts / Home Screen quick actions over the existing managers. Each intent is one
 //  call into a manager that already exists, so they are thin by design.
-//
 
 import Foundation
 import AppIntents

@@ -1,4 +1,3 @@
-//
 //  SigningRecordIdentity.swift
 //  VexSign
 //
@@ -17,7 +16,6 @@
 //
 //  The rule lives here, away from the task center and the views, so it can be tested without
 //  either.
-//
 
 import Foundation
 

@@ -1,4 +1,3 @@
-//
 //  VexSignBuildInfo.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  Values come from Info.plist build settings, not source constants, so a
 //  version bump never has to be duplicated in Swift. Every value is bounded
 //  before it reaches a UI, receipt or diagnostic report.
-//
 
 import Foundation
 

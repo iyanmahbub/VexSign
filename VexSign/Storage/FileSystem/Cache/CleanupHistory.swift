@@ -1,11 +1,9 @@
-//
 //  CleanupHistory.swift
 //  VexSign
 //
 //  A rolling record of what Auto Cleanup actually removed, so an invisible tool stays
 //  trustworthy: one line per run ("2 apps, 1.4 GB") plus an undo-friendly list of names.
 //  The manager keeps the last N entries, capped so history can never grow large.
-//
 
 import Foundation
 import SwiftUI

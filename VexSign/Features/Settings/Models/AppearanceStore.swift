@@ -1,4 +1,3 @@
-//
 //  AppearanceStore.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  `snapshot()` is a lock-free, thread-safe read for non-reactive call sites
 //  (e.g. `Theme`'s static tokens) — it reads UserDefaults exactly like the
 //  previous implementation did.
-//
 
 import SwiftUI
 

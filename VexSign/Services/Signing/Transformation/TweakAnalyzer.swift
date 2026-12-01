@@ -1,4 +1,3 @@
-//
 //  TweakAnalyzer.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  is, what it links against, where it should be injected, and whether anything it
 //  needs (e.g. CydiaSubstrate) is missing — so the user knows if an app will work or
 //  crash, and VexSign can auto-pick a sensible injection path.
-//
 
 import Foundation
 import OSLog

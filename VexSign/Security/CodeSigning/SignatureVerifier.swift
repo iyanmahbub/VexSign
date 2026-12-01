@@ -1,4 +1,3 @@
-//
 //  SignatureVerifier.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  the exact authenticated component plan. Import-only inspection is explicitly
 //  structural evidence and is never described as cryptographically verified.
 //  Neither result is a claim that a physical device accepted installation.
-//
 
 import Foundation
 import NimbleExtensions

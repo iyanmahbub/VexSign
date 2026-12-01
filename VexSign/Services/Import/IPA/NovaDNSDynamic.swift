@@ -1,15 +1,12 @@
-//
 //  NovaDNSDynamic.swift
 //  VexSign
 //
-//  Created by NovaDev404 on 24.02.2026.
 //  Dynamic DNS rule fetcher for VexSign.
 //
 //  the endpoint is configurable and shown in Settings, the feature stays off by default,
 //  and every time it is used VexSign says so in the log. What it does not do — and cannot do — is
 //  promise anything about revocation: it asks a third-party server to change how this device
 //  resolves Apple's install-time checks. The server's behaviour, and Apple's, are outside the app.
-//
 
 import Foundation
 

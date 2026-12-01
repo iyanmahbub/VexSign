@@ -1,4 +1,3 @@
-//
 //  AppCloneSheet.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  can run side by side (two accounts, a beta next to the release). The clone is
 //  created unsigned and lands in the library ready to sign — signing is what gives
 //  it an identity, and the certificate's profile has to allow the new identifier.
-//
 
 import SwiftUI
 import NimbleExtensions

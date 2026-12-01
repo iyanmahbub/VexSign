@@ -1,10 +1,8 @@
-//
 //  TroubleshootingCenterView.swift
 //  VexSign
 //
 //  A native SwiftUI view over the actual diagnostic journal. Filters affect both
 //  what is shown and what is exported; no data is generated for display.
-//
 
 import SwiftUI
 import NimbleExtensions

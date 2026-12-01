@@ -1,4 +1,3 @@
-//
 //  CleanupPolicy.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  Both are decisions about files the user may still want, so they are kept here as plain rules
 //  that can be tested without the storage layer. `CleanupManager` and `StorageRules` carry them
 //  out.
-//
 
 import Foundation
 

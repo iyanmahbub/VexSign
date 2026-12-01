@@ -1,3 +1,6 @@
+//  DevicePickerTests.swift
+//  VexSign
+//
 // MARK: - DevicePickerTests
 /// Unit tests for the device picker's model.
 ///

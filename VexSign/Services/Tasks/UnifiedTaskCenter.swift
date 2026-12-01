@@ -1,4 +1,3 @@
-//
 //  UnifiedTaskCenter.swift
 //  VexSign
 //
@@ -17,7 +16,6 @@
 //  in through `begin(...)`/`transition(...)` at their natural boundaries.
 //  History persists the last 200 finished tasks as JSON; imported-app thumbnails
 //  are kept separately on device. Neither store contains credentials or IPA contents.
-//
 
 import Foundation
 import UIKit

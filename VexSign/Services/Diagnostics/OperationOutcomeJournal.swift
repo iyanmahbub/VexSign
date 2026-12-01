@@ -1,4 +1,3 @@
-//
 //  OperationOutcomeJournal.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  The journal is an actor created by the composition root. Every instance reads
 //  the same protected file, so a diagnostic export sees outcomes written by an
 //  earlier instance without a global singleton.
-//
 
 import Foundation
 

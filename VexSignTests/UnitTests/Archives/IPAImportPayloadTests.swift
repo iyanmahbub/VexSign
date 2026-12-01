@@ -1,6 +1,5 @@
-//
 //  IPAImportPayloadTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Which bundle an archive is allowed to import. `IPAImportPayload.application(in:)` is the
 //  decision every IPA/TIPA/ZIP import makes before a payload is moved into the library, and
@@ -12,7 +11,6 @@
 //  reachable only when the caller passed a directory literally named `Payload`, which is the
 //  opposite of the case it was written for. A `.zip` that wrapped the app in a folder failed
 //  with "The archive does not contain an app bundle (.app)" after a full extraction.
-//
 
 import XCTest
 @testable import VexSign

@@ -1,10 +1,13 @@
+//  AppPreferencesBootstrap.swift
+//  VexSign
+
 import Foundation
 
 /// Idempotent nonsecret preferences migration/default registration.
 @MainActor
 enum AppPreferencesBootstrap {
     static func prepare() {
-        // Idempotent, injectable upgrade step for old Feather/Ryuk keys.
+        // Idempotent, injectable upgrade path for old preference keys.
         LegacyPreferenceMigration.migrate(in: .standard)
 
         UserDefaults.standard.register(defaults: [

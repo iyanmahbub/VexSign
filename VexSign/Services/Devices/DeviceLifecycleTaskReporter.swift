@@ -1,3 +1,6 @@
+//  DeviceLifecycleTaskReporter.swift
+//  VexSign
+//
 // MARK: - Lifecycle task reporting
 //
 // The unified task center remains the only task owner. Device services speak to it through a

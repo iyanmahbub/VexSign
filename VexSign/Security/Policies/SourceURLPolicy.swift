@@ -1,4 +1,3 @@
-//
 //  SourceURLPolicy.swift
 //  VexSign
 //
@@ -16,7 +15,6 @@
 //  and the app's ATS configuration no longer exempts public hosts either, so
 //  a public `http://` repository is refused here with a sentence the user can
 //  act on instead of failing later inside URLSession.
-//
 
 import Foundation
 import NimbleExtensions

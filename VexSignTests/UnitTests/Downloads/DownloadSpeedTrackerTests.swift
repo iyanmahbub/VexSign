@@ -1,11 +1,9 @@
-//
 //  DownloadSpeedTrackerTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The tracker smooths byte deltas into the rate shown in the download row. It is
 //  pure, deterministic and had no coverage — the exact combination that lets a
 //  sign error (a negative rate, a rate that never falls after a stall) ship.
-//
 
 import XCTest
 @testable import VexSign

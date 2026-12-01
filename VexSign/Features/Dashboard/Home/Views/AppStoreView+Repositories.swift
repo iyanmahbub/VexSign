@@ -1,11 +1,9 @@
-//
 //  AppStoreView+Repositories.swift
 //  VexSign
 //
 //  Source health, the repository list and the updates section.
 //
 //  Split out of AppStoreView.swift; behaviour is unchanged.
-//
 
 import SwiftUI
 import NimbleViews

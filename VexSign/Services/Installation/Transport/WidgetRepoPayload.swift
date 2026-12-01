@@ -1,4 +1,3 @@
-//
 //  WidgetRepoPayload.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //
 //  Compiled into BOTH targets (see the widget target's membership exceptions in
 //  project.pbxproj), so it stays iOS 16-safe and dependency-free.
-//
 
 import Foundation
 import SwiftUI

@@ -1,8 +1,6 @@
 # VexSign Production Release Engineering — 2026-11
 
-Starting branch: `arena/d2c05cf4-vexsign`. Starting HEAD:
-`2fad3a996bd8642779f7fede484be8c94ec54037`. All changes remain uncommitted and
-unpushed. This document is the engineering record; the implementation is in
+Scope: the tree at HEAD `2fad3a996bd8642779f7fede484be8c94ec54037`. This document is the engineering record; the implementation is in
 project settings, Swift sources, Python release tools and GitHub Actions.
 
 ## Existing infrastructure found
@@ -28,7 +26,7 @@ project settings, Swift sources, Python release tools and GitHub Actions.
   resolution and local `Packages/*` manifests; `check-package-graph.py` and
   `sync_repo_aliases.py` gate them. `select_xcode.sh` pins the Xcode version via
   `BUILD_XCODE`, `RELEASE_XCODE` or a dispatch input.
-- Persistence already migrates `Feather.sqlite` without deleting the legacy
+- Persistence already migrates `App.sqlite` without deleting the legacy
   store on failure, quarantines unreadable Core Data stores, migrates legacy
   defaults, and has credential migration diagnostics. The Keychain bridge is
   read-through and does not delete locked secrets.
@@ -114,7 +112,7 @@ tools the exact boundary is printed and `device_installable` remains false.
   helper that only fills missing VexSign keys, never deletes legacy keys and is
   safe to repeat. No current value is overwritten.
 - `VexSignTests/UnitTests/Application/PreferencesMigrationTests.swift` uses an
-  isolated `UserDefaults` suite for representative Feather/Ryuk data,
+  isolated `UserDefaults` suite for representative legacy data,
   idempotence, current-value precedence, malformed legacy data and build
   metadata validation. Existing credential-migration and storage-quarantine
   tests remain in their suites.

@@ -1,6 +1,5 @@
-//
 //  BundleSignatureTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Fixture-based tests for who signed a stored bundle, and when that identity expires.
 //
@@ -16,7 +15,6 @@
 //    notBefore    2026-10-31T23:41:48Z
 //    notAfter     2027-12-05T23:41:48Z
 //    sha256(DER)  1cc79e23acbd34c625de9c48d33eda8ff1f7b024f7dbccfa324e2d759bab3a16
-//
 
 import Foundation
 import NimbleExtensions

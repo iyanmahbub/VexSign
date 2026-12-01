@@ -1,7 +1,7 @@
-//
 //  HiddenAppsSettingsView.swift
-//  VexSign — Hidden Apps Vault
+//  VexSign
 //
+//  Hidden Apps Vault
 
 import SwiftUI
 import NimbleViews

@@ -1,3 +1,6 @@
+//  ProtectedCertificateFiles.swift
+//  VexSign
+
 import Foundation
 
 /// Managed identities live outside shared Documents. User-selected originals

@@ -1,4 +1,3 @@
-//
 //  WebThemeMotion.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  The modifier observes the shared `AppearanceStore` (injected through the
 //  environment at the app root) so a theme switch updates it immediately
 //  without re-reading UserDefaults from every view.
-//
 
 import SwiftUI
 

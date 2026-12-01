@@ -1,11 +1,9 @@
-//
 //  AutomationJobStatusView.swift
 //  VexSign
 //
 //  Honest status for durable maintenance jobs. The system chooses when a
 //  background task actually runs; this screen reports the last verified job
 //  outcome, the next eligible time and whether background refresh is available.
-//
 
 import SwiftUI
 import UIKit

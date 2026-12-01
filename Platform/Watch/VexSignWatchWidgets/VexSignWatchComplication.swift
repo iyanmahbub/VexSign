@@ -1,12 +1,10 @@
-//
 //  VexSignWatchComplication.swift
-//  VexSignWatchWidgets
+//  VexSign
 //
 //  The watch complication: certificate days left, plus app/update counts in the
 //  rectangular family. It reads the snapshot the watch app mirrored into the
 //  shared app group, so the face renders even when the watch app has not run
 //  since the last iPhone push.
-//
 
 import WidgetKit
 import SwiftUI

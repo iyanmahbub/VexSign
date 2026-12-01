@@ -1,4 +1,3 @@
-//
 //  SigningService.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  registers in that order; it now reports each stage as it begins and checks for cancellation
 //  between them. Ownership of the run — and therefore the ability to cancel it and clean up
 //  after it — lives here.
-//
 
 import Foundation
 import NimbleExtensions

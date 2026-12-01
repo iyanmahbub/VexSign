@@ -1,4 +1,3 @@
-//
 //  OneShotTweakFiles.swift
 //  VexSign
 //
@@ -16,7 +15,6 @@
 //  The rules that fix it live here, without UIKit, so they can be unit tested: a run works on its
 //  own copy of a one-shot file, a missing file is named instead of surfacing as a Cocoa error, and
 //  a saved profile keeps the file *names* for the log, never the paths.
-//
 
 import Foundation
 import NimbleExtensions

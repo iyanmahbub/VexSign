@@ -1,9 +1,6 @@
-//
 //  DownloadHeaderView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 16.05.2025.
-//
+
 import SwiftUI
 import Foundation
 import NimbleExtensions

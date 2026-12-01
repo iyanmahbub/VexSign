@@ -1,3 +1,6 @@
+//  BootstrapOrchestrator.swift
+//  VexSign
+//
 // Guided computer-free bootstrap coordinator.
 //
 // The state machine lives in BootstrapJourney. This coordinator only drives the

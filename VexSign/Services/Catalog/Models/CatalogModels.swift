@@ -1,3 +1,6 @@
+//  CatalogModels.swift
+//  VexSign
+//
 // MARK: - Unified application-source catalog models
 //
 // Value types only. They are persisted through `EcosystemDatabase` and are the
@@ -10,7 +13,7 @@ import NimbleExtensions
 enum CatalogSourceFormat: String, Codable, CaseIterable, Sendable, Identifiable {
     case altStore
     case sideStore
-    case feather
+    case flat
     case esign
     case custom
 
@@ -20,7 +23,7 @@ enum CatalogSourceFormat: String, Codable, CaseIterable, Sendable, Identifiable 
         switch self {
         case .altStore: .localized("AltStore")
         case .sideStore: .localized("SideStore")
-        case .feather: .localized("Feather")
+        case .flat: .localized("Flat")
         case .esign: .localized("ESign")
         case .custom: .localized("Custom")
         }
@@ -29,7 +32,7 @@ enum CatalogSourceFormat: String, Codable, CaseIterable, Sendable, Identifiable 
     /// The repository dialect this build can actually parse for a registered format.
     var supportedSchemaVersions: Set<Int> {
         switch self {
-        case .altStore, .sideStore, .feather, .esign: [1, 2]
+        case .altStore, .sideStore, .flat, .esign: [1, 2]
         case .custom: [1]
         }
     }
@@ -38,7 +41,7 @@ enum CatalogSourceFormat: String, Codable, CaseIterable, Sendable, Identifiable 
         switch format {
         case .altStore: self = .altStore
         case .sideStore: self = .sideStore
-        case .feather: self = .feather
+        case .flat: self = .flat
         case .esign: self = .esign
         case .custom: self = .custom
         }

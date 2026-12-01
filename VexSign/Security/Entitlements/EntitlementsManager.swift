@@ -1,10 +1,8 @@
-//
 //  EntitlementsManager.swift
 //  VexSign
 //
 //  Library of reusable custom entitlements files. Persisted as a JSON manifest,
 //  same layout as TweakManager, one plist per entry under Documents/Entitlements/<id>/.
-//
 
 import Foundation
 import OSLog

@@ -1,4 +1,3 @@
-//
 //  RenewalSchedule.swift
 //  VexSign
 //
@@ -20,7 +19,6 @@
 //  Pure: no clock, no file, no network, and Foundation only. Human-facing text lives in
 //  `Platform/VexSign/System/Localization/RenewalScheduleLocalization.swift`, as it does for every
 //  other domain status in this app.
-//
 
 import Foundation
 

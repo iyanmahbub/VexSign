@@ -1,3 +1,6 @@
+//  PairedInstallationJourneyTests.swift
+//  VexSign
+//
 // Paired-installation evidence tests. Pure ledger only: no pairing,
 // signing, submission, device query, install or launch is simulated here.
 import Foundation

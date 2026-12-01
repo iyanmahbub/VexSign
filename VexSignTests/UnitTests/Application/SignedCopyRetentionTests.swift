@@ -1,6 +1,5 @@
-//
 //  SignedCopyRetentionTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The "Keep only the newest signed copy" rule.
 //
@@ -9,7 +8,6 @@
 //  rows were fetched in: the rule could delete the copy that had just been signed and keep the
 //  one it replaced. These tests pin the order the rule now uses - version, then the date the
 //  copy was added - and that the answer no longer depends on the order of the rows.
-//
 
 import Foundation
 import XCTest

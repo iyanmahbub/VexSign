@@ -1,3 +1,6 @@
+//  StrictTarExtractor.swift
+//  VexSign
+//
 // MARK: - Strict TAR extraction for tweak packages
 //
 // Tweak archives are untrusted. Unlike the general IPA path this extractor

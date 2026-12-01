@@ -1,4 +1,3 @@
-//
 //  AccessibilityIdentifiers.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //
 //  An identifier is a contract — renaming one breaks whatever drives it — so they live in a single
 //  file, share a prefix, and are covered by a test that keeps them unique.
-//
 
 import Foundation
 

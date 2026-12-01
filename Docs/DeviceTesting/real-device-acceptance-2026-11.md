@@ -1,8 +1,6 @@
 # VexSign real-device acceptance and release-candidate validation
 
-Scope: this branch only. Starting branch `arena/d2c05cf4-vexsign`, starting HEAD
-`2fad3a996bd8642779f7fede484be8c94ec54037`. Work remained uncommitted and
-unpushed at the time of writing.
+Scope: the tree at HEAD `2fad3a996bd8642779f7fede484be8c94ec54037`.
 
 This is an evidence report, not a claim that an iPhone was exercised. The local
 workspace has no `swiftc`, `xcodebuild`, `xcrun`, `codesign`, `security`, published

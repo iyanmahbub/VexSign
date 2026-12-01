@@ -1,3 +1,6 @@
+//  InjectionModels.swift
+//  VexSign
+//
 // MARK: - Injection domain models
 //
 // Pure, value-only models shared by package inspection, configuration, planning

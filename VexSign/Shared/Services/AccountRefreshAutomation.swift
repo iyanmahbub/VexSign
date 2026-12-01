@@ -1,4 +1,3 @@
-//
 //  AccountRefreshAutomation.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  never starts a refresh: it only reminds. The preference is off by default and
 //  the decision is pure, so neither a toggle nor a notification can imply that
 //  provisioning happened.
-//
 
 import Foundation
 

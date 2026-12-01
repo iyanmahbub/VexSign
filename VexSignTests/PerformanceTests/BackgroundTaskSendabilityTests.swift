@@ -1,3 +1,6 @@
+//  BackgroundTaskSendabilityTests.swift
+//  VexSign
+//
 // The background-task types are shared across threads, but only some of them can carry a compiler-
 // checked `Sendable` conformance. This file records which, so a later "tidy up" cannot quietly add
 // the `@unchecked` escapes the branch deliberately avoided.

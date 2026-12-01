@@ -1,9 +1,5 @@
-//
 //  AppIconView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 19.06.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -42,11 +38,11 @@ struct AppIconView: View {
 	private static let sections: [String: [AltIcon]] = [
 		"Main": [
 			AltIcon(displayName: "Liquid Glass", author: "VexSign", key: nil),
-			AltIcon(displayName: "VexSign (macOS)", author: "claration", key: "V2Mac"),
-			AltIcon(displayName: "VexSign v1", author: "claration", key: "V1"),
-			AltIcon(displayName: "VexSign v1 (macOS)", author: "claration", key: "V1Mac"),
-			AltIcon(displayName: "VexSign v0", author: "claration", key: "V0"),
-			AltIcon(displayName: "VexSign Donor", author: "claration", key: "Donor")
+			AltIcon(displayName: "VexSign (macOS)", author: "raynmahbub", key: "V2Mac"),
+			AltIcon(displayName: "VexSign v1", author: "raynmahbub", key: "V1"),
+			AltIcon(displayName: "VexSign v1 (macOS)", author: "raynmahbub", key: "V1Mac"),
+			AltIcon(displayName: "VexSign v0", author: "raynmahbub", key: "V0"),
+			AltIcon(displayName: "VexSign Donor", author: "raynmahbub", key: "Donor")
 		],
 		"Wingio": [
 			AltIcon(displayName: "VexSign", author: "Wingio", key: "Wing")

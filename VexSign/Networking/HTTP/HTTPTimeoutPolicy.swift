@@ -1,4 +1,3 @@
-//
 //  HTTPTimeoutPolicy.swift
 //  VexSign
 //

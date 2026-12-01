@@ -1,6 +1,5 @@
-//
 //  SigningWorkflowTraceTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regression tests for the Signing workflow panel reporting "Not run" for every step.
 //
@@ -16,7 +15,6 @@
 //  The fix records the engine's own stage events on the task record (`TaskSigningTrace`) and
 //  rebuilds the panel from them. Nothing here manufactures a step: every completion traces back
 //  to an event the signing engine actually reported.
-//
 
 import CoreData
 import Foundation

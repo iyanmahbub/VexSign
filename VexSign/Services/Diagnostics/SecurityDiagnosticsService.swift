@@ -1,4 +1,3 @@
-//
 //  SecurityDiagnosticsService.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  There is deliberately no score: a missing artifact is `unsupported`, not a
 //  failure, and a warning is not presented as a pass. This view cannot make an
 //  install decision; it only reports what has been checked on this device.
-//
 
 import Foundation
 import NimbleExtensions

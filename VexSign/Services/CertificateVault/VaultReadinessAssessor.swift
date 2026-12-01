@@ -1,4 +1,3 @@
-//
 //  VaultReadinessAssessor.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  plain statement of signing readiness. This is an assessment boundary only:
 //  no signing is performed and structural signature evidence is never described
 //  as cryptographically verified.
-//
 
 import Foundation
 

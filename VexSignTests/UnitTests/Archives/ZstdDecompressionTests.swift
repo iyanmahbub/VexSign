@@ -1,12 +1,10 @@
-//
 //  ZstdDecompressionTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  zstd is what a modern `.deb` payload is compressed with, and iOS ships no decoder for it, so
 //  these fixtures are the only thing standing between `data.tar.zst` and an "unsupported format"
 //  refusal. The frames were produced by the reference `zstandard` implementation, not by the
 //  code under test.
-//
 
 import XCTest
 @testable import VexSign

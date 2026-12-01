@@ -1,11 +1,9 @@
-//
 //  InstallEvidenceSummaryTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Delivery, handoff and confirmation are separate facts. These tests pin what each
 //  recorded outcome is allowed to claim, and that a single history record can be removed
 //  without touching anything that is still running.
-//
 
 import XCTest
 @testable import VexSign

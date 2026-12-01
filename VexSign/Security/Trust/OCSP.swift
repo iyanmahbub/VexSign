@@ -1,4 +1,3 @@
-//
 //  OCSP.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  What is not here — yet — is verifying that signature against the issuer chain; that needs
 //  Security.framework and a device, and `OCSPParsedResponse` carries exactly the pieces it needs so
 //  it can be added without touching the parser.
-//
 
 import Foundation
 import CryptoKit

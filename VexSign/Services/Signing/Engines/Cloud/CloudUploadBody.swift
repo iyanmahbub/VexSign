@@ -1,4 +1,3 @@
-//
 //  CloudUploadBody.swift
 //  VexSign
 //
@@ -20,7 +19,6 @@
 //  The body is now written to a temporary file a chunk at a time and handed to
 //  `URLSession.upload(for:fromFile:)`, which streams it. Memory stays flat; the cost is one
 //  temporary copy of the archive on disk, removed as soon as the request ends.
-//
 
 import Foundation
 

@@ -1,11 +1,9 @@
-//
 //  GameModeView.swift
 //  VexSign
 //
 //  Settings → Game Mode: the switch itself lives on the Settings screen so it is one tap away
 //  when a game starts. This screen explains exactly what stops, and lets paused downloads go
 //  again once the mode is off.
-//
 
 import SwiftUI
 import NimbleViews

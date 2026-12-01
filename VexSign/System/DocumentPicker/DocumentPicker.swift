@@ -1,9 +1,5 @@
-//
 //  DocumentPicker.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import UIKit
 import UniformTypeIdentifiers

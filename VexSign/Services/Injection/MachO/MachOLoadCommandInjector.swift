@@ -1,3 +1,6 @@
+//  MachOLoadCommandInjector.swift
+//  VexSign
+//
 // MARK: - Bounds-checked LC_LOAD_DYLIB planning and mutation
 //
 // This is an independent Swift implementation for *validating* that a load

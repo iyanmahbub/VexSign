@@ -1,6 +1,5 @@
-//
 //  CloudSigningContractTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The iOS side of the cloud-signing contract. Every fixture here is a body the service's own
 //  schema (`Services/Cloud/openapi.json`) says it sends; `Tools/Development/test_cloud_signing_contract.py`
@@ -8,7 +7,6 @@
 //  fails a test rather than an upload.
 //
 //  These are pure decoding and policy tests: no URLSession, no network, no service.
-//
 
 import XCTest
 @testable import VexSign

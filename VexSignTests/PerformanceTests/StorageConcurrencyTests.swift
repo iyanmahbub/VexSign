@@ -1,6 +1,5 @@
-//
 //  StorageConcurrencyTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Covers the storage write boundary: writes started
 //  from detached tasks run on the private-queue write context, hand back object
@@ -8,7 +7,6 @@
 //
 //  Everything here uses a throwaway in-memory store, so it runs on any host
 //  without touching the real library.
-//
 
 import CoreData
 import XCTest

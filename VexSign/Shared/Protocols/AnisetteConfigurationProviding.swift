@@ -1,3 +1,6 @@
+//  AnisetteConfigurationProviding.swift
+//  VexSign
+
 import Foundation
 
 /// Provider protocol identifiers, not an SDK's transport or authentication type.

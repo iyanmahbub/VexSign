@@ -1,6 +1,5 @@
-//
 //  ExtensionSigningRegressionTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regression tests for #137 ("certificate extension"): a certificate that signs app
 //  extensions in other signers stopped doing so in VexSign.
@@ -17,7 +16,6 @@
 //      back on over a saved "off".
 //
 //  Everything here is in-memory: no device, no signing, no filesystem.
-//
 
 import Foundation
 import XCTest

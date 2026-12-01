@@ -1,10 +1,8 @@
-//
 //  UnifiedSigningIdentityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Deterministic fixtures only. No real certificate, private key, provider
 //  credential, network call or Keychain entry is used in this suite.
-//
 
 import Foundation
 import XCTest

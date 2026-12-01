@@ -1,3 +1,6 @@
+//  SigningEngine.swift
+//  VexSign
+
 import Foundation
 
 /// Synchronous native-engine seam. The authoritative signing pipeline controls

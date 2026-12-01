@@ -1,4 +1,3 @@
-//
 //  LogRedaction.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  The rules are deliberately narrow. A pattern that fires on ordinary text hides the very thing a
 //  log is kept for, so nothing here matches a bare word: every rule needs a key, a header name,
 //  a URL's userinfo or a known private device/simulator container root before it acts.
-//
 
 import Foundation
 

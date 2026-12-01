@@ -1,3 +1,6 @@
+//  AppleAccountSessionCoordinator.swift
+//  VexSign
+
 import Foundation
 
 /// Insert is atomic/add-only; implementations must not write before throwing.

@@ -1,4 +1,3 @@
-//
 //  SelfBuildExportSection.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  running), but a TrollStore device replaces an app without any signature at all,
 //  so those users were told to sign a release of VexSign in order to update
 //  VexSign. This is the missing first step, not a shortcut past signing.
-//
 
 import SwiftUI
 import NimbleExtensions

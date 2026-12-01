@@ -1,9 +1,5 @@
-//
 //  ResetView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 19.06.2025.
-//
 
 import SwiftUI
 import NimbleViews

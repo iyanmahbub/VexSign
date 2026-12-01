@@ -1,10 +1,8 @@
-//
 //  CleanupView.swift
 //  VexSign
 //
 //  Settings → Auto Cleanup. Every cleanup the app can do on its own, in one place, with a master
 //  switch and a manual "Clean Now" for good measure.
-//
 
 import SwiftUI
 import NimbleViews

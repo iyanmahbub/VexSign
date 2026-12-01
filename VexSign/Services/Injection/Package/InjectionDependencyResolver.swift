@@ -1,3 +1,6 @@
+//  InjectionDependencyResolver.swift
+//  VexSign
+//
 // MARK: - Dependency and conflict resolution for tweak packages
 //
 // Pure analysis over inspected package metadata. It never downloads or executes

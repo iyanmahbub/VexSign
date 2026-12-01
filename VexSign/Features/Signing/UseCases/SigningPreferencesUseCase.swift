@@ -1,3 +1,6 @@
+//  SigningPreferencesUseCase.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

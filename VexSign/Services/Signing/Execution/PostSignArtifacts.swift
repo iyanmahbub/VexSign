@@ -1,4 +1,3 @@
-//
 //  PostSignArtifacts.swift
 //  VexSign
 //
@@ -20,7 +19,6 @@
 //
 //  It is kept away from the storage layer, the settings screen and the flows that call it so it
 //  can be tested without any of them.
-//
 
 import Foundation
 import NimbleExtensions

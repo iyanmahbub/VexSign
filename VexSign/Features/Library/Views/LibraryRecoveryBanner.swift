@@ -1,4 +1,3 @@
-//
 //  LibraryRecoveryBanner.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  bundles and certificates on disk — but on its own it looks exactly like the
 //  app lost everything. This banner is the difference between "the library was
 //  rebuilt" and "this app ate my apps".
-//
 
 import SwiftUI
 import NimbleExtensions

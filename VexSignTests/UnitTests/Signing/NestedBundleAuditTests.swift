@@ -1,6 +1,5 @@
-//
 //  NestedBundleAuditTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Tests for what the selected profile can do for the extensions inside an app.
 //
@@ -8,7 +7,6 @@
 //  is exercised the way it runs on a device. The profiles are injected rather than parsed: a
 //  nested bundle's own `embedded.mobileprovision` cannot be produced without a CMS-signed profile,
 //  and the interesting logic is the comparison, not the decoder.
-//
 
 import Foundation
 import XCTest

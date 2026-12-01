@@ -94,13 +94,10 @@ was added:
 | --- | --- | --- | --- |
 | altstoreio/AltStore | `marketplace` | AGPL-3.0 | Operation-based refresh; no code reused |
 | SideStore/SideStore | `develop` | AGPL-3.0 | Stable expiration-warning IDs, cancelled before rescheduling; concept only |
-| claration/feather | `main` | GPL-3.0 | Source/certificate storage separation; no code reused |
-| Nyasami/Ksign | `main` | GPL-3.0 | Feather-derived layout; no code reused |
 | NexSideloading/NexStore | `main` | GPL-3.0 | Certificate status snapshot with explicit unknown state; concept only |
 | FrizzleM/SideInstaller | `main` | custom `NOASSERTION` | Source/pairing flow; not relicensed or reused |
 | murk-sus/SayoSign | default | repository metadata reviewed | On-device signer surface; no notification implementation reused |
 | LiveContainer | `main` | AGPL-3.0 | Guest-runtime limitation informed container guards |
-| Odysseus / FeatherPlus | — | — | No authoritative iOS source identified; no assumptions made |
 
 ## Evidence boundaries
 

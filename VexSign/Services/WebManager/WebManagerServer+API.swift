@@ -1,4 +1,3 @@
-//
 //  WebManagerServer+API.swift
 //  VexSign
 //
@@ -27,7 +26,6 @@
 //  `GET /api/library`, `GET /api/updates`, the `/api/status` counts and the
 //  `/api/cleanup` report all leave hidden apps out, because the vault is only
 //  revealable with biometrics inside the app.
-//
 
 import Foundation
 import Vapor

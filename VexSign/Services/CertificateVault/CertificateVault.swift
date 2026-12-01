@@ -1,4 +1,3 @@
-//
 //  CertificateVault.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //  imports cannot race for one Keychain label or overwrite each other's index.
 //  Private keys are added to the Keychain only; the JSON inventory holds public
 //  metadata exclusively.
-//
 
 import Foundation
 import Security

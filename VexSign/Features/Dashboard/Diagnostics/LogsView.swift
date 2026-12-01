@@ -1,4 +1,3 @@
-//
 //  LogsView.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  installs, downloads, automation. Entries stream in newest first as they happen, and the
 //  tail of the on-disk log is loaded behind them so opening the tab after a relaunch still
 //  shows what happened last time.
-//
 
 import SwiftUI
 import NimbleViews

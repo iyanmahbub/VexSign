@@ -1,10 +1,8 @@
-//
 //  NovaDNSDynamicTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Tests for the anti-revoke service endpoint is configurable, visible, and strict about
 //  what it will accept. The feature itself stays off unless a user turns it on.
-//
 
 import Foundation
 import XCTest

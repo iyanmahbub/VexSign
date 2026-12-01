@@ -1,3 +1,6 @@
+//  AppleAccountWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 /// Display-only account state. No backend, session bytes, key, approval token or

@@ -1,3 +1,6 @@
+//  TweakModificationWorkspaceView.swift
+//  VexSign
+//
 // MARK: - Tweak modification workspace
 //
 // Every row below is backed by real package inspection, the real tweak library,

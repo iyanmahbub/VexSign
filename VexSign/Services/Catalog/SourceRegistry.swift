@@ -1,3 +1,6 @@
+//  SourceRegistry.swift
+//  VexSign
+//
 // MARK: - Source registration and metadata
 //
 // The Core Data `AltSource` row remains the canonical configured source. This

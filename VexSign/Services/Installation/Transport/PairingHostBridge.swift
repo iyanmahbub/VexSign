@@ -1,3 +1,6 @@
+//  PairingHostBridge.swift
+//  VexSign
+//
 // App-facing bridge for on-device RPPairing host bootstrap (iOS 27+).
 // Uses the existing PairingHostSession/PairingFileStorage owners; no UI-owned native handles.
 import Foundation

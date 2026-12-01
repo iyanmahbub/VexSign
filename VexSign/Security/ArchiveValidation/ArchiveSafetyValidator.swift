@@ -1,4 +1,3 @@
-//
 //  ArchiveSafetyValidator.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  re-checks each entry immediately before writing it, because the destination is
 //  mutable: a symlink created between the archive-wide pass and a write would
 //  otherwise redirect that write out of the workspace.
-//
 
 import Foundation
 import ZIPFoundation

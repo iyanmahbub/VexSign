@@ -1,4 +1,3 @@
-//
 //  BackupRestorePlan.swift
 //  VexSign
 //
@@ -18,7 +17,6 @@
 //  The rules were inline `if … continue` chains inside `BackupManager.restore`, which is where
 //  they could not be asserted: the whole restore path needs the real container, Core Data and a
 //  decrypted archive. This is the part of it that can be decided from four booleans.
-//
 
 import Foundation
 

@@ -1,4 +1,3 @@
-//
 //  DownloadIntegrity.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  This file is pure: it reads the file once, compares what the source promised, and says which
 //  promise was broken. Nothing here decides what to do about it; `DownloadManager` does that, and
 //  the user can override a mismatch explicitly, once.
-//
 
 import Foundation
 import AltSourceKit

@@ -1,4 +1,3 @@
-//
 //  TweakCompatibility.swift
 //  VexSign
 //
@@ -20,7 +19,6 @@
 //  3. Rootful, rootless and roothide packages put their payload in different places and
 //     are built against different roots. They are not interchangeable, so the payload is
 //     read from the tree the package declares and a package that carries two is refused.
-//
 
 import Foundation
 import NimbleExtensions

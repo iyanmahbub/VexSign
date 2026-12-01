@@ -1,6 +1,5 @@
-//
 //  TaskReceiptOutcomeTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  What a task receipt says about an attempt that left nothing behind, and about an install
 //  that waited on the device.
@@ -15,7 +14,6 @@
 //
 //  The sentences are localized, so these tests compare receipts with each other rather than
 //  with English text. The lines that are not localized are matched literally.
-//
 
 import Foundation
 import XCTest

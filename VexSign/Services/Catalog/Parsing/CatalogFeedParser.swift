@@ -1,3 +1,6 @@
+//  CatalogFeedParser.swift
+//  VexSign
+//
 // MARK: - Versioned repository feed parsing
 //
 // Each supported dialect is parsed by its own version-aware entry point. A feed
@@ -45,7 +48,7 @@ enum CatalogFeedParser {
 
     // MARK: - Entry points
 
-    /// AltStore/SideStore/Feather `apps` feed. `versions[]` carries release history.
+    /// AltStore/SideStore/flat `apps` feed. `versions[]` carries release history.
     static func parseAltStoreFamily(
         _ data: Data,
         sourceID: String,
@@ -77,7 +80,7 @@ enum CatalogFeedParser {
         fetchedAt: Date = Date()
     ) throws -> CatalogSnapshot {
         switch format {
-        case .altStore, .sideStore, .feather, .custom:
+        case .altStore, .sideStore, .flat, .custom:
             try parseAltStoreFamily(data, sourceID: sourceID, sourceURL: sourceURL, format: format, fetchedAt: fetchedAt)
         case .esign:
             try parseESign(data, sourceID: sourceID, sourceURL: sourceURL, fetchedAt: fetchedAt)

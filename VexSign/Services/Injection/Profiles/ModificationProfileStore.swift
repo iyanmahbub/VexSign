@@ -1,3 +1,6 @@
+//  ModificationProfileStore.swift
+//  VexSign
+//
 // MARK: - Saved tweak modification profiles
 //
 // Profiles reference imported tweaks by stable identifier and validated version.

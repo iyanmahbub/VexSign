@@ -1,4 +1,3 @@
-//
 //  CompanionBridge.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //
 //  The watch is a mirror: it can trigger work on the phone, but signing,
 //  installing and storage all stay here.
-//
 
 import Foundation
 import SwiftUI

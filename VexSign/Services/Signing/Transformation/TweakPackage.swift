@@ -1,4 +1,3 @@
-//
 //  TweakPackage.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  Both were `enum`s inside `TweakHandler`, which is an `ObservableObject` over a live signing
 //  session — so the rules could only be exercised by driving the whole process. They are pure, they
 //  are where the refusals live, and they are tested directly in `TweakPackageTests`.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,3 +1,6 @@
+//  TaskHistoryQuery.swift
+//  VexSign
+
 import Foundation
 
 /// Queries operate on immutable transfer-safe snapshots, never live mutable task models.

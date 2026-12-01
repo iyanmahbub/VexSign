@@ -1,6 +1,5 @@
-//
 //  StabilityAndArchitectureTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Covers the stability & architecture work: source health tracking, the
 //  offline snapshot cache contract, the repository HTTPS policy, archive
@@ -9,7 +8,6 @@
 //
 //  Everything here is pure or UserDefaults/file-scoped with unique keys and
 //  explicit teardown, so it runs on any host without network or a device.
-//
 
 import XCTest
 import NimbleJSON

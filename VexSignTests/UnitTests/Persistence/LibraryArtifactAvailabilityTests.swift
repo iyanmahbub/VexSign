@@ -1,13 +1,11 @@
-//
 //  LibraryArtifactAvailabilityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  A library row and the bundle it points at are two different things. These tests pin the rule
 //  that tells them apart, plus the one place the store asks it.
 //
 //  The rule is exercised through `Facts` — a value type — so nothing here touches the filesystem
 //  except the two tests that deliberately do.
-//
 
 import Foundation
 import XCTest

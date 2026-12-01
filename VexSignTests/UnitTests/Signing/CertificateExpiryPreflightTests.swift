@@ -1,6 +1,5 @@
-//
 //  CertificateExpiryPreflightTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The two certificate-expiry findings are one comparison apart, and until now they were also
 //  one code apart from the truth: "expired" is blocking and "expires in three days" is a
@@ -11,7 +10,6 @@
 //
 //  `PreflightChecks.expiryIssues(expiration:now:)` is the two findings as a pure function, which
 //  is what makes them testable without a Keychain-backed `CertificatePair`.
-//
 
 import XCTest
 @testable import VexSign

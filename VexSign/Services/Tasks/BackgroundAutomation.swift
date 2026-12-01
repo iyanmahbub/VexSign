@@ -1,4 +1,3 @@
-//
 //  BackgroundAutomation.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  recomputes updates, and either just notifies (notify-only) or signs + queues flagged
 //  apps before running the Auto Cleanup sweep — then posts a single summary notification.
 //  Installing still needs the user in the loop, which is the honest ceiling iOS gives us.
-//
 
 import Foundation
 import SwiftUI

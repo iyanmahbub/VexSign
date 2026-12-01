@@ -1,3 +1,6 @@
+//  SigningErrorMapper.swift
+//  VexSign
+//
 // MARK: - SigningErrorMapper
 /// Maps low-level errors (Apple portal, Zsign, Keychain, network) to
 /// user-friendly, actionable messages with recovery guidance.

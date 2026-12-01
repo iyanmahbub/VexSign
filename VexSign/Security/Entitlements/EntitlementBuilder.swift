@@ -1,4 +1,3 @@
-//
 //  EntitlementBuilder.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  every option that adds entitlements (JIT today, keychain isolation in
 //  `SigningHandler`) ends up writing one; this keeps the merging rules in a
 //  single place instead of scattered across the signing pipeline.
-//
 
 import Foundation
 

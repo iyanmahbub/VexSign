@@ -1,4 +1,3 @@
-//
 //  DeviceAppRemoval.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //
 //  The transport is injected, so everything here except the one line that reaches the
 //  device is tested without one.
-//
 
 import Foundation
 import IDeviceSwift

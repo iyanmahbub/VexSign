@@ -1,11 +1,9 @@
-//
 //  ExpiryReminderSource.swift
 //  VexSign
 //
 //  Reads the dates VexSign already stores for imported signing identities and
 //  hands the scheduler immutable metadata. It never parses a private key or
 //  reads a password to decide when a reminder should fire.
-//
 
 import Foundation
 import CoreData

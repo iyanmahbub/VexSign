@@ -1,4 +1,3 @@
-//
 //  RenewalScheduleCoordinator.swift
 //  VexSign
 //
@@ -15,7 +14,6 @@
 //  It is @MainActor like the rest of the observable layer, and owns no task: the
 //  background pass belongs to `BackgroundAutomation`, which already knows how to ask for
 //  execution time. Adding a second scheduler here would give the app two of them.
-//
 
 import Foundation
 import Combine

@@ -1,3 +1,6 @@
+//  InjectionBinaryAdmission.swift
+//  VexSign
+//
 // MARK: - Pre/post checks around the native load-command injector
 //
 // VexSign deliberately keeps one mutation mechanism for user apps: the pinned

@@ -1,4 +1,3 @@
-//
 //  WebManagerTransferLimits.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //
 //  Both checks are pure functions so the arithmetic is testable without a socket, a
 //  simulator certificate or a nearly-full device.
-//
 
 import Foundation
 

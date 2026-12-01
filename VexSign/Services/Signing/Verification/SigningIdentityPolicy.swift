@@ -1,3 +1,6 @@
+//  SigningIdentityPolicy.swift
+//  VexSign
+
 import Foundation
 
 /// Cheap run admission only. CertificatePair.expiration is the primary PROFILE's

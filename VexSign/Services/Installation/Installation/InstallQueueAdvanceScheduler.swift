@@ -1,9 +1,7 @@
-//
 //  InstallQueueAdvanceScheduler.swift
 //  VexSign
 //
 //  Delay between one install finishing and the next one starting.
-//
 
 import Foundation
 

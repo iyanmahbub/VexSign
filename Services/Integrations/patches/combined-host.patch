@@ -180,7 +180,7 @@ index 94eeef1..eec26fe 100644
 +    }
 +
 @@ -1188,0 +1221,9 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
-+        if ["vexsign", "feather"].contains(url.scheme?.lowercased() ?? "") {
++        if ["vexsign"].contains(url.scheme?.lowercased() ?? "") {
 +            guard let app = sharedModel.apps.first(where: { $0.appInfo.bundleIdentifier() == "com.vexsign.app" }) else {
 +                errorInfo = "Install the embedded VexSign guest before opening this link."
 +                errorShow = true

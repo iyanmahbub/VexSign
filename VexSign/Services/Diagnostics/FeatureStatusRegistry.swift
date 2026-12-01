@@ -1,4 +1,3 @@
-//
 //  FeatureStatusRegistry.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //                 device pass.
 //
 //  The registry powers Settings → About → Feature Status.
-//
 
 import Foundation
 import NimbleExtensions

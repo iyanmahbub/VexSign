@@ -1,3 +1,6 @@
+//  WebManagerDeletion.swift
+//  VexSign
+
 import Foundation
 
 /// Keep the HTTP result aligned with the outcome of the filesystem operation.

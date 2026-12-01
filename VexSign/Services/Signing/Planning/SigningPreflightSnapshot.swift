@@ -1,3 +1,6 @@
+//  SigningPreflightSnapshot.swift
+//  VexSign
+
 /// The review must authorize the same options, identity and issues that reach
 /// the signer. This is not a fingerprint of source files or certificate bytes.
 struct SigningPreflightSnapshot {

@@ -1,9 +1,7 @@
-//
 //  LogsHistoryView.swift
 //  VexSign
 //
 //  Single navigation bar: shares parent NavigationStack when pushed via NavigationLink.
-//
 
 import SwiftUI
 import NimbleViews

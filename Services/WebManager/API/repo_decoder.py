@@ -7,7 +7,7 @@
 
 Source feeds have at least four dialects in the wild: AltStore v1 (`source.json`
 with `bundleIdentifier`), the SideStore variant that adds `versions[]`, the
-Feather/ESign "flat" schema (`bundleID`, `appDescription`), and the legacy
+the "flat" schema (`bundleID`, `appDescription`), and the legacy
 AltServer `appdata` XML this repo's own server still emits. Same idea, four
 spellings — which is why "my repo shows up empty" is a common complaint.
 
@@ -553,7 +553,7 @@ def repo_decoder_page(request: Request):
     </div>
     <label style="margin-top:0.7rem">…or paste the feed</label>
     <textarea id="payload" placeholder='{"name": "…", "apps": [ … ]}'></textarea>
-    <p class="muted">AltStore v1, SideStore (<code>versions[]</code>), the Feather/ESign flat schema,
+    <p class="muted">AltStore v1, SideStore (<code>versions[]</code>), the flat schema,
       bare <code>apps.json</code> and legacy <code>appdata</code> XML are all understood.</p>
   </div>
 

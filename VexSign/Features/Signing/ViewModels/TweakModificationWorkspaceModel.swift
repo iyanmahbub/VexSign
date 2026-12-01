@@ -1,3 +1,6 @@
+//  TweakModificationWorkspaceModel.swift
+//  VexSign
+//
 // MARK: - Tweak modification workspace state
 //
 // All archive parsing, Mach-O inspection and signing is delegated to services.

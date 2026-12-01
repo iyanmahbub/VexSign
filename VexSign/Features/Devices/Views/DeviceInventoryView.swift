@@ -1,4 +1,3 @@
-//
 //  DeviceInventoryView.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  query against the selected device over the reviewed pairing session. A row
 //  that cannot be read stays "No comparable device report" instead of becoming
 //  a negative installation claim.
-//
 
 import SwiftUI
 import NimbleExtensions

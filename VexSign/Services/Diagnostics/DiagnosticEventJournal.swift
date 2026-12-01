@@ -1,4 +1,3 @@
-//
 //  DiagnosticEventJournal.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  quarantined instead of being silently trusted, and a legacy array payload is
 //  migrated into the current envelope on first read. Exports always go through
 //  the sanitizer again.
-//
 
 import Foundation
 

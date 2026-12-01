@@ -1,6 +1,5 @@
-//
 //  PostSignArtifactsTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Which library copies remain after a signing run succeeds.
 //
@@ -12,7 +11,6 @@
 //  These tests run the rule against a small in-memory library for every combination of the
 //  settings that used to matter - Delete Signed App, Auto Cleanup, install after signing, and a
 //  signed or unsigned source - once for each flow that signs.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,4 +1,3 @@
-//
 //  SelfPackageExporter.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  This uses the same `AppArchiver` the installer and the Web Manager already
 //  use to turn an `.app` into an IPA, so the output is the shape those routes
 //  produce rather than a second implementation of it.
-//
 
 import Foundation
 import NimbleExtensions

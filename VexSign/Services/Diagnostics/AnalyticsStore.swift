@@ -1,9 +1,12 @@
+//  AnalyticsStore.swift
+//  VexSign
+
 import Foundation
 import OSLog
 import NimbleExtensions
 
 /// Local counters are opt-in. With this off (the default) nothing is recorded,
-/// so a build that wants RyukSign's "no analytics" behaviour can keep it off.
+/// so a build that wants no analytics at all can keep it off.
 enum LocalAnalyticsPreferences {
     static let enabledKey = "VexSign.localAnalyticsEnabled"
 

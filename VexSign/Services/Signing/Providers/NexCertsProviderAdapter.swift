@@ -1,3 +1,6 @@
+//  NexCertsProviderAdapter.swift
+//  VexSign
+//
 // MARK: - Community NexCerts provider adapter
 //
 // A provider-specific adapter over the already-verified public catalogue

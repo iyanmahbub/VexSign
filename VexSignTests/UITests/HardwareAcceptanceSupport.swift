@@ -1,10 +1,8 @@
-//
 //  HardwareAcceptanceSupport.swift
-//  VexSignUITests
+//  VexSign
 //
 //  Explicit opt-in and skip reasons for acceptance cases that cannot be proven
 //  in a simulator. These helpers never turn a missing device into a pass.
-//
 
 import Foundation
 import XCTest

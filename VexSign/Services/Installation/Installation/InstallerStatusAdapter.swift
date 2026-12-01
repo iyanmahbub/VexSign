@@ -1,9 +1,5 @@
-//
-//  StatusViewModel.swift
+//  InstallerStatusAdapter.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 24.04.2025.
-//
 
 import Foundation
 import Combine

@@ -1,9 +1,5 @@
-//
 //  InstallationView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.06.2025.
-//
 
 import SwiftUI
 import UIKit

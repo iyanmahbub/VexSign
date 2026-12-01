@@ -1,3 +1,6 @@
+//  TunnelView.swift
+//  VexSign
+//
 // Guided bootstrap, in the existing Installation / Tunnel navigation.
 // All advanced actions use the same PairingBridge/storage/native owners.
 import SwiftUI

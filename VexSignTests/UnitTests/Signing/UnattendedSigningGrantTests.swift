@@ -1,9 +1,7 @@
-//
 //  UnattendedSigningGrantTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The permission for scheduled signing: what it covers, and everything that ends it.
-//
 
 import XCTest
 @testable import VexSign

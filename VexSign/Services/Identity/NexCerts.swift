@@ -1,11 +1,9 @@
-//
 //  NexCerts.swift
 //  VexSign
 //
 //  Community certificate catalog (NexCerts).
 //  Fetches public community certificates so users can test signing workflows
 //  before importing their own signing certificate.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,4 +1,3 @@
-//
 //  AutomationVisibility.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  naming a vaulted app there would leak exactly what hiding it was for. The rule
 //  lives here, with no UIKit, Vapor or storage dependency, so each surface can ask
 //  it and the answer cannot drift between them.
-//
 
 import Foundation
 

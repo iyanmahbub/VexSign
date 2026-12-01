@@ -1,11 +1,9 @@
-//
 //  InstallationWorkflowUITests.swift
-//  VexSignUITests
+//  VexSign
 //
 //  Import and installation entry points visible on a real device screen.
 //  Actual signing and installation outcomes remain device observations in the
 //  feature-acceptance report; a UI test cannot assert iOS accepted an install.
-//
 
 import XCTest
 

@@ -1,11 +1,9 @@
-//
 //  VisionHomeView.swift
-//  VexSignVision
+//  VexSign
 //
 //  The spatial layout: a hero certificate panel beside the counts, with updates
 //  and the library in a scrollable column. Glass surfaces and hover effects are
 //  the visionOS idiom; nothing here is iOS-only.
-//
 
 import SwiftUI
 

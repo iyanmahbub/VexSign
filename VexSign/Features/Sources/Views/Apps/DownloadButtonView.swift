@@ -1,9 +1,6 @@
-//
 //  DownloadButtonView.swift
 //  VexSign
-//
-//  Created by samsam on 7/25/25.
-//
+
 import SwiftUI
 import Combine
 import AltSourceKit

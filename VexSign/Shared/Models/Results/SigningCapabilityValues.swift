@@ -1,5 +1,4 @@
-//
-//  SigningCapability.swift
+//  SigningCapabilityValues.swift
 //  VexSign
 //
 //  What a signing run can actually do with the identity, profile and bundle it was
@@ -22,7 +21,6 @@
 //  tells them the bundle cannot work here at all, and "requires action" tells them the run is
 //  possible once they do something. A Boolean cannot say which of those it is, and the screen
 //  the user is looking at needs to.
-//
 
 import Foundation
 

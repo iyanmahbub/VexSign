@@ -1,11 +1,9 @@
-//
 //  DownloadManager+PackageImport.swift
 //  VexSign
 //
 //  Integrity verification and the package-import path.
 //
 //  Split out of DownloadManager.swift; behaviour is unchanged.
-//
 
 import Foundation
 import UIKit

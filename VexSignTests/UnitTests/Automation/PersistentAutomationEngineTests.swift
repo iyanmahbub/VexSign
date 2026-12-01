@@ -1,11 +1,9 @@
-//
 //  PersistentAutomationEngineTests.swift
 //  VexSign
 //
 //  Eligibility, bounded retries, overlap prevention, cancellation recovery and
 //  persistence across a restart. The executor is a test double; production
 //  runs the real automation services.
-//
 
 import Foundation
 import XCTest

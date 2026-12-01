@@ -1,11 +1,9 @@
-//
 //  StubHTTPProtocol.swift
-//  VexSignTests
+//  VexSign
 //
 //  One canned answer for every request, so a transport can be exercised without a
 //  network. `body` and `status` are set by the test before it starts a session and read
 //  by the protocol on its own queue.
-//
 
 import Foundation
 

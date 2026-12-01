@@ -1,4 +1,3 @@
-//
 //  NotificationCenterServicing.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  real center; deterministic tests use a recorder. This is a seam, not a
 //  second notification manager — all posting decisions stay in
 //  `VexSignNotificationService`.
-//
 
 import Foundation
 import UserNotifications

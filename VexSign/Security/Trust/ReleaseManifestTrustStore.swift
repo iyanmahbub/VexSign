@@ -1,4 +1,3 @@
-//
 //  ReleaseManifestTrustStore.swift
 //  VexSign
 //
@@ -17,7 +16,6 @@
 //      <key>release-2026</key>
 //      <string>BASE64_OF_32_BYTE_ED25519_PUBLIC_KEY</string>
 //    </dict>
-//
 
 import CryptoKit
 import Foundation

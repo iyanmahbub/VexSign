@@ -1,11 +1,9 @@
-//
 //  LegacyPreferenceMigration.swift
 //  VexSign
 //
 //  Pure, injectable upgrade step for non-secret preferences. It never deletes
 //  a key and never overwrites a value already owned by VexSign, so an upgrade
 //  (or a retry after an interrupted launch) is safe and deterministic.
-//
 
 import Foundation
 
@@ -15,18 +13,18 @@ enum LegacyPreferenceMigration {
         let current: String
     }
 
-    /// Feather/Ryuk keys used by earlier builds, mapped to their VexSign key.
+    /// Preference keys used by earlier builds, mapped to their VexSign key.
     static let pairs: [KeyPair] = [
-        KeyPair(legacy: "feather.selectedCert", current: "vexsign.selectedCert"),
-        KeyPair(legacy: "Feather.serverMethod", current: "VexSign.serverMethod"),
-        KeyPair(legacy: "Feather.backgroundDownloadHeaderStartState", current: "VexSign.backgroundDownloadHeaderStartState"),
-        KeyPair(legacy: "Feather.showDownloadHeaderInSourcesTab", current: "VexSign.showDownloadHeaderInSourcesTab"),
-        KeyPair(legacy: "Feather.downloadDisplayMode", current: "VexSign.downloadDisplayMode"),
-        KeyPair(legacy: "Feather.sourcesShowUpdatesAsTab", current: "VexSign.sourcesShowUpdatesAsTab"),
-        KeyPair(legacy: "Feather.downloadOverlayTheme", current: "VexSign.downloadOverlayTheme"),
-        KeyPair(legacy: "Feather.dynamicOverlaySize", current: "VexSign.dynamicOverlaySize"),
-        KeyPair(legacy: "Feather.userInterfaceStyle", current: "VexSign.userInterfaceStyle"),
-        KeyPair(legacy: "RyukSign.onboardingCompleted", current: "VexSign.onboardingCompleted")
+        KeyPair(legacy: "app.selectedCert", current: "vexsign.selectedCert"),
+        KeyPair(legacy: "App.serverMethod", current: "VexSign.serverMethod"),
+        KeyPair(legacy: "App.backgroundDownloadHeaderStartState", current: "VexSign.backgroundDownloadHeaderStartState"),
+        KeyPair(legacy: "App.showDownloadHeaderInSourcesTab", current: "VexSign.showDownloadHeaderInSourcesTab"),
+        KeyPair(legacy: "App.downloadDisplayMode", current: "VexSign.downloadDisplayMode"),
+        KeyPair(legacy: "App.sourcesShowUpdatesAsTab", current: "VexSign.sourcesShowUpdatesAsTab"),
+        KeyPair(legacy: "App.downloadOverlayTheme", current: "VexSign.downloadOverlayTheme"),
+        KeyPair(legacy: "App.dynamicOverlaySize", current: "VexSign.dynamicOverlaySize"),
+        KeyPair(legacy: "App.userInterfaceStyle", current: "VexSign.userInterfaceStyle"),
+        KeyPair(legacy: "App.onboardingCompleted", current: "VexSign.onboardingCompleted")
     ]
 
     /// - Returns: the current keys whose values were adopted in this call.

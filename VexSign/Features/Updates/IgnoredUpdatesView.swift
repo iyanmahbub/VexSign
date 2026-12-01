@@ -1,9 +1,7 @@
-//
 //  IgnoredUpdatesView.swift
 //  VexSign
 //
 //  Manage apps whose update checks are ignored.
-//
 
 import SwiftUI
 import NimbleViews

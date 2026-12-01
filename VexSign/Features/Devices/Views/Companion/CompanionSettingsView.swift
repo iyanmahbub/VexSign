@@ -1,4 +1,3 @@
-//
 //  CompanionSettingsView.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //    • Apple TV / Vision Pro — the Web Manager the app already runs. Those apps
 //      read `/api/status`, `/api/library` and `/api/updates`, and pair by checking
 //      the device CA's SHA-256 fingerprint before storing that trust in Keychain.
-//
 
 import SwiftUI
 import NimbleViews

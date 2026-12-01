@@ -1,3 +1,6 @@
+//  SigningIdentityProvenance.swift
+//  VexSign
+//
 // MARK: - Explicit signing identity provenance
 //
 // Source is recorded at the exact point an integration obtains or imports an

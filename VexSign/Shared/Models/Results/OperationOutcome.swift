@@ -1,4 +1,3 @@
-//
 //  OperationOutcome.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  later stages, and it is not device evidence. Reasons are sanitized before they
 //  reach this value: an exportable diagnostic must never carry an account name,
 //  a private path, a UUID or a credential.
-//
 
 import Foundation
 

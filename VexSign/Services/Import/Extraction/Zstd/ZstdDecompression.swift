@@ -1,4 +1,3 @@
-//
 //  ZstdDecompression.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  through VexSign at all and was refused as an unsupported format. Debian and the package
 //  repositories that matter have moved to zstd for `data.tar`, so this is the format a modern
 //  tweak arrives in.
-//
 
 import Foundation
 

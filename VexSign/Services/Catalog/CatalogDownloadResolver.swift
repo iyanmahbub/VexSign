@@ -1,3 +1,6 @@
+//  CatalogDownloadResolver.swift
+//  VexSign
+//
 // MARK: - Catalog download resolution
 //
 // Turns a selected catalog release into a request for the existing download

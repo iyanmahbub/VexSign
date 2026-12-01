@@ -1,11 +1,9 @@
-//
 //  AccountRefreshBridging.swift
 //  VexSign
 //
 //  Exact-value bridges from the account workspace's handoff objects into the
 //  refresh workflow. No fallback is provided: if the account layer cannot name
 //  the exact identity it just produced, the refresh must stop rather than guess.
-//
 
 import Foundation
 

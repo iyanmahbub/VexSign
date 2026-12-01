@@ -1,3 +1,6 @@
+//  SignatureVerifier+Seals.swift
+//  VexSign
+
 import Foundation
 import CryptoKit
 import Zsign

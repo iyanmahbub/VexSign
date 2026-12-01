@@ -1,3 +1,6 @@
+//  PairedInstallationValidation.swift
+//  VexSign
+
 import Foundation
 import IDeviceSwift
 import NimbleExtensions

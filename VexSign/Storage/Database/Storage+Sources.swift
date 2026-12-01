@@ -1,9 +1,5 @@
-//
 //  Storage+Sources.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 12.04.2025.
-//
 
 import CoreData
 import AltSourceKit

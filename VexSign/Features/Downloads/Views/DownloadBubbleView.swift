@@ -1,9 +1,5 @@
-//
 //  DownloadBubbleView.swift
 //  VexSign
-//
-//  Created by VexSign Team on 13.10.2025.
-//
 
 import SwiftUI
 import Foundation

@@ -1,3 +1,6 @@
+//  BackgroundAndLifecyclePlatform.swift
+//  VexSign
+
 import Foundation
 import Nuke
 import NimbleExtensions

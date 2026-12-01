@@ -1,4 +1,3 @@
-//
 //  CloudSigningClient.swift
 //  VexSign
 //
@@ -16,7 +15,6 @@
 //  `{id,kind,state,result,error_code,output_sha256,created_at,finished_at,installURL?}` (not
 //  `{status,progress,step,downloadUrl,error}`), and `/api/sign` requires an `Idempotency-Key`
 //  header this client never sent.
-//
 
 import Foundation
 import UIKit

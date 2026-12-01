@@ -1,4 +1,3 @@
-//
 //  InstallVerificationPolicy.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  that grows with it, and a count of checks that cannot be exceeded. It holds no evidence and
 //  reaches no verdict. `InstallConfirmation` still decides what a reading means, and when time
 //  is up.
-//
 
 import Foundation
 

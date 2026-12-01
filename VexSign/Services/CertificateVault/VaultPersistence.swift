@@ -1,11 +1,9 @@
-//
 //  VaultPersistence.swift
 //  VexSign
 //
 //  One small JSON inventory of public metadata. Private keys and passwords are
 //  never written here; they exist only in the Keychain. Writes are atomic and
 //  bounded so a truncated or replaced file cannot look like a valid vault.
-//
 
 import Foundation
 

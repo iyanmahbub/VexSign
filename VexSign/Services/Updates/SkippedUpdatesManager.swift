@@ -1,10 +1,8 @@
-//
 //  SkippedUpdatesManager.swift
 //  VexSign
 //
 //  Bundle IDs the user has muted for update checks (excluded from the count/badge
 //  and Updates tab, but still updatable manually).
-//
 
 import Foundation
 import Combine

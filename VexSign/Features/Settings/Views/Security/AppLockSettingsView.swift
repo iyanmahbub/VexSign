@@ -1,11 +1,9 @@
-//
 //  AppLockSettingsView.swift
 //  VexSign
 //
 //  Settings for the optional App Lock. Enabling requires one successful
 //  authentication so a stranger can't switch the lock on as a prank (and so the
 //  user finds out immediately if their device can't support it).
-//
 
 import SwiftUI
 import NimbleViews

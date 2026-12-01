@@ -1,9 +1,5 @@
-//
 //  SourceNewsCardInfoView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 8.06.2025.
-//
 
 import SwiftUI
 import AltSourceKit

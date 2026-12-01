@@ -1,3 +1,6 @@
+//  DeviceConnectivityTests.swift
+//  VexSign
+//
 // MARK: - DeviceConnectivityTests
 /// The device layer's states and capability answers, tested as values.
 ///

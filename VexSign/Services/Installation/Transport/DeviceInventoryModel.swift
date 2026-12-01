@@ -1,4 +1,3 @@
-//
 //  DeviceInventoryModel.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  This is a presentation/owner model, not a second transport: every native
 //  call goes through PairingBridge, and every result must carry the frozen
 //  device/record binding from that session.
-//
 
 import Foundation
 import Combine

@@ -1,4 +1,3 @@
-//
 //  TransferAcceptancePolicy.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  depend on the other. Keeping the rule here means the two layers ask the same
 //  question instead of each carrying its own copy, and that changing the ceiling
 //  is a one-line change in one place.
-//
 
 import Foundation
 

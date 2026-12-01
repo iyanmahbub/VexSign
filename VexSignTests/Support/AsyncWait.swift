@@ -1,6 +1,5 @@
-//
 //  AsyncWait.swift
-//  VexSignTests
+//  VexSign
 //
 //  Two ways to wait in a test, so the timing assumption is written down.
 //
@@ -9,7 +8,6 @@
 //  *negative* assertion has no event to await, so it uses an explicit settle window —
 //  long enough that a stray callback would have run, and named so a reader knows the
 //  wait is deliberate rather than a guess.
-//
 
 import Foundation
 import XCTest

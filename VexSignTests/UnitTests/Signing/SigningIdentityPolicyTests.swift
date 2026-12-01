@@ -1,13 +1,11 @@
-//
 //  SigningIdentityPolicyTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The identity gate that runs before a signing run copies anything.
 //
 //  The point of these tests is the path that used to have no gate at all: batch, Update All,
 //  Shortcuts and self-update never rendered `PreflightChecks`, so an expired or revoked
 //  certificate reached zsign there. The pipeline now asks this policy first.
-//
 
 import CoreData
 import XCTest

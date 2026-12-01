@@ -1,4 +1,3 @@
-//
 //  OCSPResponderVerification.swift
 //  VexSign
 //
@@ -22,7 +21,6 @@
 //  responder signature proves "whoever holds this key signed this", not "Apple's CA vouches for this
 //  key". Chain building is `SecTrust` work with a real certificate store, and it is the next step,
 //  not something this file pretends to do.
-//
 
 import CryptoKit
 import Foundation

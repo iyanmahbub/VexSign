@@ -1,3 +1,6 @@
+//  DevicePickerView.swift
+//  VexSign
+//
 // MARK: - DevicePickerView
 /// Device selection UI.
 ///

@@ -1,3 +1,6 @@
+//  AppleAccountResumeJournalStore.swift
+//  VexSign
+
 import Foundation
 import Security
 import LocalAuthentication

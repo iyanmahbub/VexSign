@@ -1,10 +1,8 @@
-//
 //  TweakCompatibilityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The rules that decide whether a tweak may be injected. Every binary is built in memory;
 //  no real tweak, library or package is used.
-//
 
 import Foundation
 import XCTest

@@ -1,11 +1,9 @@
-//
 //  WidgetRepoPayloadTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The widget renders a snapshot the app writes into the app group. Until now nothing
 //  tested the payload itself, although its icon cache is pruned by file name and its
 //  sources are capped.
-//
 
 import XCTest
 @testable import VexSign

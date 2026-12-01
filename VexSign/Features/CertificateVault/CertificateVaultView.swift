@@ -1,11 +1,9 @@
-//
 //  CertificateVaultView.swift
 //  VexSign
 //
 //  Reads only the vault's persisted, non-secret inventory. Every control calls
 //  the vault model; no parsing, cryptography, Keychain access or file scoping
 //  happens in this file.
-//
 
 import SwiftUI
 import UniformTypeIdentifiers

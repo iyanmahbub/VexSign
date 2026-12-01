@@ -1,3 +1,6 @@
+//  DeviceInstalledAppInventoryTests.swift
+//  VexSign
+//
 // Deterministic, credential-free tests for the library-app-scoped device
 // inventory. Stub readings model protocol responses; they are not physical
 // device validation.

@@ -1,6 +1,5 @@
-//
 //  ProfileApplicationIdentifierMatcherTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The one rule for whether a profile's App ID authorizes a bundle identifier, and what
 //  "Sign Anyway" may and may not excuse once that rule has said no.
@@ -8,7 +7,6 @@
 //  The reported case is kept literally: an app `streaming.octave.dev` with a widget
 //  `streaming.octave.dev.OctaveWidgets`, and a profile whose App ID is the explicit
 //  `N2998T85B9.app.vanilla7419.emerald5335`. The profile includes neither bundle.
-//
 
 import XCTest
 @testable import VexSign

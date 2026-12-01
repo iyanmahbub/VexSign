@@ -1,11 +1,9 @@
-//
 //  CertificateInputReaderTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The reader is the one funnel that stops a multi-gigabyte file from being loaded
 //  into memory before a decoder sees it. It is small, security-relevant and had no
 //  tests, so these pin its three refusals and its happy path.
-//
 
 import XCTest
 @testable import VexSign

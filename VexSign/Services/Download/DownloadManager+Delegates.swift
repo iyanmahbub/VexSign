@@ -1,7 +1,5 @@
-//
 //  DownloadManager+Delegates.swift
 //  VexSign
-//
 
 import Foundation
 import Combine

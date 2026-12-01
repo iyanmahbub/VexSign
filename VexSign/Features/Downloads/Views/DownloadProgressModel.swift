@@ -1,9 +1,5 @@
-//
 //  DownloadProgressModel.swift
 //  VexSign
-//
-//  Created by VexSign Team on 24.08.2026.
-//
 
 import Foundation
 import Combine

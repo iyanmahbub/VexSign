@@ -1,3 +1,6 @@
+//  ReleaseManifestVerifier.swift
+//  VexSign
+
 import CryptoKit
 import Foundation
 

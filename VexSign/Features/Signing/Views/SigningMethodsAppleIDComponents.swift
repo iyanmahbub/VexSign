@@ -1,3 +1,6 @@
+//  SigningMethodsAppleIDComponents.swift
+//  VexSign
+//
 // MARK: - SigningMethodsAppleIDComponents
 /// Supporting sheets and status formatting for Apple ID authentication in SigningMethodsView.
 

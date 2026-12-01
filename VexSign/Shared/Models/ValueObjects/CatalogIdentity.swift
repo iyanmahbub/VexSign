@@ -1,4 +1,3 @@
-//
 //  CatalogIdentity.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  A random identifier is the opposite of identity: it changes on every parse, so nothing can be
 //  grouped, deduplicated or compared across refreshes. Everything here is deterministic and
 //  path-free, so the same catalog produces the same keys on any device.
-//
 
 import Foundation
 

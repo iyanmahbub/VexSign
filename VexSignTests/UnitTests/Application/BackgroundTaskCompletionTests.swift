@@ -1,3 +1,6 @@
+//  BackgroundTaskCompletionTests.swift
+//  VexSign
+//
 // The background download lifecycle had two writers for one BGTask completion: the expiration
 // handler called setTaskCompleted(success: false) and the monitoring worker called it again. These
 // tests pin the rule that removed the race — exactly one completion, and expiration can neither be

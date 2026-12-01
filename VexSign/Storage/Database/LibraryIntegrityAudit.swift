@@ -1,4 +1,3 @@
-//
 //  LibraryIntegrityAudit.swift
 //  VexSign
 //
@@ -17,7 +16,6 @@
 //
 //  The export carries counts only. Row names, bundle identifiers and uuids stay on the
 //  device: a support bundle should not list what the user has installed.
-//
 
 import Foundation
 

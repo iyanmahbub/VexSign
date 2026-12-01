@@ -1,3 +1,6 @@
+//  DeviceInventoryReconciler.swift
+//  VexSign
+//
 // MARK: - Inventory reconciliation
 //
 // A device inventory is a series of positive observations, not a database of truth. The

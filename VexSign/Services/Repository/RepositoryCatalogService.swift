@@ -1,9 +1,7 @@
-//
 //  RepositoryCatalogService.swift
 //  VexSign
 //
 //  Repository validation, fetching, provenance verification, and API key wiring.
-//
 
 import Foundation
 import Security

@@ -1,3 +1,6 @@
+//  EcosystemDatabase.swift
+//  VexSign
+
 import Foundation
 import SQLite3
 

@@ -1,10 +1,8 @@
-//
 //  CertificateStatusAssessmentTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The single certificate status: what may be called valid, and what each kind of
 //  missing evidence is called instead.
-//
 
 import XCTest
 @testable import VexSign

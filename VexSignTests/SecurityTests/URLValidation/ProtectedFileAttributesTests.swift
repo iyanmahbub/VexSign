@@ -1,6 +1,5 @@
-//
 //  ProtectedFileAttributesTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regression tests for the two simulator failures in #136.
 //
@@ -15,7 +14,6 @@
 //  every other error still propagates, so a device cannot silently lose protection. The seam
 //  is injected here, which means these tests assert the policy on any host rather than
 //  depending on which filesystem the simulator happens to use.
-//
 
 import Foundation
 import XCTest

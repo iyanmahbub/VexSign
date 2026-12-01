@@ -1,3 +1,6 @@
+//  LocalAnalyticsAdapter.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

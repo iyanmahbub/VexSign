@@ -1,3 +1,6 @@
+//  SigningMethodCapabilities.swift
+//  VexSign
+
 /// Availability describes an implementation, never whether a particular
 /// certificate is valid or an app is installed. Bootstrap installer/account type
 /// and detected companion URL schemes do not grant signing capabilities.

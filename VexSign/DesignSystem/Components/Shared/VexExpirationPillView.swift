@@ -1,9 +1,5 @@
-//
 //  VexExpirationPillView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 7.05.2025.
-//
 
 import SwiftUI
 import NimbleExtensions

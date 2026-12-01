@@ -1,9 +1,7 @@
-//
 //  PackageImportService.swift
 //  VexSign
 //
 //  Package import pipeline for IPA and TIPA archives.
-//
 
 import Foundation
 import Security

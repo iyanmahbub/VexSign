@@ -1,6 +1,5 @@
-//
 //  InstallEvidenceReportingTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regressions from two field receipts (OTA, 1.2.1):
 //
@@ -14,7 +13,6 @@
 //
 //  Also covers the placeholder case: a placeholder is evidence iOS is still installing, so it
 //  must not be cut off by the short no-evidence deadline.
-//
 
 import Foundation
 import IDeviceSwift

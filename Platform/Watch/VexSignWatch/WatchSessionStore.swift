@@ -1,6 +1,5 @@
-//
 //  WatchSessionStore.swift
-//  VexSignWatch
+//  VexSign
 //
 //  The watch half of the companion. It receives the snapshot the iPhone pushes
 //  over WatchConnectivity, mirrors it into the watch's app group so the
@@ -9,7 +8,6 @@
 //
 //  Everything the watch shows is a mirror: signing, installing and storage stay
 //  on the phone, which is the only device that can do them.
-//
 
 import Foundation
 import SwiftUI

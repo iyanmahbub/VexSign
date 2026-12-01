@@ -1,4 +1,3 @@
-//
 //  AuthenticatedRequestBuilder.swift
 //  VexSign
 //

@@ -1,3 +1,6 @@
+//  LibrarySizeMeasurementKeyTests.swift
+//  VexSign
+//
 // `.task(id:)` re-measures directory sizes whenever its id changes, so the identity a library size
 // measurement is keyed on has to be both exact and cheap. It is now a value type instead of a
 // joined string; these tests pin that the change is allocation-only.

@@ -1,4 +1,3 @@
-//
 //  ArchiveFormat.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  name a member the detector did not know. Both now read this type, and `ArchiveFormatTests`
 //  asserts that a member the selector accepts always resolves to a format the detector can
 //  decode.
-//
 
 import Foundation
 

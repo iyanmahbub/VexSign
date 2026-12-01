@@ -1,4 +1,3 @@
-//
 //  ProvisioningFlowView+AccountRefresh.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  from the same approvals the provisioning review already collects, pins the
 //  identity the account just returned, and records every stage through the
 //  injected journal. It never runs from a background pass or a Shortcut.
-//
 
 import SwiftUI
 import NimbleExtensions

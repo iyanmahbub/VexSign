@@ -1,9 +1,7 @@
-//
 //  FullSignPipelineIntegrationTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Deterministic admission/ownership integration. No Apple credentials or device installation.
-//
 
 import Foundation
 import XCTest

@@ -1,4 +1,3 @@
-//
 //  UnifiedTaskPolicies.swift
 //  VexSign
 //
@@ -18,7 +17,6 @@
 //
 //  They live here as pure functions so the rules can be asserted without a center, a
 //  main actor or a persisted journal.
-//
 
 import Foundation
 

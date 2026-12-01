@@ -1,9 +1,7 @@
-//
 //  ThemeTypography.swift
 //  VexSign
 //
 //  The app's type scale. Semantic styles only, so text grows with Dynamic Type.
-//
 
 import SwiftUI
 

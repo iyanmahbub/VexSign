@@ -1,4 +1,3 @@
-//
 //  FilePreviewLoader.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  `Data(contentsOf:)` on the main thread while the screen appeared. The caps live in
 //  `FilePreviewLimit` and are applied here before reading, and again in the readers
 //  themselves, so no other caller can reopen the hole.
-//
 
 import Foundation
 import NimbleExtensions

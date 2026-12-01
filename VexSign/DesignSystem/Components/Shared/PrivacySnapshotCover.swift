@@ -1,4 +1,3 @@
-//
 //  PrivacySnapshotCover.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  It is not the lock. Locking at `.inactive` would re-prompt for every
 //  permission sheet, share sheet and Control Centre visit; this cover only
 //  obscures, and only for a user who opted into privacy by turning App Lock on.
-//
 
 import SwiftUI
 

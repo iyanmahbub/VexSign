@@ -1,12 +1,10 @@
-//
 //  LibraryIntegrityAuditTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The audit reports invariants the store does not enforce. These tests pin the checks
 //  themselves, the fact that an audit never mutates its input, and the one property that
 //  makes it safe to attach to a support bundle: the exported summary carries counts, not
 //  names, identifiers or uuids.
-//
 
 import XCTest
 @testable import VexSign

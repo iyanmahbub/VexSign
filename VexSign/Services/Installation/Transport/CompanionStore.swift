@@ -1,4 +1,3 @@
-//
 //  CompanionStore.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  connection settings, the last good snapshot and the refresh loop. Both
 //  companions are read-only mirrors of the iPhone — nothing here signs, installs
 //  or writes to a library, because neither platform can.
-//
 
 import Foundation
 import SwiftUI

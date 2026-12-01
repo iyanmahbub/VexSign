@@ -1,12 +1,10 @@
-//
 //  VexSignVisionApp.swift
-//  VexSignVision
+//  VexSign
 //
 //  Apple Vision Pro companion. Same rule as Apple TV: this is a mirror of the
 //  iPhone, not a second signer — visionOS cannot install IPAs, so the app shows
 //  certificate health, library and update state in a spatial window and lets you
 //  trigger the phone's own refresh/check/automation passes from the couch.
-//
 
 import SwiftUI
 

@@ -1,9 +1,7 @@
-//
 //  DirectInstallSheet.swift
 //  VexSign
 //
 //  One-tap download, auto-signing, and direct installation from URL.
-//
 
 import SwiftUI
 import NimbleViews

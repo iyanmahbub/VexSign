@@ -1,11 +1,9 @@
-//
 //  CombinedSourceNews.swift
 //  VexSign
 //
 //  News from every repository, not just the first one. Repositories publish
 //  independent news feeds and may repeat an item, so the combined feed keeps one
 //  entry per identifier and orders by publication date before display reverses it.
-//
 
 import Foundation
 import AltSourceKit

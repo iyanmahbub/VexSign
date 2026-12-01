@@ -1,3 +1,6 @@
+//  FixtureSlotRecord.swift
+//  VexSign
+
 import Foundation
 
 struct FixtureSlotRecord: Codable {

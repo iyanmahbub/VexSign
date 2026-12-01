@@ -1,3 +1,6 @@
+//  SigningProvider.swift
+//  VexSign
+//
 // MARK: - Signing provider boundary
 //
 // Provider-specific adapters live behind this interface. No generic "call any

@@ -1,3 +1,6 @@
+//  PairingRecordTestFixtures.swift
+//  VexSign
+//
 // Synthetic format/key fixtures only. Not Apple certificates, device trust,
 // account credentials, a transport emulator, or physical acceptance evidence.
 import Foundation

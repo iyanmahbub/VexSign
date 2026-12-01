@@ -1,4 +1,3 @@
-//
 //  LibraryArtifactAvailability.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  The rule is decided from facts, not from the database: a record proves nothing about a file.
 //  `Facts` is a value type and `state(for:)` is pure, so the rule is testable without a
 //  filesystem; `facts(of:)` is the one place that reads the disk.
-//
 
 import Foundation
 import NimbleExtensions

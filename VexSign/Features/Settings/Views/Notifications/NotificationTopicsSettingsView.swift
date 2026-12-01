@@ -1,4 +1,3 @@
-//
 //  NotificationTopicsSettingsView.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  history the service records after a successful delivery. The system's own
 //  authorization remains in iOS Settings; when it is denied this screen says
 //  so instead of leaving switches that appear to work but cannot deliver.
-//
 
 import SwiftUI
 import NimbleViews

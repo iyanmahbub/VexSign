@@ -1,7 +1,7 @@
-//
 //  AppCustomizationSheet.swift
-//  VexSign — Per-App Customization & Privacy Controls
+//  VexSign
 //
+//  Per-App Customization & Privacy Controls
 
 import SwiftUI
 import NimbleViews

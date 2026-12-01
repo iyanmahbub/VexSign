@@ -78,7 +78,7 @@ class OperationOutcomePolicyTests(unittest.TestCase):
         self.assertIn("InstallQueue.shared.outcomeRecorder = recordOutcome", container)
 
     def test_import_action_titles_follow_the_saved_signing_state(self):
-        # Feather-family parity: the Get button must promise exactly what auto sign will do.
+        # Import-workflow parity: the Get button must promise exactly what auto sign will do.
         manager = AUTO_SIGN.read_text(encoding="utf-8")
         button = (ROOT / "VexSign/Features/Sources/Views/Apps/DownloadButtonView.swift").read_text(encoding="utf-8")
         self.assertIn("enum Action: String, CaseIterable", manager)

@@ -1,3 +1,6 @@
+//  AccountInventoryReadGate.swift
+//  VexSign
+
 import Foundation
 
 struct AccountInventoryScope: Equatable {

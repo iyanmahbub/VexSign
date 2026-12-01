@@ -1,4 +1,3 @@
-//
 //  PersistentAutomationEngine.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //  is eligible, prevents two copies of the same job running at once, records
 //  the verified outcome and applies bounded exponential backoff after failure.
 //  It never starts a timer, fakes a background launch or installs anything.
-//
 
 import Foundation
 

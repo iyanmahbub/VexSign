@@ -1,9 +1,7 @@
-//
 //  EmbeddedRuntimeAvailabilityNote.swift
 //  VexSign
 //
 //  Why "Built-in apps" is missing, where the user goes looking for it.
-//
 
 import SwiftUI
 import NimbleExtensions

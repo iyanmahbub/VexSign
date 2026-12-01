@@ -1,10 +1,8 @@
-//
 //  VexSignUITestCase.swift
-//  VexSignUITests
+//  VexSign
 //
 //  Shared launch and evidence helpers. Every UI test attaches a screenshot so a
 //  failure arrives with the screen the runner actually saw, not only an assertion.
-//
 
 import XCTest
 

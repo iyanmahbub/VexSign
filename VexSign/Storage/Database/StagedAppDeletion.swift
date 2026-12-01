@@ -1,3 +1,6 @@
+//  StagedAppDeletion.swift
+//  VexSign
+
 import Foundation
 
 /// A manifest is durable before any move. Database success is the commit point;

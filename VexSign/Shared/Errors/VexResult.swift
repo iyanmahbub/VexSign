@@ -1,3 +1,6 @@
+//  VexResult.swift
+//  VexSign
+
 import Foundation
 
 /// Result type alias for VexSign operations.

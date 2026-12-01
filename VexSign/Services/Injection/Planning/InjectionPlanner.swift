@@ -1,3 +1,6 @@
+//  InjectionPlanner.swift
+//  VexSign
+//
 // MARK: - Modification plan assembly
 //
 // Combines package inspection, dependency analysis, filter decisions and Mach-O

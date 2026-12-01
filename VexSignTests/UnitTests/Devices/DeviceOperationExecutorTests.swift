@@ -1,3 +1,6 @@
+//  DeviceOperationExecutorTests.swift
+//  VexSign
+//
 // The executor is internal, so the focused Apple host package tests its actual
 // production source without exposing native pointer/admission APIs to the app.
 #if canImport(DeviceFoundation)

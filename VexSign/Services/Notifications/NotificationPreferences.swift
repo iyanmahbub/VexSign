@@ -1,4 +1,3 @@
-//
 //  NotificationPreferences.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  notifications in iOS and still not want download progress or maintenance
 //  summaries. Every poster checks the matching topic before calling the
 //  notification service, so turning a switch off really stops the requests.
-//
 
 import Foundation
 import NimbleExtensions

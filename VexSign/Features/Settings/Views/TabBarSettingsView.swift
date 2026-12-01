@@ -1,7 +1,7 @@
-//
 //  TabBarSettingsView.swift
-//  VexSign — configurable tab order and visibility
+//  VexSign
 //
+//  Configurable tab order and visibility
 
 import SwiftUI
 import NimbleViews

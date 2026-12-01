@@ -1,4 +1,3 @@
-//
 //  RenewalScheduleLocalization.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //      work was queued.
 //    * "Signed app" is the subject, because the user cares about the app that stops
 //      launching, not about a provisioning profile they never see.
-//
 
 import Foundation
 import NimbleExtensions

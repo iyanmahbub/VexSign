@@ -1,6 +1,5 @@
-//
 //  OCSPResponderVerificationTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  the responder's signature, and the rule that matters more than the signature — nothing
 //  produces a decision until the bytes are verified.
@@ -9,7 +8,6 @@
 //  real certificate and a device key store. Everything around it — which certificate is tried, in
 //  what order, what a failure is called, and whether a decision is produced at all — is pure and is
 //  what these tests hold to.
-//
 
 import CryptoKit
 import Foundation

@@ -1,4 +1,3 @@
-//
 //  PackageArchiveType.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  `.ipa` but whose content was not a ZIP failed deep inside extraction with an
 //  unrelated message. The first bytes say which format a file really is, so the
 //  decision lives here, in one place, and the picker and the importer agree.
-//
 
 import Foundation
 

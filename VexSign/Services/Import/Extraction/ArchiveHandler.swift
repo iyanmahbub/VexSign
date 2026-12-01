@@ -1,9 +1,5 @@
-//
 //  ArchiveHandler.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 22.04.2025.
-//
 
 import Foundation
 import UIKit.UIApplication

@@ -1,9 +1,7 @@
-//
 //  TweakModels.swift
 //  VexSign
 //
 //  Extracted from TweakManager.swift for maintainability.
-//
 
 import Foundation
 

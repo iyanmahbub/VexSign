@@ -1,4 +1,3 @@
-//
 //  AccountRefreshFlow.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  Nothing here signs, installs, talks to Apple or reads the library. Values cross
 //  those boundaries; the orchestrator in `ManualAccountRefreshCoordinator` calls
 //  injected steps and records what each one reported.
-//
 
 import Foundation
 

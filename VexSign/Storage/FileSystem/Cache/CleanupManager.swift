@@ -1,4 +1,3 @@
-//
 //  CleanupManager.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //
 //  One place decides what runs (the toggles in Settings → Auto Cleanup) and one place reports
 //  what was freed, so the user never has to walk into Settings and clean up by hand again.
-//
 
 import Foundation
 import SwiftUI

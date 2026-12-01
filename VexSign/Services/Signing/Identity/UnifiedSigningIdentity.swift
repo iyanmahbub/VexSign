@@ -1,3 +1,6 @@
+//  UnifiedSigningIdentity.swift
+//  VexSign
+//
 // MARK: - UnifiedSigningIdentity
 //
 // A read-only projection over VexSign's existing owners. It does NOT create a

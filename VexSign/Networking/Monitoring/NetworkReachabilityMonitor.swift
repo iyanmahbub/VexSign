@@ -1,4 +1,3 @@
-//
 //  NetworkReachabilityMonitor.swift
 //  VexSign
 //

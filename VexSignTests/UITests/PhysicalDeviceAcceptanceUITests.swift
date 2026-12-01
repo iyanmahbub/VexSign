@@ -1,12 +1,10 @@
-//
 //  PhysicalDeviceAcceptanceUITests.swift
-//  VexSignUITests
+//  VexSign
 //
 //  Hardware-only acceptance for observations a simulator cannot make. Every
 //  test skips with an explicit reason unless it runs on a physical device with
 //  VEXSIGN_DEVICE_ACCEPTANCE=1. A skip is not a pass, and no report is generated
 //  from these tests alone.
-//
 
 import XCTest
 

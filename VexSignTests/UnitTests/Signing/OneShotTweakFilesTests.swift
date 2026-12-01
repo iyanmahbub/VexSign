@@ -1,6 +1,5 @@
-//
 //  OneShotTweakFilesTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regression tests for "Re-sign with last settings" stopping in the Customize step.
 //
@@ -9,7 +8,6 @@
 //  run that reused them - a retry in the same sheet, a re-sign, Update All - stopped with "no such
 //  file" before signing started. These tests pin the rules that replaced that: a run consumes a
 //  copy, a missing file is named, and replayed settings report what they could not reuse.
-//
 
 import Foundation
 import XCTest

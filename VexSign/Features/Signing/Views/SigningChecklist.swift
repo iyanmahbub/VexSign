@@ -1,4 +1,3 @@
-//
 //  SigningChecklist.swift
 //  VexSign
 //
@@ -15,7 +14,6 @@
 //
 //  A stage the run did not report is "Not run" while it could still happen and "Skipped"
 //  once the run has provably moved past it.
-//
 
 import SwiftUI
 import NimbleExtensions

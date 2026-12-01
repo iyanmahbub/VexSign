@@ -1,4 +1,3 @@
-//
 //  AutomationAvailability.swift
 //  VexSign
 //
@@ -16,7 +15,6 @@
 //
 //  Both answers are pure functions of values the caller already has, so they live here and
 //  are tested without a run, a source or a certificate.
-//
 
 import Foundation
 import NimbleExtensions

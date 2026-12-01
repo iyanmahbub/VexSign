@@ -1,4 +1,3 @@
-//
 //  ASN1.swift
 //  VexSign
 //
@@ -16,7 +15,6 @@
 //  itself: build the OCSP request, read the responder's signed answer, and show it. This file is the
 //  encoding layer for that — hand-written because a DER library is a dependency, and the audit's
 //  rule is that a security toggle may not pull one in.
-//
 
 import Foundation
 

@@ -30,14 +30,11 @@ This change does not implement signing.
 
 ## Reference projects
 
-Public sources were reviewed for behaviour only: `claration/feather` (active
-Feather repository), `murk-sus/SayoSign`, `Nyasami/Ksign`,
-`Fanistic/RyukSign`, plus published descriptions of NexStore certificates and
-Odysseus-style IPA signing. Their approaches to presenting certificate metadata,
-profile fields, expiry, and revocation informed the outcome vocabulary. No
-source code, signing engine, or architecture was copied; no new dependency was
-added. GPL-licensed projects were not vendored, so no notice is required in this
-repository.
+Public sources were reviewed for behaviour only. Their approaches to presenting
+certificate metadata, profile fields, expiry, and revocation informed the
+outcome vocabulary. No source code, signing engine, or architecture was copied;
+no new dependency was added. GPL-licensed projects were not vendored, so no
+notice is required in this repository.
 
 ## Verification performed here
 

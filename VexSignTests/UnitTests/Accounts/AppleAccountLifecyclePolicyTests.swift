@@ -1,3 +1,6 @@
+//  AppleAccountLifecyclePolicyTests.swift
+//  VexSign
+//
 // Apple Account lifecycle policy tests. Pure rules only: no Apple account,
 // portal mutation, key export, signing or installation is simulated here.
 import Foundation

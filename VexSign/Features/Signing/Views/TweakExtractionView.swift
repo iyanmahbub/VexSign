@@ -1,10 +1,8 @@
-//
 //  TweakExtractionView.swift
 //  VexSign
 //
 //  Lets the user pull tweaks (.dylib/.framework/.bundle/.deb) out of an IPA or an
 //  installed Library app, pick which to keep, and import them into the Tweak Manager.
-//
 
 import SwiftUI
 import NimbleViews

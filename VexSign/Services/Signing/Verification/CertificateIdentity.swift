@@ -1,4 +1,3 @@
-//
 //  CertificateIdentity.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  compares the signer against that list on install. So the profile is the honest answer to
 //  "which certificates is this identity?", it needs no password to read, and it is exactly
 //  what a bundle signed "with this certificate" must carry.
-//
 
 import Foundation
 import NimbleExtensions

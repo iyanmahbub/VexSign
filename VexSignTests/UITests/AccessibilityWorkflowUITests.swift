@@ -1,12 +1,10 @@
-//
 //  AccessibilityWorkflowUITests.swift
-//  VexSignUITests
+//  VexSign
 //
 //  Deterministic, credential-free coverage of the accessibility surfaces that
 //  can be observed from XCUITest. VoiceOver pronunciation and contrast require
 //  Accessibility Inspector or a physical device; these tests cover the element
 //  tree, identifiers, and interaction state the app actually publishes.
-//
 
 import XCTest
 

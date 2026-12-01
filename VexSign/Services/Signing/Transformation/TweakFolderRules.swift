@@ -1,4 +1,3 @@
-//
 //  TweakFolderRules.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  collision suffix that keeps two folders distinguishable, and the rule that deleting a folder
 //  never deletes a tweak. They are string and array functions, so they live here and
 //  `TweakFolderRulesTests` exercises them directly.
-//
 
 import Foundation
 

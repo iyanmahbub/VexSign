@@ -1,8 +1,5 @@
-//
 //  BackupCrypto.swift
 //  VexSign
-//
-//  Created by VexSign Team
 //
 //  The backup container. Every backup this app writes is encrypted, including the
 //  ones the user asked not to password-protect: the payload key is wrapped either
@@ -15,7 +12,6 @@
 //    "VEXBK2\n" - encrypted, whole-buffer envelope
 //    "VEXBK1\n" - encrypted, password only (earlier versions)
 //    "VEXBK0\n" - plaintext (earlier versions; read, and reported as legacy)
-//
 
 import Foundation
 import CryptoKit

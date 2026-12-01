@@ -1,3 +1,6 @@
+//  DomainContracts.swift
+//  VexSign
+
 import Foundation
 
 // MARK: - Domain Errors
@@ -98,9 +101,8 @@ enum DeepLinkCommand: Equatable, Sendable {
     case openBackupFile(URL)
     case unsupported
 
-    /// Only the scheme this app registers in `Info.plist`. It used to also accept
-    /// `feather://`, which meant another installed app could drive installs,
-    /// certificate import and source adds through us by name; that scheme is gone.
+    /// Only the scheme this app registers in `Info.plist`; no other application
+    /// can drive installs, certificate import or source adds through us by name.
     private static let customAppSchemes: Set<String> = ["vexsign"]
     private static let packageExtensions: Set<String> = ["ipa", "tipa"]
     private static let tweakExtensions: Set<String> = ["dylib", "deb", "framework", "bundle", "zip"]

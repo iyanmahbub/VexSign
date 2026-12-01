@@ -1,4 +1,3 @@
-//
 //  PreflightChecks.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //  keys, dylib architecture mismatches, duplicate dylib names and an expired certificate.
 //
 //  Each check returns `PreflightIssue`s; `issues(for:using:)` runs them all.
-//
 
 import Foundation
 import UIKit

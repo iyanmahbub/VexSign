@@ -1,4 +1,3 @@
-//
 //  BatchCertChecker.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  Individual lookups run concurrently (bounded task group) while the CoreData
 //  objects stay on the main actor — only immutable snapshots cross over, the same
 //  split `CertificateDashboardViewModel` uses.
-//
 
 import Foundation
 import SwiftUI

@@ -1,13 +1,11 @@
-//
 //  RenewalScheduleTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  When a signed app stops working, and what the app is allowed to say about it.
 //
 //  The date this file pins is the one users hit: a free Apple Account profile lasts
 //  seven days. Boundaries are asserted from both sides, because an off-by-one in a day
 //  counter reads as "expires tomorrow" on the day it already expired.
-//
 
 import XCTest
 @testable import VexSign

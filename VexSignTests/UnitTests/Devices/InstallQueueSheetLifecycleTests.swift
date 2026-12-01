@@ -1,6 +1,5 @@
-//
 //  InstallQueueSheetLifecycleTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regression tests for the installation sheet: it stayed visible showing "Installing" while iOS
 //  worked, and the races around leaving it — Skip, Retry, a queue reset, a completion from an
@@ -8,7 +7,6 @@
 //
 //  The presentation rules now live in `InstallQueueSurface` and the race rules in `InstallQueue`'s
 //  static guards, so both are testable without a window, an installer or a device.
-//
 
 import Foundation
 import IDeviceSwift

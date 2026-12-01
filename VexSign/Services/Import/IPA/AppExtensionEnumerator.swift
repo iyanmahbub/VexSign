@@ -1,9 +1,7 @@
-//
 //  AppExtensionEnumerator.swift
 //  VexSign
 //
 //  Lists the .appex bundles inside an app so the user can pick injection targets.
-//
 
 import Foundation
 import NimbleExtensions

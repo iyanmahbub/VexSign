@@ -1,3 +1,6 @@
+//  InjectionTargetAuthorization.swift
+//  VexSign
+//
 // MARK: - Authorized target gate
 //
 // A structured modification plan carries explicit include/exclude rules. When

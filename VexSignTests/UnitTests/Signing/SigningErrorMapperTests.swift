@@ -1,3 +1,6 @@
+//  SigningErrorMapperTests.swift
+//  VexSign
+//
 // MARK: - SigningErrorMapperTests
 /// Unit tests for the SigningErrorMapper error mapping logic.
 

@@ -1,4 +1,3 @@
-//
 //  RuntimeCapabilityReport.swift
 //  VexSign
 //
@@ -19,7 +18,6 @@
 //  host entry point, not that the host accepted, ran, or signed anything. Execution
 //  evidence lives in `ContainerGuestState`, which distinguishes `unknown` from
 //  `imported` for exactly that reason.
-//
 
 import Foundation
 import NimbleExtensions

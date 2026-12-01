@@ -1,8 +1,8 @@
-//
 //  TabEnum.swift
-//  VexSign — Home · Discover · Library · Tasks · Settings
-//  App Store merges Sources; single navigation bar per tab; Logs moved to Settings.
+//  VexSign
 //
+//  Home · Discover · Library · Tasks · Settings
+//  App Store merges Sources; single navigation bar per tab; Logs moved to Settings.
 import SwiftUI
 import NimbleViews
 import NimbleExtensions

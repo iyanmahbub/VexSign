@@ -1,6 +1,5 @@
-//
 //  CloudUploadBodyTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The cloud upload request, checked against the contract the service documents.
 //
@@ -10,7 +9,6 @@
 //  archive into memory twice, and decode `{id,key,size}` — wrong in three independent ways, none
 //  of which the type system could catch. These tests pin the shape, the streaming copy and the
 //  header-injection guard.
-//
 
 import Foundation
 import XCTest

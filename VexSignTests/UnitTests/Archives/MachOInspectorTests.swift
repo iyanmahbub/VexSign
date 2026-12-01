@@ -1,11 +1,9 @@
-//
 //  MachOInspectorTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Synthetic binaries only: every fixture is built in memory, byte by byte. No real IPA, no
 //  downloaded binary, nothing a licence could apply to. The point is the bounds checks, so
 //  most of these tests deliberately corrupt one field of an otherwise valid image.
-//
 
 import Foundation
 import XCTest

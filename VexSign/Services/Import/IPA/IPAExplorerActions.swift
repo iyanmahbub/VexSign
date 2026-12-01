@@ -1,11 +1,9 @@
-//
 //  IPAExplorerActions.swift
 //  VexSign
 //
 //  The edits the explorer can make to an app bundle: new folders, imported files, rename,
 //  replace and delete. All of them go through here so every path marks the workspace dirty and
 //  reports the same way.
-//
 
 import Foundation
 import UIKit

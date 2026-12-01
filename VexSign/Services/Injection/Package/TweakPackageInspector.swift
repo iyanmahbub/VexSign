@@ -1,3 +1,6 @@
+//  TweakPackageInspector.swift
+//  VexSign
+//
 // MARK: - Debian tweak package inspection
 //
 // Reads the `ar` envelope, control metadata and data tree of a `.deb` without

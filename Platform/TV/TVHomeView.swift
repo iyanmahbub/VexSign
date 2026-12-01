@@ -1,11 +1,9 @@
-//
 //  TVHomeView.swift
-//  VexSignTV
+//  VexSign
 //
 //  The television layout: one screen, everything the iPhone reports, big enough
 //  to read from a sofa. Focus moves card → actions → lists, which is the only
 //  navigation model tvOS has.
-//
 
 import SwiftUI
 

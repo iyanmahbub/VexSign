@@ -1,10 +1,8 @@
-//
 //  AppOperationRegistryConcurrencyTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The registry is the one place that decides which operation owns a stored copy. These
 //  cover the property the single-threaded tests cannot: contended callers.
-//
 
 import Dispatch
 import Foundation

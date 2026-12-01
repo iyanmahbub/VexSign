@@ -1,4 +1,3 @@
-//
 //  MetricKitDiagnosticsService.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  no real device reports. The UI must say so rather than implying live capture.
 //  MXMetricManagerSubscriber is the API for the app's iOS 17 deployment target.
 //  No third-party crash SDK or cloud uploader is added.
-//
 
 #if canImport(MetricKit)
 import Foundation

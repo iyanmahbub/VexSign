@@ -1,4 +1,3 @@
-//
 //  AppLockManager.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  - Master App Lock (Face ID / Touch ID / Passcode)
 //  - Specific App Lock (Per-app biometric protection)
 //  - Hidden Apps Vault (Conceal apps behind Face ID authentication)
-//
 
 import Foundation
 import LocalAuthentication

@@ -1,11 +1,9 @@
-//
 //  SourceHealthDashboardView.swift
 //  VexSign
 //
 //  Source health dashboard: last successful refresh, failure reason, retry
 //  count, rate-limit status, repository priority and duplicate-app
 //  resolution, all in one place (App Store → Repositories → Source Health).
-//
 
 import SwiftUI
 import NimbleViews

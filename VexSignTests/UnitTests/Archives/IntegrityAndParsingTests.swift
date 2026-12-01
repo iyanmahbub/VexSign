@@ -1,10 +1,8 @@
-//
 //  IntegrityAndParsingTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Covers the screenshots decoder that replaced the old empty-array stub in
 //  AltSourceKit, the SHA-256 integrity helpers, and the entitlements presets.
-//
 
 import XCTest
 import AltSourceKit

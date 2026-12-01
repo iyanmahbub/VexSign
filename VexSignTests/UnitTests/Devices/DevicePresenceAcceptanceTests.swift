@@ -1,10 +1,8 @@
-//
 //  DevicePresenceAcceptanceTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Connection state is evidence, not optimism. These tests use controlled
 //  values only; no pairing file, UDID, Apple account or device is involved.
-//
 
 import XCTest
 import IDeviceSwift

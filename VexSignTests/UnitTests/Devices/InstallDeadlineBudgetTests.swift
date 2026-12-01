@@ -1,6 +1,5 @@
-//
 //  InstallDeadlineBudgetTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The installer's own deadlines are counted in time the app was running.
 //
@@ -8,7 +7,6 @@
 //  moment the app ran again, ahead of the device check that would have confirmed the install.
 //  These tests replay the accounting: what a wait that ran long does to the budget, and that the
 //  budget still always ends.
-//
 
 import XCTest
 @testable import VexSign

@@ -1,3 +1,6 @@
+//  PairingBridge.swift
+//  VexSign
+//
 // App-facing adapter for the existing record/storage/native executor owners.
 // Views never own a native pointer, import a transport framework, or infer trust from a file.
 import Foundation

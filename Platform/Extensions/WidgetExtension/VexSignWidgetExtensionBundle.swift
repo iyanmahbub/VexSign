@@ -1,9 +1,5 @@
-//
 //  VexSignWidgetExtensionBundle.swift
-//  VexSignWidgetExtension
-//
-//  Created by VexSign Team Dev on 10/8/25.
-//
+//  VexSign
 
 import WidgetKit
 import SwiftUI

@@ -1,7 +1,7 @@
-//
 //  AppStoreView.swift
-//  VexSign — Unified app repository catalog, sources, and updates.
+//  VexSign
 //
+//  Unified app repository catalog, sources, and updates.
 
 import SwiftUI
 import NimbleViews
@@ -39,7 +39,6 @@ struct AppStoreView: View {
 
     let communityRepos: [CommunityRepoItem] = [
         .init(name: "SideStore Community", subtitle: "Official SideStore community apps", url: URL(string: "https://community-apps.sidestore.io/sidecommunity.json")!, iconName: "globe.desk.fill"),
-        .init(name: "Nyasami Community", subtitle: "Curated sideloading tools & utilities", url: URL(string: "https://raw.githubusercontent.com/Nyasami/Ksign/refs/heads/main/repo.json")!, iconName: "app.badge.fill"),
         .init(name: "LiveContainer", subtitle: "Run multiple iOS apps side-by-side", url: URL(string: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/refs/heads/main/apps.json")!, iconName: "square.stack.3d.up.fill"),
         .init(name: "OatmealDome", subtitle: "Dolphin iOS & emulation utilities", url: URL(string: "https://altstore.oatmealdome.me/")!, iconName: "gamecontroller.fill"),
         .init(name: "Aidoku", subtitle: "Manga & comic reader", url: URL(string: "https://raw.githubusercontent.com/Aidoku/Aidoku/altstore/apps.json")!, iconName: "book.fill"),

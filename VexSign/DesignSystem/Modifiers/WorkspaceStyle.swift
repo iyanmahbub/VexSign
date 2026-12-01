@@ -1,3 +1,6 @@
+//  WorkspaceStyle.swift
+//  VexSign
+
 import SwiftUI
 
 /// Scale the inherited body font with Dynamic Type; technical views may still

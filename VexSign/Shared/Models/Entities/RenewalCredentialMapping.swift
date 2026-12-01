@@ -1,4 +1,3 @@
-//
 //  RenewalCredentialMapping.swift
 //  VexSign
 //
@@ -15,7 +14,6 @@
 //  service. Guessing would put a wrong "7 days" next to a one-year profile, which is the
 //  failure mode this feature exists to prevent. Callers that know pass the kind in; the
 //  default is the one kind that is certainly imported, with renewal left to the caller.
-//
 
 import Foundation
 

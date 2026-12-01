@@ -1,6 +1,5 @@
-//
 //  BackupRestorePolicyTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The rules a restore applies before it writes anything, and the rules a backup applies to what
 //  it may carry.
@@ -12,7 +11,6 @@
 //  The settings policy is the one with a lasting consequence: a backup is a file the user keeps,
 //  copies and may restore on another install. Anything credential-shaped must never be inside one,
 //  and must never be written back into `UserDefaults` by a restore.
-//
 
 import Foundation
 import NimbleExtensions

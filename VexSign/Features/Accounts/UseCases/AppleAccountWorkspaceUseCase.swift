@@ -1,3 +1,6 @@
+//  AppleAccountWorkspaceUseCase.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

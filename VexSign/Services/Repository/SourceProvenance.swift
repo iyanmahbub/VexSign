@@ -1,4 +1,3 @@
-//
 //  SourceProvenance.swift
 //  VexSign
 //
@@ -28,7 +27,6 @@
 //  unsigned feed is accepted and labelled unsigned. A feed that *claims* a signature and does not
 //  verify is rejected — that is either a broken publisher or an attacker, and neither deserves a
 //  refresh.
-//
 
 import Foundation
 import CryptoKit

@@ -1,4 +1,3 @@
-//
 //  StorageConcurrency.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  — which already hops to the main queue and is therefore not wrong — into a
 //  crash. The compiler-enforced half of this boundary is a separate piece of work
 //  (the annotations are what needs an Xcode pass, not the log line).
-//
 
 import Foundation
 import OSLog

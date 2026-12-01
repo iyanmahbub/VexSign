@@ -1,3 +1,6 @@
+//  CatalogUpdateDetector.swift
+//  VexSign
+//
 // MARK: - Catalog-based update detection
 //
 // Updates are decided from an installed app's real bundle identifier and

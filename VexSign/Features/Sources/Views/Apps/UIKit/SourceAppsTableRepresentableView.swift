@@ -1,9 +1,5 @@
-//
-//  SourceAppsTableView.swift
+//  SourceAppsTableRepresentableView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
 
 import SwiftUI
 import AltSourceKit

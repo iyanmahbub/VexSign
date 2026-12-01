@@ -1,9 +1,5 @@
-//
 //  AnyCodable.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 27.04.2025.
-//
 
 import Foundation
 

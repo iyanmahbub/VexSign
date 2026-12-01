@@ -1,4 +1,3 @@
-//
 //  InstallDeadlineBudget.swift
 //  VexSign
 //
@@ -15,7 +14,6 @@
 //  app was not running, and what is left is then at least a grace period, so a watcher that works
 //  is always the one that answers. The grace can only be granted a fixed number of times: a
 //  deadline has to end, whatever else happens.
-//
 
 import Foundation
 

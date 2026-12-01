@@ -1,10 +1,8 @@
-//
 //  VexHomeComponents.swift
 //  VexSign
 //
 //  Shared building blocks for the Home dashboard. They use the design tokens
 //  and stay deliberately plain SwiftUI so they work on iOS 16 and later.
-//
 
 import SwiftUI
 

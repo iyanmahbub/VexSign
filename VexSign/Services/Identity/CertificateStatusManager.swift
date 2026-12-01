@@ -1,4 +1,3 @@
-//
 //  CertificateStatusManager.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  `CertificateInspector`, which asks the OCSP responder using certificate
 //  identifiers only. The cache below holds a status
 //  word, a sentence and a date — never key material.
-//
 
 import Foundation
 import CoreData

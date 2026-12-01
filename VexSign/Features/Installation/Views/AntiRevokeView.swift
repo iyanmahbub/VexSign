@@ -1,4 +1,3 @@
-//
 //  AntiRevokeView.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  DNS-over-HTTPS resolver for Apple's revocation-check hosts. The user supplies the endpoint
 //  (a sinkhole DoH they trust) because VexSign ships no hosted service of its own.
 //  Also supports NovaDNS Dynamic for automated PPQ bypass during installation.
-//
 
 import SwiftUI
 import NimbleViews

@@ -1,3 +1,6 @@
+//  SigningIdentityLifecycle.swift
+//  VexSign
+//
 // MARK: - Signing identity lifecycle
 //
 // Deterministic policy for expiry, refresh, replacement and cleanup. Storage

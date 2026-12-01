@@ -1,6 +1,5 @@
-//
 //  LibraryInstallationLifecycleTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regression tests for a signed app reading "Not installed" while iOS was installing it.
 //
@@ -12,7 +11,6 @@
 //
 //  These tests drive `LibraryStatusStore` through the whole lifecycle with stubbed device
 //  evidence: no probe, no installer, no device.
-//
 
 import Foundation
 import NimbleExtensions

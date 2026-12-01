@@ -1,4 +1,3 @@
-//
 //  VexSignNotificationService.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  history, cancellation and action routing. Local notifications can appear
 //  while the app is not running, but they cannot run our code: every action
 //  only navigates once the user opens VexSign.
-//
 
 import Foundation
 import UserNotifications

@@ -1,9 +1,7 @@
-//
 //  ThemePalettes.swift
 //  VexSign
 //
 //  Named palettes that are not part of the general surface tokens.
-//
 
 import SwiftUI
 

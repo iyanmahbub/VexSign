@@ -1,9 +1,5 @@
-//
 //  DownloadManager.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
 
 import Foundation
 import Combine

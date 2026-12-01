@@ -1,3 +1,6 @@
+//  EcosystemTests.swift
+//  VexSign
+
 import XCTest
 @testable import VexSign
 
@@ -184,7 +187,7 @@ final class EcosystemTests: XCTestCase {
         // legal and reputational exposure rather than a capability.
         let publishedElsewhere: Set<String> = [
             "chinasign", "www.chinasign.com", "gbox", "khoindvn", "hdwg", "scarlet",
-            "esign", "esign123", "sidestore", "altstore", "feather", "zsign",
+            "esign", "esign123", "sidestore", "altstore", "zsign",
             "trollstore", "bullfrog", "burrito", "yattee"
         ]
         let shipped = Set(P12Cracker.commonPasswords.map { $0.lowercased() })

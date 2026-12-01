@@ -1,3 +1,6 @@
+//  CompanionArchivePreparing.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

@@ -1,4 +1,3 @@
-//
 //  ArchiveFileAttributesPolicy.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  0o700–0o755 and files at 0o600–0o755. Execute stays available for bundled
 //  tools, while group/other write and all special bits are removed. It is pure
 //  so the same rule can be tested without constructing a malicious archive.
-//
 
 import Foundation
 

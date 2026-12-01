@@ -1,11 +1,9 @@
-//
 //  SigningVerificationReport.swift
 //  VexSign
 //
 //  The durable, non-secret result of the post-sign verification pass. This is a
 //  domain value only: the builder that reads bundle metadata lives in Services.
 //  No private key, password, PKCS#12 content, or absolute path is kept here.
-//
 
 import Foundation
 

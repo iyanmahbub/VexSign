@@ -1,4 +1,3 @@
-//
 //  DownloadManager+TransferControl.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  slots; nothing here parses a package or registers an import. The bodies are
 //  unchanged — the audit asks for splits along existing responsibilities with
 //  characterization tests, not a rewrite.
-//
 
 import Foundation
 import NimbleExtensions

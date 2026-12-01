@@ -1,3 +1,6 @@
+//  EntitlementsFile.swift
+//  VexSign
+
 import Foundation
 
 struct EntitlementsFile: Codable, Identifiable, Equatable {

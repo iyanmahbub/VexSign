@@ -1,4 +1,3 @@
-//
 //  ProfileCompatibility.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //
 //  Everything here is pure apart from the two `CertificatePair` helpers at the bottom, which
 //  read what is already on disk. No network access, and no state.
-//
 
 import CryptoKit
 import Foundation

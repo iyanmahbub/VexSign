@@ -1,4 +1,3 @@
-//
 //  TrollStoreHandoff.swift
 //  VexSign
 //
@@ -17,7 +16,6 @@
 //  `open` alone. Detection has the mirror-image problem: every iOS device
 //  answers `canOpenURL("apple-magnifier://")`, so that probe cannot be used to
 //  claim TrollStore is installed.
-//
 
 import Foundation
 import UIKit

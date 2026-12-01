@@ -1,7 +1,5 @@
-//
 //  TweakFolderRulesTests.swift
-//  VexSignTests
-//
+//  VexSign
 
 import Foundation
 import XCTest

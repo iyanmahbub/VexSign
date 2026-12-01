@@ -1,3 +1,6 @@
+//  DeviceLifecycleStore.swift
+//  VexSign
+//
 // MARK: - Durable device records
 //
 // Device rows and inventory snapshots use the existing disposable ecosystem SQLite store.

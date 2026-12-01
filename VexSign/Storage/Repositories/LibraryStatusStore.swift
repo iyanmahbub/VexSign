@@ -1,4 +1,3 @@
-//
 //  LibraryStatusStore.swift
 //  VexSign
 //
@@ -17,7 +16,6 @@
 //  of an executable per bundle), so reads are coalesced, throttled per app, and published through
 //  one observable dictionary the list can diff against. A read that cannot answer leaves
 //  `.unknown`; the Library says "Unknown" rather than guessing installed or not installed.
-//
 
 import Foundation
 import SwiftUI

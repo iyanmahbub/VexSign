@@ -1,3 +1,6 @@
+//  TaskSigningTrace.swift
+//  VexSign
+
 import Foundation
 
 /// Deliberately allowlisted metadata: never store options payloads, certificate

@@ -1,9 +1,7 @@
-//
 //  TweakSharedViews.swift
 //  VexSign
 //
 //  Reusable controls shared by the Tweak Manager and the per-sign tweak config.
-//
 
 import SwiftUI
 import NimbleViews

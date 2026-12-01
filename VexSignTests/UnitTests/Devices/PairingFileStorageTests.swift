@@ -1,3 +1,6 @@
+//  PairingFileStorageTests.swift
+//  VexSign
+//
 // Host-only tests of the unmodified production storage owner. Synthetic bytes
 // and private temporary roots only; no device, account or native FFI is loaded.
 #if canImport(DeviceFoundation)

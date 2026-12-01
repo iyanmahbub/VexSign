@@ -1,4 +1,3 @@
-//
 //  AdditionalProfiles.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  certificate's main-profile lookup (first .mobileprovision in the certificate folder) is
 //  not affected. They share the certificate's .p12; the engine refuses a profile that was
 //  not issued for it.
-//
 
 import Foundation
 import NimbleExtensions

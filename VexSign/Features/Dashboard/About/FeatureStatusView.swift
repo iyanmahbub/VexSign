@@ -1,11 +1,9 @@
-//
 //  FeatureStatusView.swift
 //  VexSign
 //
 //  In-app view of the end-to-end feature status registry: every major
 //  feature with its setting → persisted value → consumer chain and an
 //  honest status. Settings → About → Feature Status.
-//
 
 import SwiftUI
 import NimbleViews

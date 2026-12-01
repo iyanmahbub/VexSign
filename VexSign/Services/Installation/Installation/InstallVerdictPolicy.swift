@@ -1,4 +1,3 @@
-//
 //  InstallVerdictPolicy.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  progress reset and the log line — so the one rule a reviewer actually wants to check ("does
 //  another version count as installed?") was only readable by following a switch inside an
 //  installer. The rule is a pure function of the verdict; the side effects stay where they were.
-//
 
 import Foundation
 

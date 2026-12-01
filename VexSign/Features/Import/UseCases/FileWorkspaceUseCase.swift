@@ -1,3 +1,6 @@
+//  FileWorkspaceUseCase.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

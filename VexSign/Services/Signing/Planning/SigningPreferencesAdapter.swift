@@ -1,3 +1,6 @@
+//  SigningPreferencesAdapter.swift
+//  VexSign
+
 import Foundation
 import Combine
 import CoreData

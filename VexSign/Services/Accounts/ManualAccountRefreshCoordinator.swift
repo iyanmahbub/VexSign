@@ -1,4 +1,3 @@
-//
 //  ManualAccountRefreshCoordinator.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //
 //  A stage that fails or is cancelled ends the run. No later stage is attempted,
 //  and an outcome is recorded for the stage that actually stopped it.
-//
 
 import Foundation
 

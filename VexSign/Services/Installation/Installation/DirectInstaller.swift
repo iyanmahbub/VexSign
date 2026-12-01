@@ -1,4 +1,3 @@
-//
 //  DirectInstaller.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  The bundle is verified first: `_CodeSignature` plus a code signature load
 //  command on the main executable. installd makes the final call; this check only
 //  stops the obviously-unsigned cases before a two-minute OTA dance.
-//
 
 import Foundation
 import NimbleExtensions

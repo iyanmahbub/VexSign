@@ -1,9 +1,7 @@
-//
 //  DownloadProgressAttributes.swift
 //  VexSign
 //
 //  Live Activity attributes for download progress
-//
 
 import Foundation
 import ActivityKit

@@ -1,4 +1,3 @@
-//
 //  MachOInspector.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  Everything here is bounds-checked and side-effect free. Parsing never mutates, never
 //  allocates proportional to a declared size, and returns typed diagnostics instead of
 //  throwing, because a malformed binary is a fact to display rather than a reason to fail.
-//
 
 import Foundation
 import NimbleExtensions

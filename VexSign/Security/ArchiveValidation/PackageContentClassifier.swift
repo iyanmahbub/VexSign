@@ -1,4 +1,3 @@
-//
 //  PackageContentClassifier.swift
 //  VexSign
 //
@@ -18,7 +17,6 @@
 //  extract, this one decides where an archive is *routed*, and a rejected
 //  archive still has to be routed somewhere before it can be refused with a
 //  message that matches its contents.
-//
 
 import Foundation
 import ZIPFoundation

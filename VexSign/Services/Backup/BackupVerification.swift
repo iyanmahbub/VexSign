@@ -1,4 +1,3 @@
-//
 //  BackupVerification.swift
 //  VexSign
 //
@@ -15,7 +14,6 @@
 //
 //  This is verification, not encryption. The authenticity comes from the AES-GCM tags the
 //  container already carries; the digest only proves the *same* plaintext came back out.
-//
 
 import CryptoKit
 import Foundation

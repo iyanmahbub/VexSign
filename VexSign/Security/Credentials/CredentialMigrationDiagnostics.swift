@@ -1,3 +1,6 @@
+//  CredentialMigrationDiagnostics.swift
+//  VexSign
+
 import Foundation
 import Combine
 import Security

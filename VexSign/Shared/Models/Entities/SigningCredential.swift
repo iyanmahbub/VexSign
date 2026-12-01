@@ -1,3 +1,6 @@
+//  SigningCredential.swift
+//  VexSign
+
 import Foundation
 
 /// Where a signing identity came from.

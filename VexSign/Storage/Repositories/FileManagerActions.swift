@@ -1,4 +1,3 @@
-//
 //  FileManagerActions.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //
 //  Deleting `Signed/<uuid>` here deletes the Library entry too; deleting something *inside* it
 //  warns first, because the app in the Library then points at a bundle that no longer works.
-//
 
 import Foundation
 import UIKit

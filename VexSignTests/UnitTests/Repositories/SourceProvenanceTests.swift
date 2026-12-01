@@ -1,11 +1,9 @@
-//
 //  SourceProvenanceTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  a repository can prove itself. The tests sign with a real Ed25519 key (CryptoKit is
 //  available in the test target) rather than stubbing the verifier, so the canonicalisation rule is
 //  held to something, not just described.
-//
 
 import Foundation
 import CryptoKit

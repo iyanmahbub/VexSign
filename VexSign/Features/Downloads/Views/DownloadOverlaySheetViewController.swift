@@ -1,9 +1,7 @@
-//
 //  DownloadOverlaySheetViewController.swift
 //  VexSign
 //
 //  Extracted from DownloadOverlayView.swift for maintainability.
-//
 
 import SwiftUI
 import Foundation

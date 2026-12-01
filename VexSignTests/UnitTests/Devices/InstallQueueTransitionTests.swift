@@ -1,6 +1,5 @@
-//
 //  InstallQueueTransitionTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The queue's transitions were the least covered part of it: `pause`/`resume`/`canSkip`
 //  appear in tests, `advance`, `activate`, `reconcileOnForeground` and `sheetDismissed`
@@ -9,7 +8,6 @@
 //  driven directly here — see `Makefile` (`make test`) for that gap and the seam
 //  it needs. What *is* pure is the method mapping every one of those branches keys off, and
 //  the preparation rule built on it; those are pinned below.
-//
 
 import XCTest
 @testable import VexSign

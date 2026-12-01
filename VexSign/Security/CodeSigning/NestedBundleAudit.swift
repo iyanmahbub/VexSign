@@ -1,4 +1,3 @@
-//
 //  NestedBundleAudit.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //  for every component's own identity, authenticated profile and entitlements.
 //  This view reads the same bounded recursive manifest as that path; profile
 //  pattern coverage alone is not proof that a component can be signed.
-//
 
 import Foundation
 import NimbleExtensions

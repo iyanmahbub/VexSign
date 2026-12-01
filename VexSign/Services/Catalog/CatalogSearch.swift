@@ -1,3 +1,6 @@
+//  CatalogSearch.swift
+//  VexSign
+//
 // MARK: - Unified catalog search
 //
 // Search is a pure, deterministic projection over validated snapshots. It never

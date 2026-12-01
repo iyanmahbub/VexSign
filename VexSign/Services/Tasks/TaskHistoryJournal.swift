@@ -1,3 +1,6 @@
+//  TaskHistoryJournal.swift
+//  VexSign
+
 import Foundation
 
 /// All reads, encoding and atomic replacements run on one FIFO queue. An

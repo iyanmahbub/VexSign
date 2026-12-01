@@ -1,4 +1,3 @@
-//
 //  InstallPreflight.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //
 //  The evaluation is pure — inputs in, rows out — so it can be tested without a device, a pairing
 //  file or TrollStore. The view layer is the only part that knows how to look for those things.
-//
 
 import Foundation
 import IDeviceSwift

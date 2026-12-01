@@ -1,9 +1,5 @@
-//
-//  DylibToggleView.swift
+//  SigningToggleCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 20.04.2025.
-//
 
 import SwiftUI
 import UIKit

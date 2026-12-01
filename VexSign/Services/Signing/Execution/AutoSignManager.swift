@@ -1,9 +1,5 @@
-//
 //  AutoSignManager.swift
 //  VexSign
-//
-//  Created by VexSign Team on 24.08.2026.
-//
 
 import Foundation
 import SwiftUI
@@ -200,7 +196,7 @@ final class AutoSignManager {
 }
 
 extension AutoSignManager {
-	/// The import button titles and symbols used by the Feather-family workflow: a plain
+	/// The import button titles and symbols used by the import workflow: a plain
 	/// download when auto sign is off, "Sign" when it is on, and "Sign & Install" when the
 	/// saved signing options include installation. The exact strings are shared with the
 	/// batch picker so both surfaces make the same promise.

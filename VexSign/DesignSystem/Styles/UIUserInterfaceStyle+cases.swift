@@ -1,9 +1,5 @@
-//
 //  UIUserInterfaceStyle+cases.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 14.06.2025.
-//
 
 import UIKit
 import NimbleExtensions

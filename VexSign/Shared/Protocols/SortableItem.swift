@@ -1,3 +1,6 @@
+//  SortableItem.swift
+//  VexSign
+
 import Foundation
 
 protocol SortableItem {

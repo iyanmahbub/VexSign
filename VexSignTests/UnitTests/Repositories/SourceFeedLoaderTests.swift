@@ -1,13 +1,11 @@
-//
 //  SourceFeedLoaderTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Tests for fetching and decoding a repository must not happen on the main thread.
 //
 //  The assertion that matters is the first test's: the loader is started from the main actor, the
 //  way `SourceCatalogStore` starts it, and the hook records which thread the decode actually ran on.
 //  The 5 MB feed is built here rather than stored, so the suite carries no fixture and no network.
-//
 
 import Foundation
 import NimbleJSON

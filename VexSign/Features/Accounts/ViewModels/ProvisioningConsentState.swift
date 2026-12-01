@@ -1,4 +1,3 @@
-//
 //  ProvisioningConsentState.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  greyed-out buttons and concluded the feature was broken. As a value the table
 //  is testable, the reset after an account change is one call, and the sentence
 //  that explains a disabled button comes from the same type.
-//
 
 import Foundation
 import NimbleExtensions

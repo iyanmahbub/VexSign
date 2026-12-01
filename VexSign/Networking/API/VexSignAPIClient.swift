@@ -1,4 +1,3 @@
-//
 //  VexSignAPIClient.swift
 //  VexSign
 //

@@ -1,4 +1,3 @@
-//
 //  AutomationEventCoordinator.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  reminder updates. This is a subscriber to the process-wide NotificationCenter,
 //  not a new event bus, and it never invents an outcome: callers post an event
 //  only after their own service has verified the result.
-//
 
 import Foundation
 import NimbleExtensions

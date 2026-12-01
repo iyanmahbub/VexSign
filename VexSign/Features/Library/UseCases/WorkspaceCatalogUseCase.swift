@@ -1,3 +1,6 @@
+//  WorkspaceCatalogUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// One application-facing read boundary for SwiftUI and UIKit. The store adapter

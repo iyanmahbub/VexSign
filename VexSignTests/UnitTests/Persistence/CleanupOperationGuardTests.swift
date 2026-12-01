@@ -1,6 +1,5 @@
-//
 //  CleanupOperationGuardTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Cleanup and the files of an operation that is still running.
 //
@@ -12,7 +11,6 @@
 //
 //  A pass now asks whether anything is still running, and what is being produced. These tests
 //  pin both questions and what a pass does with the answers.
-//
 
 import Foundation
 import XCTest

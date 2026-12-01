@@ -1,6 +1,5 @@
-//
 //  InstallConfirmationTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Covers the install verdict: an install is reported as
 //  successful only when the device says the app is there at the version that was sent, and every
@@ -8,7 +7,6 @@
 //
 //  The engine is pure, so every transition and deadline is tested with explicit dates. Two
 //  end-to-end cases drive `InstallWatcher` with a scripted progress counter and a fixed probe.
-//
 
 import Foundation
 import IDeviceSwift

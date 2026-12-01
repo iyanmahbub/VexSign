@@ -1,9 +1,5 @@
-//
 //  DownloadSpeedTracker.swift
 //  VexSign
-//
-//  Created by VexSign Team on 22.08.2026.
-//
 
 import Foundation
 

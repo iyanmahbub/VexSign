@@ -1,3 +1,6 @@
+//  AnisetteProvider.swift
+//  VexSign
+//
 // MARK: - AnisetteProvider
 /// What the app adds around NativeSigning's anisette pieces.
 ///

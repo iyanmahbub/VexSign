@@ -1,4 +1,3 @@
-//
 //  Certificate+PPQ.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //
 //  Nothing here modifies the profile: signing still passes the untouched
 //  `.mobileprovision` to Zsign, so a PPQLess pair stays PPQLess.
-//
 
 import Foundation
 import SwiftUI

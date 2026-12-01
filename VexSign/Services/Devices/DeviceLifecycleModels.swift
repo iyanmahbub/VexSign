@@ -1,3 +1,6 @@
+//  DeviceLifecycleModels.swift
+//  VexSign
+//
 // MARK: - Unified device lifecycle records
 //
 // These models describe evidence VexSign can actually hold about a device. A pairing file is

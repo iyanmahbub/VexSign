@@ -44,7 +44,7 @@ help:
 hooks:
 	@git config core.hooksPath .githooks
 	@chmod +x .githooks/*
-	@printf '%s\n' "pre-push hook installed: quick_check.py + sync-strings.py --check"
+	@printf '%s\n' "pre-push hook installed: git diff --check + make verify"
 	@printf '%s\n' "undo with: git config --unset core.hooksPath"
 
 docs-check:

@@ -1,3 +1,6 @@
+//  ArchiveFileAttributesTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 @testable import VexSign

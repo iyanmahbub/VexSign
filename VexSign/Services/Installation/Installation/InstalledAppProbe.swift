@@ -1,4 +1,3 @@
-//
 //  InstalledAppProbe.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  UnavailableInstallationProbe: private LaunchServices selectors are not accepted
 //  as this workflow's authority. The legacy implementation is retained explicitly
 //  for compatibility/regression review, never selected as a silent fallback.
-//
 
 import Foundation
 import Dispatch

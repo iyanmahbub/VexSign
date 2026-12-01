@@ -1,4 +1,3 @@
-//
 //  TempStorageSweeper.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  The sweep only touches well-known prefixes inside the system temporary
 //  directory, and only entries older than `maxAge` (default 24h). Age alone
 //  does not prove a worker is idle: the cleanup lease and retention policy apply too.
-//
 
 import Foundation
 import OSLog

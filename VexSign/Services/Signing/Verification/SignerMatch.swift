@@ -1,4 +1,3 @@
-//
 //  SignerMatch.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  This is the comparison, and the sentence that explains that consequence. It is deliberately
 //  conservative: without certificates on both sides it answers `unknown`, because a warning
 //  nobody can act on is worse than no warning.
-//
 
 import Foundation
 import NimbleExtensions

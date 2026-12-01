@@ -1,3 +1,6 @@
+//  ContainerPathPolicy.swift
+//  VexSign
+//
 // MARK: - Container path policy
 //
 // Every path in this subsystem is built from a generated identifier and one or

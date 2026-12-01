@@ -1,10 +1,8 @@
-//
 //  SourcePriorityView.swift
 //  VexSign
 //
 //  User-controlled repository precedence. This is used both for the App Store
 //  catalog and for duplicate resolution in the repository browser.
-//
 
 import SwiftUI
 import AltSourceKit

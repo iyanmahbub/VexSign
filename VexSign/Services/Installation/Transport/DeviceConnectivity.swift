@@ -1,4 +1,3 @@
-//
 //  DeviceConnectivity.swift
 //  VexSign
 //
@@ -26,7 +25,6 @@
 //  The capability resolver is the same idea applied to operations: one place that says whether
 //  a paired install, an OTA install, an inventory read or an uninstall can work, given the
 //  states above — instead of each screen deciding for itself from a Bool.
-//
 
 import Foundation
 import IDeviceSwift

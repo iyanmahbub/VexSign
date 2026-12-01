@@ -1,9 +1,5 @@
-//
-//  TunnelHeaderView.swift
+//  TunnelHeaderCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 29.04.2025.
-//
 
 import SwiftUI
 import NimbleExtensions

@@ -1,4 +1,3 @@
-//
 //  UnattendedSigningGrant.swift
 //  VexSign
 //
@@ -18,7 +17,6 @@
 //
 //  This does not renew a free Apple ID profile. That is an account operation with its own
 //  approvals, and no scheduled task performs it.
-//
 
 import Foundation
 import NimbleExtensions

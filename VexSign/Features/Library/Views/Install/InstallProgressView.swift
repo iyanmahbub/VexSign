@@ -1,9 +1,5 @@
-//
 //  InstallProgressView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 23.04.2025.
-//
 
 import SwiftUI
 import NimbleExtensions

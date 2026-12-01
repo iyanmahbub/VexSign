@@ -1,4 +1,3 @@
-//
 //  DER.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  Everything here reads bytes that came from a file a user imported, so every length is bounds
 //  checked, indefinite lengths are refused, and nothing recurses without a limit. A parser that
 //  crashes on a corrupt bundle would turn "cannot read the signature" into "cannot open the app".
-//
 
 import Foundation
 

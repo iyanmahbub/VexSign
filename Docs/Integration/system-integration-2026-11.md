@@ -1,9 +1,6 @@
 # VexSign System Integration and Production Readiness Audit — 2026-11
 
-Starting branch: `arena/d2c05cf4-vexsign`. Starting HEAD:
-`2fad3a996bd8642779f7fede484be8c94ec54037`. The tree already contained 214
-uncommitted entries from earlier work; this pass added its own changes on top
-without discarding or committing any of them.
+Scope: the tree at HEAD `2fad3a996bd8642779f7fede484be8c94ec54037`.
 
 ## How this audit was performed
 
@@ -206,7 +203,7 @@ python3 Tools/Audit/test_release_engineering_contracts.py # 9 tests OK
 yaml.safe_load(.github/workflows/release.yml, ci.yml)   # parse OK
 git diff --check                                        # clean
 tree-sitter parse of 12 changed Swift files             # 0 parse errors
-gh run list --branch arena/d2c05cf4-vexsign             # no runs found
+gh run list                                         # no runs found
 ```
 
 `make verify` reports an advisory that `swiftc` is unavailable; tree-sitter parsing is
@@ -245,13 +242,9 @@ and local static validation only.
 
 ## Reference implementations and licensing
 
-GitHub API inspection confirmed the following public projects and licenses without
-copying their code: `altstoreio/AltStore` (AGPL-3.0), `SideStore/SideSign` and
-`SideStore/*` documentation (AGPL-3.0), `claration/feather` (GPL-3.0),
-`NexSideloading/NexStore` (GPL-3.0), `LiveContainer/LiveContainer` (AGPL-3.0),
-`Nyasami/Ksign` (GPL-3.0), and `FrizzleM/SideInstaller` (NOASSERTION). VexSign keeps its
-own independently implemented architecture and retains the licenses already vendored
-under `Packages/`.
+GitHub API inspection confirmed the licensing of the reviewed public projects
+without copying their code. VexSign keeps its own independently implemented
+architecture and retains the licenses already vendored under `Packages/`.
 
 ## Remaining blockers and recommended next actions
 

@@ -1,11 +1,9 @@
-//
 //  AppDelegate+BackgroundTasks.swift
 //  VexSign
 //
 //  Background-task registration and handlers, split out of VexSignApp.swift so
 //  the launch path and the BGTaskScheduler plumbing can be read independently.
 //  Behaviour is unchanged; these are extension methods on the same AppDelegate.
-//
 
 import Foundation
 import BackgroundTasks

@@ -1,11 +1,9 @@
-//
 //  SourcePreferences.swift
 //  VexSign
 //
 //  Local repository ordering, trust, visibility, and refresh metadata.
 //  Trust is deliberately user-assigned: a green badge never claims that VexSign
 //  cryptographically verified a repository publisher.
-//
 
 import Foundation
 

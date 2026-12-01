@@ -1,6 +1,5 @@
-//
 //  SigningProfileReplayTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  What a saved signing profile may hand to a later run.
 //
@@ -10,7 +9,6 @@
 //  with "no such file" - on a signed copy that was valid. Profiles written that way are already
 //  on users' devices, which is why the rule is applied when a profile is read as well as when it
 //  is saved.
-//
 
 import Foundation
 import XCTest

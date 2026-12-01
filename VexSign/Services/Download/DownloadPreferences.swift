@@ -1,10 +1,8 @@
-//
 //  DownloadPreferences.swift
 //  VexSign
 //
 //  Wi-Fi-only, parallel cap, and "resume when Game Mode turns off" — the reliability
 //  knobs that sit on top of DownloadManager without replacing its session machinery.
-//
 
 import Foundation
 import Network

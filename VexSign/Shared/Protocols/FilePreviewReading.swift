@@ -1,4 +1,3 @@
-//
 //  FilePreviewReading.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  presentation model that satisfies it is main-actor isolated already. The
 //  application use case is not, and a nonisolated method satisfies a main-actor
 //  requirement, so both can conform without either owner changing isolation.
-//
 
 import Foundation
 

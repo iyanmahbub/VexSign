@@ -1,9 +1,7 @@
-//
 //  LibraryView+UpdatesAndVault.swift
 //  VexSign
 //
 //  Updates Available and Hidden Apps Vault sections for LibraryView.
-//
 
 import SwiftUI
 import NimbleViews

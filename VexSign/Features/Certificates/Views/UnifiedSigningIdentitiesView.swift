@@ -1,3 +1,6 @@
+//  UnifiedSigningIdentitiesView.swift
+//  VexSign
+//
 // MARK: - Unified signing identities screen
 //
 // Reads the real certificate store and the real Keychain vault. Providers and

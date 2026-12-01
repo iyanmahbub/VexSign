@@ -1,4 +1,3 @@
-//
 //  RenewalSchedulePresentation.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  This is presentation, not domain: it may import SwiftUI for the pill colour. The
 //  renewal path is a value supplied by the owning source; this layer does not reach into
 //  account or signing-engine singletons.
-//
 
 import SwiftUI
 import NimbleViews

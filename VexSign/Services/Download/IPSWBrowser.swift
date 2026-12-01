@@ -1,4 +1,3 @@
-//
 //  IPSWBrowser.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  Catalog endpoints (both return JSON):
 //      GET https://api.ipsw.me/v4/devices              -> [{name, identifier, ...}]
 //      GET https://api.ipsw.me/v4/device/<identifier>  -> {name, identifier, firmwares: [...]}
-//
 
 import Foundation
 import OSLog

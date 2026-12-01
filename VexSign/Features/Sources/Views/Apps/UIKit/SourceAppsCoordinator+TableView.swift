@@ -1,9 +1,7 @@
-//
 //  SourceAppsCoordinator+TableView.swift
 //  VexSign
 //
 //  Extracted from SourceAppsTableRepresentableView.swift for maintainability.
-//
 
 import SwiftUI
 import AltSourceKit

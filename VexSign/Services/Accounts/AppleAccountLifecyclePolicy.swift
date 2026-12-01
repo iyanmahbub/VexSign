@@ -1,3 +1,6 @@
+//  AppleAccountLifecyclePolicy.swift
+//  VexSign
+//
 // Apple Account lifecycle policy.
 //
 // The NativeSigning backend already owns authentication, 2FA, certificate and

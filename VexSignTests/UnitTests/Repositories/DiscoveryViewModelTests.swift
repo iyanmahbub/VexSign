@@ -1,11 +1,9 @@
-//
 //  DiscoveryViewModelTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  A view model is constructible with a fake inward catalog port. Admission
 //  uses the shared security policy, without the real session, persistence or
 //  notification centre, and without duplicating validation inside the fake.
-//
 
 import Foundation
 import XCTest

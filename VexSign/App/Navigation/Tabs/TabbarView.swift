@@ -1,10 +1,8 @@
-//
 //  TabbarView.swift
 //  VexSign
 //
 //  A native tab bar is used for labeled sets of up to five destinations.
 //  Larger or icon-only sets use the custom shell to keep every tab reachable.
-//
 
 import SwiftUI
 

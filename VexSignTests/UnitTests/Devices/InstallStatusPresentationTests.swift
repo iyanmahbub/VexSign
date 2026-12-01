@@ -1,3 +1,6 @@
+//  InstallStatusPresentationTests.swift
+//  VexSign
+//
 // Lifecycle and transport evidence must share the same presentation rules.
 import Foundation
 import IDeviceSwift

@@ -1,9 +1,7 @@
-//
 //  VexSignAPI.swift
 //  VexSign
 //
 //  VexSign configuration and constants
-//
 
 import Foundation
 import UIKit

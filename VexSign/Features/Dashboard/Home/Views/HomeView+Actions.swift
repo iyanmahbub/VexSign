@@ -1,10 +1,8 @@
-//
 //  HomeView+Actions.swift
 //  VexSign
 //
 //  Import, drag-and-drop, URL download, and tab routing actions for HomeView,
 //  delegating operational work to `HomeActionCoordinator`.
-//
 
 import SwiftUI
 import UniformTypeIdentifiers

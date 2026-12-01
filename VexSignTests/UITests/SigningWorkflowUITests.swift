@@ -1,10 +1,8 @@
-//
 //  SigningWorkflowUITests.swift
-//  VexSignUITests
+//  VexSign
 //
 //  The identity and delivery screens must stay separate on the real UI. These
 //  tests exercise navigation, not Apple provisioning or cryptographic signing.
-//
 
 import XCTest
 

@@ -1,13 +1,11 @@
-//
 //  RuntimeCapabilityReportTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The runtime matrix is pure data derived from three flags, so it can be tested without a
 //  combined host build, a loaded runtime symbol or a device. What these tests protect is the
 //  honesty of the table: an ordinary app must not claim any runtime operation, the guest layout
 //  must not claim the native-primary ones, and the operation VexSign does not implement must
 //  never come back available.
-//
 
 import XCTest
 @testable import VexSign

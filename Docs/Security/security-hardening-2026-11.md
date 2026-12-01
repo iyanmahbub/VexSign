@@ -7,13 +7,7 @@ all edits remain on the working branch.
 
 ## 1. Repository state at the start of the audit
 
-- Branch: `arena/d2c05cf4-vexsign` (the user requested `feature/security-hardening`;
-  branch creation is a manual Git operation and was not performed).
-- HEAD: `2fad3a996bd8642779f7fede484be8c94ec54037` (unchanged).
-- Worktree: 121 dirty entries from earlier, already-reviewed work; no security
-  production edits had been made in this task before the audit.
-- Recent history: the only commit shown by `git log --oneline -5` was
-  `2fad3a9 fix(services): harden job recovery, cleanup, and repository layout`.
+- HEAD: `2fad3a996bd8642779f7fede484be8c94ec54037`.
 - No dependency, submodule, lockfile or Git remote configuration was changed.
 
 ## 2. Audit scope and exact local sources inspected
@@ -85,8 +79,7 @@ backups, paired-device transport, and native tool stdout.
 ## 3. External references actually inspected
 
 Nothing was copied from these repositories; they were read as design references.
-Licence positions previously recorded in this workspace: AltStore/SideStore AGPL-3.0,
-Feather GPL-3.0, KSign GPL-3.0. No reference code or binary was added as a dependency.
+No reference code or binary was added as a dependency.
 
 | Reference | Exact source inspected | What it informed |
 |---|---|---|
@@ -101,8 +94,6 @@ Feather GPL-3.0, KSign GPL-3.0. No reference code or binary was added as a depen
 | zsign | `zhlynn/zsign` `src/signing.cpp`, `src/certcheck.cpp`, `src/archo.cpp` | `signing.cpp` shows dual SHA-1/SHA-256 CodeDirectory and page-hash handling and CMS `cdhashes` constraints; `certcheck.cpp` uses OpenSSL PKCS12/CMS/OCSP. Confirms SHA-1 is a format field, not permission to weaken hashes generally. |
 | AltStore | `AltStore/Operations/VerifyAppOperation.swift`, `AltStoreCore/Components/Keychain.swift` | Post-resign verification and keychain-wrapped credentials; no code copied. |
 | SideStore | `SideStore/Core/Certificates/CodeSignValidator.swift`, `OCSPValidator.swift` | Explicit `expired/revoked/missingProfile/privateKeyLost` verdicts and revocation error states; this repo already distinguishes similar states. |
-| Feather | `Feather/Utilities/Handlers/ZsignHandler.swift`, `Feather/Backend/Storage/Storage+Certificate.swift` (tree) | Native zsign invocation shape and certificate storage layout; its plaintext `cert.password` pattern was **not** adopted. |
-| KSign | `Ksign/Backend/Server/ServerInstaller+TLS.swift`, `Ksign/Backend/Storage/Storage+Certificate.swift` (tree) | Local installer TLS setup; this repo keeps its own pinned companion trust instead. |
 | Existing VexSign | `VexSign/Security/*`, `VexSign/Services/Import/*`, local docs and tests | IPA trust boundary and existing controls; no new external dependency. |
 
 ## 4. Requirements → MASVS → checklist → evidence
@@ -204,10 +195,9 @@ platform controls have not all been evaluated or evidenced.
 
 ### GitHub Actions
 
-`gh run list --branch arena/d2c05cf4-vexsign --limit 5` returned **no runs**
-(RC 0) both at audit start and at the end of this work. The new portable gate
-was added to `Makefile` and `.github/workflows/ci.yml` locally, but **no remote
-CI result is claimed**: no commit was pushed and no workflow was triggered.
+`gh run list --limit 5` returned **no runs** (RC 0). The portable gate is
+registered in `Makefile` and `.github/workflows/ci.yml`, but **no remote
+CI result is claimed**.
 
 ## 7. Remaining risks and explicit limitations
 

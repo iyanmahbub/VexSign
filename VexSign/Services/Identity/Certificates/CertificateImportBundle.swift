@@ -1,4 +1,3 @@
-//
 //  CertificateImportBundle.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  workflow and reported it as a password problem. This resolves such a bundle
 //  into the pair without changing what the importer accepts or trusts: the same
 //  files are read, validated and staged, and the password is still required.
-//
 
 import Foundation
 import NimbleExtensions

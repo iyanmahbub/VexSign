@@ -1,4 +1,3 @@
-//
 //  CertificateStatusAssessment.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  status so the screen can say what is known instead of rounding it to "fine" or "bad".
 //
 //  Pure: no file, network or clock access. Callers pass the dates and the evidence in.
-//
 
 import Foundation
 

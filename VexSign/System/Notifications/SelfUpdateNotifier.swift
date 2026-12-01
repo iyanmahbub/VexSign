@@ -1,4 +1,3 @@
-//
 //  SelfUpdateNotifier.swift
 //  VexSign
 //
@@ -18,7 +17,6 @@
 //
 //  Everything that decides whether to post is pure, so it is tested without a device or a
 //  notification centre.
-//
 
 import Foundation
 import UIKit

@@ -1,8 +1,11 @@
+//  RepositoryModels.swift
+//  VexSign
+
 import Foundation
 
 /// The common interchange subset. Unknown JSON fields survive editing/conversion.
 enum RepositoryFormat: String, Codable, CaseIterable, Identifiable, Sendable {
-    case altStore, sideStore, feather, esign, custom
+    case altStore, sideStore, flat, esign, custom
     var id: String { rawValue }
 }
 

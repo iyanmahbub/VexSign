@@ -1,4 +1,3 @@
-//
 //  ImportedCertificateRefreshPolicy.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  the earlier of the leaf certificate and profile expiry, and revocation is a
 //  warning that no refresh can repair. A scheduled pass may warn about those
 //  dates; it never queues a weekly refresh for an imported identity.
-//
 
 import Foundation
 

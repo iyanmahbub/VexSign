@@ -1,4 +1,3 @@
-//
 //  SigningVerificationReportBuilder.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  has accepted the output. A failure here can degrade the display fields, but
 //  it can never manufacture a verification verdict: `verdict` always comes from
 //  the verifier's own report.
-//
 
 import Foundation
 

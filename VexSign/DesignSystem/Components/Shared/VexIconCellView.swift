@@ -1,9 +1,5 @@
-//
 //  VexIconCellView.swift
-//  NimbleKit
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
+//  VexSign
 
 import SwiftUI
 import NukeUI

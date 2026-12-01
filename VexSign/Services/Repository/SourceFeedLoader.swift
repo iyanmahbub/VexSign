@@ -1,4 +1,3 @@
-//
 //  SourceFeedLoader.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  A five-megabyte repository is a few hundred milliseconds of JSON parsing in the middle of a
 //  scroll. Both halves now happen here, in a value type that carries no isolation, and only the
 //  finished result crosses back to the view model to be published.
-//
 
 import Foundation
 import AltSourceKit

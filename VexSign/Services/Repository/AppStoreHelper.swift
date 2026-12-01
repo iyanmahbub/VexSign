@@ -1,11 +1,9 @@
-//
 //  AppStoreHelper.swift
 //  VexSign
 //
 //  Resolves an installed app's bundle identifier to its public App Store page.
 //  The lookup is deliberately defensive: repository metadata is user supplied
 //  and Apple's response is not guaranteed to contain every field.
-//
 
 import Foundation
 import UIKit

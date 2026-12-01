@@ -1,4 +1,3 @@
-//
 //  SelfReplacementPolicy.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  What that route does require is stated as one question here, apart from the UI and apart from
 //  the installer, so it can be tested without a device: is the copy in the library a signed,
 //  newer build of *this* app?
-//
 
 import Foundation
 import NimbleExtensions

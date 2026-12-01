@@ -1,4 +1,3 @@
-//
 //  CertificateImportDiagnosis.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //
 //  These exist so a failed import names one cause and one next step instead of
 //  asking the user to re-check the password, which was usually not the problem.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,9 +1,7 @@
-//
 //  P12CrackerView.swift
 //  VexSign
 //
 //  Interactive sheet for recovering passwords of imported .p12 certificates.
-//
 
 import SwiftUI
 import NimbleViews

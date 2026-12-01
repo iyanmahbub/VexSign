@@ -1,3 +1,6 @@
+//  DistributionManifestTests.swift
+//  VexSign
+
 import CryptoKit
 import Foundation
 import XCTest

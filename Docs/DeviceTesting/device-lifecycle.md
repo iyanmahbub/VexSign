@@ -92,10 +92,9 @@ No AGPL/GPL source was copied. Repositories were inspected for architecture and 
 | SideStore/SideStore | `develop`, AGPL-3.0 | Backup/install orchestration patterns; no code reused. |
 | altstoreio/AltStore | `marketplace`, AGPL-3.0 | Backup component model and its explicit boundaries. |
 | LiveContainer/LiveContainer | `main`, AGPL-3.0 | Named data containers and a URL hand-off; its launcher is a separate runtime, not a VexSign capability. |
-| claration/feather | `main`, GPL-3.0 | App records/archives stored locally, not a general device inventory. |
-| Nyasami/Ksign, NexSideloading/NexStore | `main`, GPL-3.0 | Signing/catalog structures only. |
+| NexSideloading/NexStore | `main`, GPL-3.0 | Signing/catalog structures only. |
 | FrizzleM/SideInstaller | `main`, custom licence | On-device bootstrap companion; custom licence prohibits redistribution. No code reused. |
 
-A repository search did not identify an authoritative iOS `Odysseus` or `FeatherPlus`
-implementation to rely on; none was assumed. LiveContainer's private LaunchServices and JIT
+A repository search did not identify further authoritative iOS implementations to
+rely on; none was assumed. LiveContainer's private LaunchServices and JIT
 behaviour is third-party runtime behaviour and is not implemented here.

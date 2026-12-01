@@ -1,10 +1,8 @@
-//
 //  AutomationIntegrationTests.swift
 //  VexSign
 //
 //  Domain events are carried on the existing NotificationCenter, carry only
 //  allow-listed metadata, and never perform an action themselves.
-//
 
 import Foundation
 import XCTest

@@ -1,3 +1,6 @@
+//  InjectionConfigurationEngine.swift
+//  VexSign
+//
 // MARK: - Injection filter evaluation
 //
 // Pure, deterministic decisions: which tweaks apply to which executable of an

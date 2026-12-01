@@ -1,9 +1,5 @@
-//
 //  iconPoc.m
-//  nmsl
-//
-//  Created by s s on 2026/1/15.
-//
+//  VexSign
 
 #include "iconPoc.h"
 #include <dlfcn.h>

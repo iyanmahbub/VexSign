@@ -1,9 +1,7 @@
-//
 //  DownloadOverlaySheetWrapper.swift
 //  VexSign
 //
 //  Extracted from DownloadBubbleView.swift for maintainability.
-//
 
 import SwiftUI
 import Foundation

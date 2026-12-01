@@ -1,10 +1,8 @@
-//
 //  WatchLibraryView.swift
-//  VexSignWatch
+//  VexSign
 //
 //  The library and the pending updates, as the iPhone last reported them. Read
 //  only: opening or installing an app from a watch is not a thing iOS allows.
-//
 
 import SwiftUI
 

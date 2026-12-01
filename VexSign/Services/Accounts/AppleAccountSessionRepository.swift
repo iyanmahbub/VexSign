@@ -1,3 +1,6 @@
+//  AppleAccountSessionRepository.swift
+//  VexSign
+
 import Foundation
 
 /// Small, secret-adjacent ownership journal. Persist only in device-only Keychain,

@@ -1,10 +1,8 @@
-//
 //  PreferencesMigrationTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Upgrade tests for representative legacy preference stores. They use an
 //  isolated UserDefaults suite: no user, simulator or device data is touched.
-//
 
 import XCTest
 @testable import VexSign
@@ -26,10 +24,10 @@ final class PreferencesMigrationTests: XCTestCase {
         super.tearDown()
     }
 
-    func testLegacyFeatherAndRyukValuesAreAdopted() {
-        defaults.set("legacy-cert", forKey: "feather.selectedCert")
-        defaults.set(true, forKey: "RyukSign.onboardingCompleted")
-        defaults.set("header", forKey: "Feather.downloadDisplayMode")
+    func testLegacyValuesAreAdopted() {
+        defaults.set("legacy-cert", forKey: "app.selectedCert")
+        defaults.set(true, forKey: "App.onboardingCompleted")
+        defaults.set("header", forKey: "App.downloadDisplayMode")
 
         let migrated = LegacyPreferenceMigration.migrate(in: defaults)
 
@@ -40,12 +38,12 @@ final class PreferencesMigrationTests: XCTestCase {
         XCTAssertTrue(defaults.bool(forKey: "VexSign.onboardingCompleted"))
         XCTAssertEqual(defaults.string(forKey: "VexSign.downloadDisplayMode"), "header")
         // The old keys remain: a failed later step can still retry safely.
-        XCTAssertEqual(defaults.string(forKey: "feather.selectedCert"), "legacy-cert")
+        XCTAssertEqual(defaults.string(forKey: "app.selectedCert"), "legacy-cert")
     }
 
     func testMigrationIsIdempotentAndDoesNotOverwriteCurrentValues() {
         defaults.set("current-cert", forKey: "vexsign.selectedCert")
-        defaults.set("legacy-cert", forKey: "feather.selectedCert")
+        defaults.set("legacy-cert", forKey: "app.selectedCert")
 
         let first = LegacyPreferenceMigration.migrate(in: defaults)
         let second = LegacyPreferenceMigration.migrate(in: defaults)
@@ -56,7 +54,7 @@ final class PreferencesMigrationTests: XCTestCase {
     }
 
     func testMalformedLegacyValueCannotPoisonCurrentStore() {
-        defaults.set(["unexpected": "shape"], forKey: "Feather.dynamicOverlaySize")
+        defaults.set(["unexpected": "shape"], forKey: "App.dynamicOverlaySize")
         let migrated = LegacyPreferenceMigration.migrate(in: defaults)
         XCTAssertTrue(migrated.contains("VexSign.dynamicOverlaySize"))
         XCTAssertNotNil(defaults.object(forKey: "VexSign.dynamicOverlaySize"))

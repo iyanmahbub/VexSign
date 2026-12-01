@@ -1,9 +1,5 @@
-//
 //  SourceAppsView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 1.05.2025.
-//
 
 import SwiftUI
 import Combine

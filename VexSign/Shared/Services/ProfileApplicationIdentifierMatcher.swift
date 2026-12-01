@@ -1,4 +1,3 @@
-//
 //  ProfileApplicationIdentifierMatcher.swift
 //  VexSign
 //
@@ -14,7 +13,6 @@
 //  as a string prefix.
 //
 //  Pure: no file access, no state.
-//
 
 import Foundation
 

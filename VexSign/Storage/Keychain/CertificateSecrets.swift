@@ -1,4 +1,3 @@
-//
 //  CertificateSecrets.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  policy it uses. `Security/Credentials/CertificatePasswordMigration` decides the
 //  ordering (secure write first, plaintext cleared only afterwards); this file only
 //  supplies the managed-object side of that order.
-//
 
 import Foundation
 import CoreData

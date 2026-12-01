@@ -1,12 +1,10 @@
-//
 //  VexSignRepoAppsWidget.swift
-//  VexSignWidgetExtension
+//  VexSign
 //
 //  "Repository Apps" widget: the apps of the repositories you added, straight on
 //  the Home Screen. Tap a row and VexSign opens that app's page in the App Store
 //  tab. The extension reads `WidgetRepoPayload` (and the icon cache next to it)
 //  from the app group — it never opens CoreData and never hits the network.
-//
 
 import WidgetKit
 import SwiftUI

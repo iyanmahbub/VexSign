@@ -1,4 +1,3 @@
-//
 //  InstallConfirmation.swift
 //  VexSign
 //
@@ -12,7 +11,6 @@
 //  The engine here is pure: it is fed progress samples and probe readings with explicit dates and
 //  answers with a phase. `InstallWatcher` is the small loop that supplies them. Neither one
 //  guesses: with no evidence the verdict is a timeout, never a success.
-//
 
 import Foundation
 import IDeviceSwift

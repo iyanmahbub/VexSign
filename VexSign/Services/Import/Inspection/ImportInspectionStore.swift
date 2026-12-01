@@ -1,3 +1,6 @@
+//  ImportInspectionStore.swift
+//  VexSign
+//
 // Persists inspection evidence beside a library app record, never inside the
 // app bundle. Writing into the bundle would modify the signature the importer
 // is describing.

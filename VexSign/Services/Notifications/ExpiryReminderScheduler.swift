@@ -1,4 +1,3 @@
-//
 //  ExpiryReminderScheduler.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  before expiry. If VexSign first opens after that date, only the single most
 //  urgent missed milestone is posted immediately — opening the app late must
 //  not produce a stack of overdue warnings.
-//
 
 import Foundation
 import UserNotifications

@@ -1,3 +1,6 @@
+//  CleanArchitectureLayerTests.swift
+//  VexSign
+
 import XCTest
 @testable import VexSign
 
@@ -245,12 +248,12 @@ final class CleanArchitectureLayerTests: XCTestCase {
         let source = DeepLinkCommand.parse(URL(string: "vexsign://source/https%3A%2F%2Frepo.example.com%2Fapps.json")!)
         XCTAssertEqual(source, .addSource("https://repo.example.com/apps.json"))
 
-        // `feather://` is another app's scheme. Accepting it let that app drive
-        // installs, certificate import and source adds through VexSign, so it is
-        // neither registered nor parsed any more.
-        XCTAssertEqual(DeepLinkCommand.parse(URL(string: "feather://source/https%3A%2F%2Frepo.example.com%2Fapps.json")!), .unsupported)
-        XCTAssertEqual(DeepLinkCommand.parse(URL(string: "feather://install?url=https%3A%2F%2Fexample.com%2Fapp.ipa")!), .unsupported)
-        XCTAssertEqual(DeepLinkCommand.parse(URL(string: "feather://import-certificate")!), .unsupported)
+        // Another app's scheme. Accepting it would let that app drive installs,
+        // certificate import and source adds through VexSign, so it is neither
+        // registered nor parsed.
+        XCTAssertEqual(DeepLinkCommand.parse(URL(string: "thirdparty://source/https%3A%2F%2Frepo.example.com%2Fapps.json")!), .unsupported)
+        XCTAssertEqual(DeepLinkCommand.parse(URL(string: "thirdparty://install?url=https%3A%2F%2Fexample.com%2Fapp.ipa")!), .unsupported)
+        XCTAssertEqual(DeepLinkCommand.parse(URL(string: "thirdparty://import-certificate")!), .unsupported)
 
         let navigate = DeepLinkCommand.parse(URL(string: "vexsign://signedApps")!)
         XCTAssertEqual(navigate, .openWorkspace(.signedApps))

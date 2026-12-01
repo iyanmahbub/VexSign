@@ -1,6 +1,5 @@
-//
 //  TrollStoreHandoffTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  The bug these lock in: VexSign opened `trollstore://install?url=…`, a scheme
 //  no TrollStore release registers. TrollStore (1.3+) replaces Apple's
@@ -11,7 +10,6 @@
 //      apple-magnifier://enable-jit?bundle-id=<Bundle ID>
 //
 //  Anything else reaches TrollStore and is ignored, or opens Magnifier.
-//
 
 import Testing
 import Foundation

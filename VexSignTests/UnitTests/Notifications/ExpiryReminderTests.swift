@@ -1,10 +1,8 @@
-//
 //  ExpiryReminderTests.swift
 //  VexSign
 //
 //  Calendar-day arithmetic, individually disableable milestones, already-due
 //  behaviour and stable cancellation identifiers.
-//
 
 import Foundation
 import XCTest

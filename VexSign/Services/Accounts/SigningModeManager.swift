@@ -1,3 +1,6 @@
+//  SigningModeManager.swift
+//  VexSign
+
 import Combine
 import Foundation
 import NimbleExtensions

@@ -1,4 +1,3 @@
-//
 //  DeviceInstalledAppInventory.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //  positive, same-device, same-record reading is evidence. A filtered lookup, a
 //  cancelled query, an empty answer or a version-less record is reported as
 //  unreported — never as "not installed".
-//
 
 import Foundation
 import IDeviceSwift

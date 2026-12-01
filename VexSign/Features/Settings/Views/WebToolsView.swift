@@ -1,4 +1,3 @@
-//
 //  WebToolsView.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //  certificate status checker and a UDID grabber. They are the same code whether
 //  you run the server yourself or use a hosted deployment — this screen is only a
 //  launcher plus the address, so nothing about them is duplicated inside the app.
-//
 
 import SwiftUI
 import NimbleViews

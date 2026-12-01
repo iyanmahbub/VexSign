@@ -1,3 +1,6 @@
+//  AppleAccountResumeJournalStoreTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 import Security

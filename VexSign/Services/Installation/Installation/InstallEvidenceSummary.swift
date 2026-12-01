@@ -1,4 +1,3 @@
-//
 //  InstallEvidenceSummary.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  whether the app appeared; when the device does not answer, the attempt ends as
 //  "not available", which is neither a success nor a rejection. Only the paired-device
 //  method returns the device's own acknowledgement.
-//
 
 import Foundation
 

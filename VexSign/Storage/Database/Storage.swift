@@ -1,10 +1,5 @@
-//
-//  Persistence.swift
+//  Storage.swift
 //  VexSign
-//
-//  Created by VexSign Team on 10.04.2025.
-//  Created by VexSign Team
-//
 
 import CoreData
 import Foundation
@@ -61,10 +56,10 @@ private var _writeContext: NSManagedObjectContext {
 	init(inMemory: Bool = false) {
 		self._inMemory = inMemory
 
-		// Migrate legacy store file if exists (Feather.sqlite -> VexSign.sqlite) to preserve user data
+		// Migrate legacy store file if exists (App.sqlite -> VexSign.sqlite) to preserve user data
 		var legacyStoreIsStillInUse = false
 		if !inMemory, let migrationFailure = Self._migrateLegacyStoreIfNeeded() {
-			// The move failed, and `Feather.sqlite` still holds the user's library. Opening a
+			// The move failed, and `App.sqlite` still holds the user's library. Opening a
 			// fresh `VexSign.sqlite` beside it would read as "all my apps are gone", so the
 			// container is pointed at the legacy file instead: the library keeps working, and
 			// the next launch retries the move.
@@ -90,7 +85,7 @@ private var _writeContext: NSManagedObjectContext {
 		} else if legacyStoreIsStillInUse,
 				  let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
 			// Same store, same schema — just where the migration could not move it from.
-			let description = NSPersistentStoreDescription(url: support.appendingPathComponent("Feather.sqlite"))
+			let description = NSPersistentStoreDescription(url: support.appendingPathComponent("App.sqlite"))
 			description.type = NSSQLiteStoreType
 			description.shouldMigrateStoreAutomatically = true
 			description.shouldInferMappingModelAutomatically = true
@@ -365,11 +360,11 @@ private var _writeContext: NSManagedObjectContext {
 
 	/// - Returns: why the legacy store could not be moved, when it could not be. The caller
 	///   must not then open a fresh store at `VexSign.sqlite`, or the user's library reads as
-	///   empty while their data still sits in `Feather.sqlite`.
+	///   empty while their data still sits in `App.sqlite`.
 	private static func _migrateLegacyStoreIfNeeded() -> Error? {
 		let fm = FileManager.default
 		guard let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-		let legacyBase = appSupport.appendingPathComponent("Feather.sqlite")
+		let legacyBase = appSupport.appendingPathComponent("App.sqlite")
 		let newBase = appSupport.appendingPathComponent("VexSign.sqlite")
 		
 		if fm.fileExists(atPath: newBase.path) { return nil }

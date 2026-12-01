@@ -1,7 +1,5 @@
-//
 //  SigningProfilesView.swift
 //  VexSign
-//
 
 import SwiftUI
 import NimbleViews

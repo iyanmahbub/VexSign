@@ -1,4 +1,7 @@
-// Guided Phase 1 bootstrap. It owns no native handle: the coordinator uses the
+//  BootstrapWizardSection.swift
+//  VexSign
+//
+// Guided bootstrap flow. It owns no native handle: the coordinator uses the
 // existing RPPairing host, pairing store and device query owners, and the
 // account/signing/installation handoffs stay in their existing features.
 import SwiftUI

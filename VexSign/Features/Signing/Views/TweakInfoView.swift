@@ -1,11 +1,9 @@
-//
 //  TweakInfoView.swift
 //  VexSign
 //
 //  The "Tweak Info" screen: inspects one tweak file and shows what it is, where it goes,
 //  what it links against, whether anything it needs is missing, and offers a one-tap
 //  "use recommended injection settings". Pushed from the Files list so it never crowds it.
-//
 
 import SwiftUI
 import NimbleViews

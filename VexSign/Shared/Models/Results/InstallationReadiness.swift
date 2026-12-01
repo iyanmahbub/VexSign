@@ -1,3 +1,6 @@
+//  InstallationReadiness.swift
+//  VexSign
+
 import Foundation
 
 enum InstallMethodKind: String, CaseIterable, Identifiable, Sendable {

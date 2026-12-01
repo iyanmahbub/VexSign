@@ -1,6 +1,5 @@
-//
 //  NativeRenewalSeamTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Pins the difference between two things the codebase used to treat as one:
 //
@@ -13,7 +12,6 @@
 //  Conflating them made every free-account certificate report `Cannot renew here`, which
 //  was wrong and was the most alarming status the screen could show. This test fails if the
 //  conflation returns.
-//
 
 import XCTest
 @testable import VexSign

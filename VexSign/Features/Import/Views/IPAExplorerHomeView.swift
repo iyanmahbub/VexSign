@@ -1,10 +1,8 @@
-//
 //  IPAExplorerHomeView.swift
 //  VexSign
 //
 //  Entry point for the IPA Explorer: open an IPA from Files, pick an app already in the library,
 //  or jump back into a workspace that is still on disk.
-//
 
 import SwiftUI
 import NimbleViews

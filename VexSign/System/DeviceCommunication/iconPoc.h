@@ -1,9 +1,5 @@
-//
 //  iconPoc.h
 //  VexSign
-//
-//  Created by samsam on 1/14/26.
-//
 
 #ifndef iconPoc_h
 #define iconPoc_h

@@ -1,9 +1,5 @@
-//
-//  ARFile.swift
+//  ARFileModel.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 20.04.2025.
-//
 
 import Foundation
 

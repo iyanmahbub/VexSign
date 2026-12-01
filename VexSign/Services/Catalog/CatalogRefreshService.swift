@@ -1,3 +1,6 @@
+//  CatalogRefreshService.swift
+//  VexSign
+//
 // MARK: - Bounded source refresh
 //
 // Fetches one source, validates it with a versioned parser, and publishes only

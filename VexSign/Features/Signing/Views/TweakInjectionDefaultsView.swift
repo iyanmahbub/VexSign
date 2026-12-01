@@ -1,4 +1,3 @@
-//
 //  TweakInjectionDefaultsView.swift
 //  VexSign
 //
@@ -8,7 +7,6 @@
 //  only editable one tweak at a time, from inside that tweak's detail view — which is the wrong
 //  place to answer the question this screen answers: what is on, overall? Every row here is the
 //  same flag the detail view edits, so nothing new is stored and nothing can get out of sync.
-//
 
 import SwiftUI
 import NimbleViews

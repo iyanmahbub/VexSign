@@ -1,7 +1,7 @@
-//
 //  AppearanceTintColorView.swift
-//  VexSign — organized, high-contrast tint picker
+//  VexSign
 //
+//  Organized, high-contrast tint picker
 
 import SwiftUI
 import NimbleViews

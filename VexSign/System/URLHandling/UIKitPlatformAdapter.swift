@@ -1,3 +1,6 @@
+//  UIKitPlatformAdapter.swift
+//  VexSign
+
 import UIKit
 import NimbleExtensions
 

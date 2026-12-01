@@ -1,11 +1,9 @@
-//
 //  VexSignStatusWidget.swift
-//  VexSignWidgetExtension
+//  VexSign
 //
 //  Home Screen status widget: certificate days remaining, pending updates and the
 //  library count. Reads the app-group payload the app writes
 //  (`WidgetStatusPayload`); the extension never opens CoreData.
-//
 
 import WidgetKit
 import SwiftUI

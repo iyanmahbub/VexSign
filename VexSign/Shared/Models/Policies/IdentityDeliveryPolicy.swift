@@ -1,4 +1,3 @@
-//
 //  IdentityDeliveryPolicy.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  runtime is present on this device: the guest route is a separate, explicit choice.
 //
 //  Pure and Foundation-only so routing, presentation and tests share one rule.
-//
 
 import Foundation
 

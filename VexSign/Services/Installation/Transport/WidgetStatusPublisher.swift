@@ -1,4 +1,3 @@
-//
 //  WidgetStatusPublisher.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  Called after anything the widget shows changes — certificate import/refresh,
 //  an install, a sign, a cleanup — plus on launch, so the Home Screen never
 //  renders a stale certificate countdown.
-//
 
 import Foundation
 import WidgetKit

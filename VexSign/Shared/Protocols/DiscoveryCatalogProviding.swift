@@ -1,3 +1,6 @@
+//  DiscoveryCatalogProviding.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

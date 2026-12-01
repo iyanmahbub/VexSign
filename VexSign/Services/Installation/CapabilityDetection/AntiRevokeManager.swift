@@ -1,4 +1,3 @@
-//
 //  AntiRevokeManager.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  happens only if that server refuses to answer Apple's revocation hosts. So this builder
 //  takes the endpoint from the user (a sinkhole DoH they trust) instead of shipping our own
 //  hosted service. It also cannot un-revoke a certificate Apple has already revoked.
-//
 
 import Foundation
 import UIKit

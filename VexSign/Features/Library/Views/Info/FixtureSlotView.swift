@@ -1,3 +1,6 @@
+//  FixtureSlotView.swift
+//  VexSign
+
 import SwiftUI
 
 /// Disposable fixture only. Never submits an uninstall or treats queue admission as a restore.

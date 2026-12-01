@@ -1,9 +1,5 @@
-//
 //  Logger++.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 24.05.2025.
-//
 
 import OSLog
 

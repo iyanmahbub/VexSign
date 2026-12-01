@@ -1,11 +1,9 @@
-//
 //  FileManagerItemView.swift
 //  VexSign
 //
 //  One file from Documents: preview it, edit it, rename, duplicate, move, share or delete it.
 //  Property lists get the same structured and raw editors the IPA Explorer uses, plain text
 //  gets the same editor, and an IPA can be handed straight to the IPA Explorer.
-//
 
 import SwiftUI
 import PDFKit

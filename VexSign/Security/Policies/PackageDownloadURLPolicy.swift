@@ -1,10 +1,8 @@
-//
 //  PackageDownloadURLPolicy.swift
 //  VexSign
 //
 //  Package links come from untrusted repository feeds. Keep them on a supported
 //  transport and prevent a TLS-protected request from being downgraded by redirect.
-//
 
 import Foundation
 import NimbleExtensions

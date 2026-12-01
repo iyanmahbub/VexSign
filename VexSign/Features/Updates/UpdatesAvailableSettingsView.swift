@@ -1,7 +1,5 @@
-//
 //  UpdatesAvailableSettingsView.swift
 //  VexSign
-//
 
 import SwiftUI
 

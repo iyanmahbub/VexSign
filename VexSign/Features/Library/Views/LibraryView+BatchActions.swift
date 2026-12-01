@@ -1,9 +1,7 @@
-//
 //  LibraryView+BatchActions.swift
 //  VexSign
 //
 //  Selection bar, batch operations, reordering, and bulk deletion for LibraryView.
-//
 
 import SwiftUI
 import NimbleExtensions

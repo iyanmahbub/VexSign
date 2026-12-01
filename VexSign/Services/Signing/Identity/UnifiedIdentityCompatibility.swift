@@ -1,3 +1,6 @@
+//  UnifiedIdentityCompatibility.swift
+//  VexSign
+//
 // MARK: - Unified identity compatibility
 //
 // Reuses the vault's deterministic certificate/profile evaluator. This file

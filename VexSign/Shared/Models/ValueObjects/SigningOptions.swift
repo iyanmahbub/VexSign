@@ -1,3 +1,6 @@
+//  SigningOptions.swift
+//  VexSign
+
 import Foundation
 
 // MARK: - Options

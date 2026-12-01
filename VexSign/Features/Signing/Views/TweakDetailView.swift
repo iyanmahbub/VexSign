@@ -1,9 +1,7 @@
-//
 //  TweakDetailView.swift
 //  VexSign
 //
 //  Edit a managed tweak: versions, auto-inject rules and injection settings.
-//
 
 import SwiftUI
 import UIKit

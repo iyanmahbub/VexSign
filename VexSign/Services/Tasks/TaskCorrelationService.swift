@@ -1,11 +1,9 @@
-//
 //  TaskCorrelationService.swift
 //  VexSign
 //
 //  Builds the map from diagnostic operation IDs to the titles already recorded
 //  by the task center. This lives in Services so the presentation layer never
 //  reaches into the task-center singleton itself.
-//
 
 import Foundation
 

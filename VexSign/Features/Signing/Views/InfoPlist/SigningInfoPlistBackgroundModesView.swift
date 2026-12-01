@@ -1,9 +1,5 @@
-//
 //  SigningInfoPlistBackgroundModesView.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import SwiftUI
 import NimbleViews

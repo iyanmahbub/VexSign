@@ -1,9 +1,7 @@
-//
 //  DownloadControlIntent.swift
 //  VexSign
 //
 //  App Intents for Live Activity download controls
-//
 
 import Foundation
 import AppIntents

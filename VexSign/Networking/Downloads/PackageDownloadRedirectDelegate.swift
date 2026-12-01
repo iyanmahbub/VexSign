@@ -1,4 +1,3 @@
-//
 //  PackageDownloadRedirectDelegate.swift
 //  VexSign
 //

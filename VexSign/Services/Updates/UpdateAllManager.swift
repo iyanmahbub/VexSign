@@ -1,4 +1,3 @@
-//
 //  UpdateAllManager.swift
 //  VexSign
 //
@@ -7,7 +6,6 @@
 //  defaults), and queues the installs in order. The install itself still goes
 //  through InstallQueue, so the user stays in the loop exactly like the App Store
 //  does with its update prompt.
-//
 
 import Foundation
 import SwiftUI

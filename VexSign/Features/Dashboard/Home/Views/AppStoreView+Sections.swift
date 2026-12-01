@@ -1,9 +1,7 @@
-//
 //  AppStoreView+Sections.swift
 //  VexSign
 //
 //  The app store's sections, separated from the view that owns their state.
-//
 
 import SwiftUI
 import NimbleViews

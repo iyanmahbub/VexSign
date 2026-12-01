@@ -1,9 +1,5 @@
-//
 //  BatchJobRunner.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import Foundation
 import SwiftUI

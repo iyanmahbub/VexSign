@@ -1,3 +1,6 @@
+//  NativeSigningManager.swift
+//  VexSign
+
 /// Bridges the NativeSigning module's NativeAccountBackend with VexSign's
 /// main app workflows (UnifiedTaskCenter, OptionsManager, SigningProfileStore, etc.).
 ///

@@ -1,3 +1,6 @@
+//  DeviceUpdatePlanner.swift
+//  VexSign
+//
 // MARK: - Device-aware catalog update planning
 //
 // The source catalog already compares versions and source identity. This layer adds the

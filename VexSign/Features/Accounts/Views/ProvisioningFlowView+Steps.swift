@@ -1,9 +1,7 @@
-//
 //  ProvisioningFlowView+Steps.swift
 //  VexSign
 //
 //  The five steps of the provisioning wizard, separated from the flow that drives them.
-//
 
 import SwiftUI
 import NimbleViews

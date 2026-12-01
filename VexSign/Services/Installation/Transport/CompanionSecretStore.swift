@@ -1,4 +1,3 @@
-//
 //  CompanionSecretStore.swift
 //  VexSign
 //
@@ -16,7 +15,6 @@
 //
 //  Foundation and Security only, no UIKit and no CryptoKit: the companions must
 //  stay portable (see README.md#declared-capabilities-and-their-limits).
-//
 
 import Foundation
 import Security

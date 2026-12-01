@@ -103,12 +103,28 @@ UI or persistence framework and to name nothing from `Services/Download`.
   never nested under `VexSignTests/UI/` or a root `VexSignUITests/` directory.
 - `Config/` — `BuildSettings/`, `Entitlements/`, `Signing/`.
 - `Tools/` — `Audit/`, `Build/`, `Fixtures/`, `Release/`, `Scripts/`, `Validation/`.
-- `Docs/` — this document plus `CI`, `Development`, `Deployment`, `Security`,
-  `Testing`, `Release`.
+- `Docs/` — this document plus `Audit`, `Automation`, `CertificateVault`,
+  `DeviceTesting`, `Diagnostics`, `Injection`, `Integration`, `Quality`,
+  `Release`, `Security`, `Signing`, `Website`.
 
-## Dependency rules
+## Locked synchronized source roots
 
-- Features communicate with application services through explicit interfaces.
+The Xcode project is folder-synchronized. The ten source roots under `VexSign/`
+are a closed set — `App`, `Features`, `DesignSystem`, `Shared`, `Services`,
+`Storage`, `Networking`, `Security`, `System`, `Resources` — and they are never
+nested inside one another. Each companion target in `Platform/` synchronizes its
+own folder plus the specific files it shares with the app. A change to this set
+is a build change and updates this document in the same commit;
+`check_project_wiring.py` gates both rules before Xcode runs.
+
+## Dependency rules (unidirectional)
+
+The dependency direction is one-way: `Features -> Shared/Protocols` (and
+`DesignSystem` for UI). Nothing flows back.
+
+- Features communicate with application services through explicit protocol ports
+  declared in `Shared/Protocols/`; a feature that imports a concrete service,
+  storage type or database handle is an architecture violation, not a shortcut.
 - Shared models must not become feature-specific dumping grounds.
 - Services coordinate operations; they do not contain SwiftUI screens.
 - Storage owns persistence implementations; Security owns the policy about what may be persisted.
@@ -118,6 +134,42 @@ UI or persistence framework and to name nothing from `Services/Download`.
 - `AppContainer` composes dependencies; only `App/Composition/AppEnvironment` injects them.
 - No circular dependencies between features.
 - Backend services must not be coupled to the iOS application target.
+
+## Swift 6 strict concurrency
+
+- Models are immutable `Sendable` value types. No reference type crosses an
+  isolation boundary unless it is an `actor` or explicitly `@unchecked Sendable`
+  with a documented invariant.
+- UI state is `@Observable` and `@MainActor`; views never own I/O.
+- File, network, archive, ZIP-streaming and signing work runs inside dedicated
+  `actor` types. Unstructured `Task` use needs a stored handle and a
+  cancellation story, or a written reason why the work outlives its owner.
+- Long transfers are cancellable at suspension points and leave no partial
+  artifact behind on cancellation.
+- The ratchet in `test_strict_concurrency_ratchet.py` and the escape audit in
+  `test_concurrency_audit.py` keep first-party diagnostics and
+  `@unchecked Sendable` conformances from growing.
+
+## Security invariants
+
+These four are non-negotiable and covered by policy gates:
+
+| Invariant | Where | Rule |
+| --- | --- | --- |
+| APFS `clonefile` staging | `VexSign/Security/CodeSigning/APFSWorkspaceStorage.swift` | Duplicate an IPA with `clonefile(2)` for zero-copy staging; stream only across volumes. |
+| Zip-Slip defence | `VexSign/Security/ArchiveValidation/ArchiveSafetyValidator.swift` | Every extraction validates the resolved destination against the extraction root: no absolute paths, no `..` traversal, no symlink escapes, no unbounded expansion. |
+| Keychain `ThisDeviceOnly` | `VexSign/Storage/Keychain`, `VexSign/Security/Credentials` | Credentials live in the Keychain with hardware-bound, device-only accessibility; never in `UserDefaults`, plists, logs or a bundled database. |
+| `DiagnosticRedactor` | `VexSign/Services/Diagnostics/DiagnosticRedactor.swift` | Logs and diagnostic exports redact secrets, tokens, profile contents and identifiers before anything leaves the device. |
+
+## History and verification gates
+
+- Git history is linear and rebase-only: changes rebase onto the target and
+  fast-forward in. Merge commits and force-pushes of shared history are not
+  used.
+- `make verify` is the gate before every push; `.githooks/pre-push` runs it
+  together with `git diff --check` (`make hooks` installs the hook). CI runs the
+  same portable gates plus the macOS build and simulator jobs.
+- Baselines under `Tools/Validation/` are ratchets: they may shrink, never grow.
 
 ## Guards
 

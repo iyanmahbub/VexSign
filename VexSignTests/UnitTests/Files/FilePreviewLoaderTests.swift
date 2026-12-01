@@ -1,10 +1,8 @@
-//
 //  FilePreviewLoaderTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  One loader now feeds both preview screens, so its two decisions are tested here:
 //  what a preview shows, and what it refuses to read.
-//
 
 import XCTest
 @testable import VexSign

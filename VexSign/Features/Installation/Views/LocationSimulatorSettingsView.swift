@@ -1,7 +1,7 @@
-//
 //  LocationSimulatorSettingsView.swift
-//  VexSign — Location Simulator Capability Notice
+//  VexSign
 //
+//  Location Simulator Capability Notice
 
 import SwiftUI
 import NimbleViews

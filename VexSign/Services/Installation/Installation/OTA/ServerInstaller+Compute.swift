@@ -1,11 +1,7 @@
+//  ServerInstaller+Compute.swift
+//  VexSign
 //
-//  Server+Compute.swift
-//  vexsign
-//
-//  Created by VexSign Contributors on 22.08.2024.
-//  Copyright © 2024 Lakr Aream. All Rights Reserved.
 //  ORIGINALLY LICENSED UNDER GPL-3.0, MODIFIED FOR USE FOR VEXSIGN
-//
 
 import Foundation
 import UIKit.UIGraphicsImageRenderer

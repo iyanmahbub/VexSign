@@ -1,11 +1,9 @@
-//
 //  ProfileCompatibilityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Table-driven tests for. Profiles are built as `Certificate` values in memory — the
 //  same decoded shape `CertificateReader` produces from a real `.mobileprovision` — so the
 //  whole engine runs without a device and without touching disk.
-//
 
 import XCTest
 @testable import VexSign

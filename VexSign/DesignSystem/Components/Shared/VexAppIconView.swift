@@ -1,9 +1,5 @@
-//
 //  VexAppIconView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 18.04.2025.
-//
 
 import SwiftUI
 

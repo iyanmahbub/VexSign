@@ -1,11 +1,9 @@
-//
 //  CertificateExpirySettingsView.swift
 //  VexSign
 //
 //  Controls for CertificateExpiryMonitor: enable reminders (requesting
 //  notification permission on the spot), pick how early to warn, and run a check
 //  immediately.
-//
 
 import SwiftUI
 import NimbleViews

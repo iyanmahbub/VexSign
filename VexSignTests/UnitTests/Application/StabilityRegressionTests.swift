@@ -1,6 +1,5 @@
-//
 //  StabilityRegressionTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Regressions from the consolidated field report on issue #137 (VexSign 1.2.1, iOS 27.2.1).
 //
@@ -10,7 +9,6 @@
 //  not loaded. `AltSource` has never had an `apps` attribute or relationship, so Core Data raised
 //  `NSUnknownKeyException` out of the row's body. The read is gone; these tests pin the two facts
 //  that made it fatal and the replacement.
-//
 
 import CoreData
 import CryptoKit

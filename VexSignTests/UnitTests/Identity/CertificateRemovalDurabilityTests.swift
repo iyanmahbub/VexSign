@@ -1,6 +1,5 @@
-//
 //  CertificateRemovalDurabilityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  What happens when deleting a certificate cannot delete its files.
 //
@@ -15,7 +14,6 @@
 //  The orphan semantics that make (1) recoverable — a folder with no row is a leftover, and
 //  an unreadable certificate list protects every folder — are already pinned by
 //  `StorageLibrarySnapshotTests` and are not duplicated here.
-//
 
 import CoreData
 import Combine

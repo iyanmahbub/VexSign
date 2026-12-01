@@ -1,11 +1,9 @@
-//
 //  FileIntegrity.swift
 //  VexSign
 //
 //  SHA-256 helpers for IPA/archive integrity. Downloaded packages are hashed and
 //  logged automatically; File Manager adds "Copy SHA-256" and "Verify Hash…" so a
 //  file can be checked against a hash the source published.
-//
 
 import Foundation
 import CryptoKit

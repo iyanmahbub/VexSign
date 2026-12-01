@@ -1,10 +1,8 @@
-//
 //  SigningIdentityAvailabilityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Sources and paired-device update planning must agree on whether an identity
 //  can still be used. No Keychain or account material is needed for these rules.
-//
 
 import XCTest
 @testable import VexSign

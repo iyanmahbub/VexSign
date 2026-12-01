@@ -1,3 +1,6 @@
+//  SigningResolutionReview.swift
+//  VexSign
+
 import Foundation
 
 /// Public evidence only: no key, password, CMS payload, or device identifier.

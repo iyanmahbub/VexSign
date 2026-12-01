@@ -1,9 +1,7 @@
-//
 //  Array+safe.swift
 //  VexSign
 //
 //  Extracted from SourceAppsTableRepresentableView.swift for maintainability.
-//
 
 import Foundation
 

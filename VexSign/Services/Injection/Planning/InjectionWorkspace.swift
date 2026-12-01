@@ -1,3 +1,6 @@
+//  InjectionWorkspace.swift
+//  VexSign
+//
 // MARK: - Isolated temporary storage for modification attempts
 //
 // Every staged package or configuration lives under a unique, owned directory.

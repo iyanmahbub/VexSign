@@ -1,3 +1,6 @@
+//  SignatureVerifierTests.swift
+//  VexSign
+
 import XCTest
 @testable import VexSign
 
@@ -255,7 +258,7 @@ final class SignatureVerifierTests: XCTestCase {
 
     func testCoverageKeepsTheOriginalApplicationAndExtensionIdentifiers() {
         let incompatible = "N2998T85B9.app.vanilla7419.emerald5335"
-        for identifier in ["app.aidoku.Aidoku", "app.batsign.ios", "app.batsign.ios.status"] {
+        for identifier in ["app.aidoku.Aidoku", "app.sample.ios", "app.sample.ios.status"] {
             XCTAssertFalse(SignatureVerifier.coverage(of: incompatible, includes: identifier), identifier)
         }
         XCTAssertTrue(SignatureVerifier.coverage(of: "TESTTEAM00.com.example.*", includes: "com.example.app.widget"))

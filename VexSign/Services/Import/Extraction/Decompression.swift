@@ -1,10 +1,5 @@
-//
 //  Decompression.swift
-//  vexsign
-//
-//  Created by VexSign Contributors on 21.08.2024.
-//  Copyright (c) 2026 VexSign Team
-//
+//  VexSign
 
 import Foundation
 import SWCompression

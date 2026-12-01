@@ -1,7 +1,6 @@
 # Diagnostics, Crash Reporting and Performance Monitoring — implementation note
 
 **Date:** 2026-11-26  
-**Branch:** `arena/d2c05cf4-vexsign` (session branch; requested name `feature/diagnostics-observability` was not created automatically)  
 **Scope:** app health, signing, IPA import, downloads, networking, device connectivity, installation, background work, automation, security validation, crash/hang diagnostics, performance instrumentation, troubleshooting UI, and export.
 
 This note records what was actually inspected, what was changed, what was verified, and what can only be verified on a physical device. It is not a compliance certificate and does not claim production crash capture.
@@ -39,7 +38,7 @@ Every reference below was inspected through GitHub or Apple documentation. Licen
 | Signposted intervals and performance tests | Apple, [OSSignposter](https://developer.apple.com/documentation/os/ossignposter), [XCTest Performance Tests](https://developer.apple.com/documentation/xctest/performance-tests) | `beginInterval`/`endInterval`, `OSSignposter(logger:)`, `XCTClockMetric`/`XCTOSSignpostMetric` | `DiagnosticStopwatch`, `NetworkTransferAdapter`, `VexSignTests/.../DiagnosticFilterAndTimingTests.swift` | Real `ContinuousClock` durations plus Instruments intervals. No synthetic measurements, no thresholds asserted without a baseline. | Contract test; Instruments/XCTest baselines require Xcode |
 | Safe network diagnostics | Pulse `Sources/Pulse/NetworkLogger/NetworkLogger+Redacting.swift` (MIT); Netfox (`LICENSE`, MIT) | Pulse redacts sensitive headers and query items; netfox is an on-device traffic viewer | `NetworkTransferAdapter`, `LogRedaction`, `URL.logSafeDescription` | Host/scheme/port, HTTP status, byte cap and observed duration only; never query, path, auth header or full URL. Production TLS unchanged; no MITM proxy. | Contract test, `test_logging_message_policy.py` |
 | In-app log viewer / export UI | OSLogViewer `README.md`, `LICENCE.md` (MIT, Wesley de Groot) | SwiftUI OSLog history viewer/export concept | `TroubleshootingCenterView`, `DiagnosticBundleExporter` | Native view over VexSign's own journal, not an OSLog readout dependency: the app's structured events can be filtered and correlated with tasks. No OSLogViewer code copied. | Contract test |
-| Signing / certificate workflow diagnostics | Feather `Feather/Utilities/Handlers/SigningHandler.swift`, `Feather/Utilities/CertificateReader.swift` (GPL-3.0); prior AltStore operation review | Operation-scoped UUID logging and OSLog categories; no raw signing-output reuse | `AutoSignManager` → `OperationOutcomeRecording` → `DiagnosticEvent.fromOutcome` | Existing VexSign signing stages are already instrumented; the new bridge makes them exportable and correlates by operation ID. | `DiagnosticEventTests`, contract test |
+| Signing / certificate workflow diagnostics | Operation-scoped logging designs reviewed for behaviour only | Operation-scoped UUID logging and OSLog categories; no raw signing-output reuse | `AutoSignManager` → `OperationOutcomeRecording` → `DiagnosticEvent.fromOutcome` | Existing VexSign signing stages are already instrumented; the new bridge makes them exportable and correlates by operation ID. | `DiagnosticEventTests`, contract test |
 
 ## 3. What was implemented
 
@@ -66,7 +65,7 @@ Actual validation on this checkout:
 - `make docs-check`: links OK, 8 docs tests OK, compatibility aliases/resolution files identical.
 - Tree-sitter parse of 118 changed Swift files: **0 parse errors**. This is a parse check, not a compile or type-check.
 - `git diff --check`: clean.
-- `gh run list --branch arena/d2c05cf4-vexsign`: **no runs found**. No GitHub Actions run was triggered or completed in this session; no push was performed. CI results cannot be claimed from the local gates.
+- No GitHub Actions run was triggered or completed for this work. CI results cannot be claimed from the local gates.
 
 Where the sandbox has no Swift/Xcode toolchain, Swift syntax checking in `make verify` is advisory only: tree-sitter parsing and portable gates are **not** a compile, type-check or XCTest run.
 

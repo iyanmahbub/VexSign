@@ -1,11 +1,9 @@
-//
 //  VaultModels.swift
 //  VexSign
 //
 //  Public, non-secret descriptions of the certificate vault. Nothing here can
 //  hold a password, a private key, or a PKCS#12 payload: those never leave the
 //  Keychain, and Keychain handles are resolved only inside the vault actor.
-//
 
 import Foundation
 import Security

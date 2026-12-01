@@ -1,4 +1,3 @@
-//
 //  BoundedResponseFetch.swift
 //  VexSign
 //
@@ -13,7 +12,6 @@
 //  callers that keep their own `URLRequest` (headers, timeouts) or an injected
 //  session: stream, stop, then hand back the `Data` + `URLResponse` pair they
 //  already expect.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,3 +1,6 @@
+//  SigningPreferencesProviding.swift
+//  VexSign
+
 import Foundation
 
 struct SigningPreferencesState {

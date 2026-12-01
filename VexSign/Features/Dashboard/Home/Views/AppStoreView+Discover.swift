@@ -1,11 +1,9 @@
-//
 //  AppStoreView+Discover.swift
 //  VexSign
 //
 //  Editorial Today header, segment pills and the Discover shelves.
 //
 //  Split out of AppStoreView.swift; behaviour is unchanged.
-//
 
 import SwiftUI
 import NimbleViews

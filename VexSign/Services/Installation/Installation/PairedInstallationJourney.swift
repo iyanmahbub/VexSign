@@ -1,3 +1,6 @@
+//  PairedInstallationJourney.swift
+//  VexSign
+//
 // Paired-installation journey.
 //
 // This is a pure evidence ledger over the EXISTING owners: PairingBridge,

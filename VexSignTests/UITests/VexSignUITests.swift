@@ -1,9 +1,7 @@
-//
 //  VexSignUITests.swift
-//  VexSignUITests
+//  VexSign
 //
 //  Launch, navigation and app lifecycle smoke tests on a real screen.
-//
 
 import XCTest
 

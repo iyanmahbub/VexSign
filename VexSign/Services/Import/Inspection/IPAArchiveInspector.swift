@@ -1,3 +1,6 @@
+//  IPAArchiveInspector.swift
+//  VexSign
+//
 // Bounded summary of a validated IPA archive. The security decision stays in
 // ArchiveSafetyValidator; this only records what the archive actually carried
 // so the library can describe it without reopening the file later.

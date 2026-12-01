@@ -1,4 +1,3 @@
-//
 //  CertificatePasswordMigration.swift
 //  VexSign
 //
@@ -11,7 +10,6 @@
 //  succeeds destroys the only copy of a password that can sign installs. Why the
 //  decode matters: `String(decoding:as:)` replaces invalid UTF-8 with U+FFFD, so a
 //  password would silently become a different password instead of failing.
-//
 
 import Foundation
 

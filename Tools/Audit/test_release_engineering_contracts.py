@@ -85,7 +85,7 @@ class ReleaseEngineeringContracts(unittest.TestCase):
         self.assertNotIn("private static func migrateLegacyUserDefaults", bootstrap)
         self.assertIn("func migrate(in defaults: UserDefaults)", helper)
         test = (ROOT / "VexSignTests/UnitTests/Application/PreferencesMigrationTests.swift").read_text()
-        for case in ("testLegacyFeatherAndRyukValuesAreAdopted", "testMigrationIsIdempotentAndDoesNotOverwriteCurrentValues",
+        for case in ("testLegacyValuesAreAdopted", "testMigrationIsIdempotentAndDoesNotOverwriteCurrentValues",
                      "testMalformedLegacyValueCannotPoisonCurrentStore"):
             self.assertIn(case, test)
 

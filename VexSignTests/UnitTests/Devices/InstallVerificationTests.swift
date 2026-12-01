@@ -1,6 +1,5 @@
-//
 //  InstallVerificationTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  How the device is asked whether an install landed: how often, how many times, and what one
 //  unanswered check is allowed to mean.
@@ -9,7 +8,6 @@
 //  for an unanswered check is tested with explicit dates. And the watcher itself is replayed
 //  against a scripted device whose clock only moves when it is asked, so a deadline, a missed
 //  check and a clock that stands still are all reproduced exactly, without waiting on real time.
-//
 
 import Foundation
 import XCTest

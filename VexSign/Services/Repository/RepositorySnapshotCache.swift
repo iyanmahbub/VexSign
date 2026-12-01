@@ -1,4 +1,3 @@
-//
 //  RepositorySnapshotCache.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //
 //  Snapshots are plain catalog JSON (already fetched over HTTPS) — they
 //  contain no credentials, cookies or headers.
-//
 
 import Foundation
 import CryptoKit

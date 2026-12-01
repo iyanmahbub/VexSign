@@ -1,9 +1,12 @@
+//  RepositoryImporter.swift
+//  VexSign
+
 import Foundation
 
 enum RepositoryImporter {
     static let maximumBytes = 20 * 1_024 * 1_024
 
-    /// Accepts the common AltStore/SideStore/Feather dialect and plain ESign JSON.
+    /// Accepts the common AltStore/SideStore/flat dialect and plain ESign JSON.
     /// Encrypted ESign feeds remain handled by the existing AltSourceKit pipeline.
     static func decode(_ data: Data, format: RepositoryFormat = .altStore, appsData: Data? = nil) throws -> RepositoryDocument {
         guard data.count <= maximumBytes, (appsData?.count ?? 0) <= maximumBytes else {

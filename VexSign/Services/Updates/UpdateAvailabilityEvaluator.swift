@@ -1,4 +1,3 @@
-//
 //  UpdateAvailabilityEvaluator.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //
 //  A decision never installs anything. It only says what a notification or
 //  the authenticated Updates screen may report.
-//
 
 import Foundation
 import CryptoKit

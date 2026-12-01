@@ -1,11 +1,9 @@
-//
 //  CatalogIdentityTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  Catalog identity has to be deterministic: the same catalog must produce the same keys on any
 //  device, and two spellings of one repository or one bundle identifier must not become two
 //  applications. These tests are the contract for that.
-//
 
 import Foundation
 import XCTest

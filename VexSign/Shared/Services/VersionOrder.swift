@@ -1,4 +1,3 @@
-//
 //  VersionOrder.swift
 //  VexSign
 //
@@ -18,7 +17,6 @@
 //  Failing closed is deliberate and is the behaviour the update checker already documented: an
 //  unparseable string is not a version, and guessing an order from it turns a metadata mistake
 //  into an offered downgrade.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  ContainerMigration.swift
+//  VexSign
+//
 // MARK: - Container metadata migration
 //
 // Only metadata shape changes are migrated. Resource files keep their relative

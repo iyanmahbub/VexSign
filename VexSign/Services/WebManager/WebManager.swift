@@ -1,7 +1,5 @@
-//
 //  WebManager.swift
 //  VexSign
-//
 
 import Foundation
 import UIKit

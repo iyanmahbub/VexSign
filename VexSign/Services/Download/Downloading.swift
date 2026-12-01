@@ -1,4 +1,3 @@
-//
 //  Downloading.swift
 //  VexSign
 //
@@ -10,7 +9,6 @@
 //  bringing up `URLSession`, Core Data and the notification centre.
 //
 //  `.shared` stays the production instance; nothing here changes production behaviour.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  DeviceLifecycleTests.swift
+//  VexSign
+//
 // Deterministic device lifecycle tests. No pairing file, network, device service or
 // simulator is involved: the service responses below are values, not production fakes.
 

@@ -1,4 +1,3 @@
-//
 //  StrictHidingSnapshot.swift
 //  VexSign
 //
@@ -23,7 +22,6 @@
 //  stale mid-write), and an open vault session is *not* mirrored. Revealing the
 //  vault shows rows on screen; it is not a reason for the widget tile or a backup
 //  file to start naming hidden apps.
-//
 
 import Foundation
 import os

@@ -91,7 +91,7 @@ class ValidateBody(BaseModel):
 class ExportBody(BaseModel):
     draft: RepoDraft
     # altstore = inline apps + versions[] (SideStore/VexSign); flat = the shared
-    # Feather/ESign-style schema; apps = the companion apps.json array.
+    # Flat schema; apps = the companion apps.json array.
     format: str = "altstore"
 
 
@@ -277,7 +277,7 @@ def export_altstore(draft: RepoDraft) -> dict[str, Any]:
 
 
 def export_flat(draft: RepoDraft) -> dict[str, Any]:
-    """Feather/ESign-style shared schema: no `versions` history."""
+    """Flat shared schema: no `versions` history."""
     source = export_altstore(draft)
     for app in source["apps"]:
         app.pop("versions", None)
@@ -435,7 +435,7 @@ def repo_creator_page(request: Request):
       <button class="btn" id="validate">Validate</button>
       <select id="format" style="width:auto">
         <option value="altstore">AltStore / SideStore (versions[])</option>
-        <option value="flat">Flat (Feather / ESign style)</option>
+        <option value="flat">Flat (no version history)</option>
         <option value="apps">apps.json only</option>
       </select>
       <button class="btn secondary" id="export">Export</button>

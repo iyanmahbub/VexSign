@@ -1,11 +1,9 @@
-//
 //  NotificationServiceTests.swift
 //  VexSign
 //
 //  Deterministic tests for authorization, preference gating, stable IDs,
 //  dedupe, categories, actions and payload hygiene. No real notification is
 //  posted: the centre is a recorder supplied to the service.
-//
 
 import Foundation
 import XCTest

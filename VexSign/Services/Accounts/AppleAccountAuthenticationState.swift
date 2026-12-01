@@ -1,3 +1,6 @@
+//  AppleAccountAuthenticationState.swift
+//  VexSign
+
 import Foundation
 
 /// Non-secret metadata only. A Keychain adapter owns the actual session material.

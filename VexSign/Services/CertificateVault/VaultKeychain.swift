@@ -1,4 +1,3 @@
-//
 //  VaultKeychain.swift
 //  VexSign
 //
@@ -6,7 +5,6 @@
 //  identity is addressed by a stable content-derived label, is restricted to
 //  this device, and requires the device to be unlocked. No key bytes are ever
 //  exported into the vault inventory, a log, or a view model.
-//
 
 import Foundation
 import Security

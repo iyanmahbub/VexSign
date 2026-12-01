@@ -1,3 +1,6 @@
+//  AppBundleInspector.swift
+//  VexSign
+//
 // Read-only application bundle inspection.
 //
 // The importer already validates archive safety and finds the one top-level app

@@ -1,3 +1,6 @@
+//  ComponentSigningResolverTests.swift
+//  VexSign
+
 import XCTest
 @testable import VexSign
 
@@ -174,7 +177,7 @@ final class ComponentSigningResolverTests: XCTestCase {
 
     func testConcreteUserMismatchesNeverRenameTheTargetToFitAProfile() throws {
         let value = try candidate("N2998T85B9.app.vanilla7419.emerald5335", id: "incompatible", prefix: "N2998T85B9")
-        for identifier in ["app.aidoku.Aidoku", "app.batsign.ios", "app.batsign.ios.status"] {
+        for identifier in ["app.aidoku.Aidoku", "app.sample.ios", "app.sample.ios.status"] {
             let result = evaluate(value, target: target(identifier))
             XCTAssertEqual(result.status, .invalid)
             XCTAssertEqual(result.target.bundleIdentifier, identifier)

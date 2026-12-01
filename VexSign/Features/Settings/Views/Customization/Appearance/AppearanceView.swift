@@ -1,7 +1,7 @@
-//
 //  AppearanceView.swift
-//  VexSign — organized, tint-coherent appearance settings
+//  VexSign
 //
+//  Organized, tint-coherent appearance settings
 import SwiftUI
 import NimbleViews
 import UIKit

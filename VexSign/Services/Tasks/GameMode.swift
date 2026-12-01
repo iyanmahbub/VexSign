@@ -1,4 +1,3 @@
-//
 //  GameMode.swift
 //  VexSign
 //
@@ -9,7 +8,6 @@
 //
 //  This is the app-side half of the feature. The other half is `Options.gameMode` on the
 //  signing screen, which stamps `GCSupportsGameMode` into a *signed* app's Info.plist.
-//
 
 import Foundation
 import UIKit

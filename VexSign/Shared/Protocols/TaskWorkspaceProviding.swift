@@ -1,3 +1,6 @@
+//  TaskWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 /// Immutable UI metadata, captured on the task owner's actor. No mutable task,

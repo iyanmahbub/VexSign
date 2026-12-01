@@ -1,6 +1,5 @@
-//
 //  SigningLogTests.swift
-//  VexSignTests
+//  VexSign
 //
 //  `SigningLog` is the buffer behind the signing console and behind the log text that
 //  `DiagnosticBundleExporter` puts in a report a user attaches to a bug. Nothing tested it.
@@ -9,7 +8,6 @@
 //  cannot see in the UI: the cap that keeps a long signing run from growing both consoles
 //  without bound, and the export shape (oldest first, `ISO8601` stamps, severity prefixes)
 //  that people and parsers read.
-//
 
 import XCTest
 @testable import VexSign

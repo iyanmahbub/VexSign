@@ -1,3 +1,6 @@
+//  CatalogPersistence.swift
+//  VexSign
+//
 // MARK: - Catalog persistence
 //
 // Uses the existing `EcosystemDatabase` (WAL SQLite) instead of adding a second
