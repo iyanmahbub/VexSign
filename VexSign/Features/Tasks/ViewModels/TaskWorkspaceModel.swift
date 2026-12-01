@@ -1,11 +1,15 @@
+//  TaskWorkspaceModel.swift
+//  VexSign
+
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class TaskWorkspaceModel: ObservableObject {
-    @Published private(set) var state: TaskWorkspaceState
+@Observable
+final class TaskWorkspaceModel {
+    private(set) var state: TaskWorkspaceState
     private let useCase: TaskWorkspaceUseCase
-    private var observation: Task<Void, Never>?
+    @ObservationIgnored private var observation: Task<Void, Never>?
     init(useCase: TaskWorkspaceUseCase) {
         self.useCase = useCase; state = useCase.state()
         let changes = useCase.changes()

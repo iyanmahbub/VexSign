@@ -51,7 +51,7 @@ class FeatureWorkspaceBoundaryTests(unittest.TestCase):
         environment = self.require("VexSign/App/Composition/AppEnvironment.swift",
             ".environmentObject(container)",
             ".environmentObject(container.installationQueue)", ".environmentObject(container.tweaks)",
-            ".environmentObject(container.files)", ".environmentObject(container.workspace)",
+            ".environment(container.files)", ".environment(container.tasks)", ".environment(container.appleAccount)", ".environmentObject(container.workspace)",
             ".environmentObject(appearance ?? AppearanceStore.shared)",
             ".environment(\\.appContainer, container)")
         self.assertIsNotNone(environment)

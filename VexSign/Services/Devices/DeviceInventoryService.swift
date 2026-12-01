@@ -1,9 +1,5 @@
-// MARK: - Full device inventory refresh
-//
-// The paired CoreDevice installation service can return a list of positive app records. Only
-// those records are persisted. An empty or unreadable response is retained as unknown, never
-// converted into "no apps installed". Every reading must carry the same frozen device/record
-// binding that the consented request produced.
+//  DeviceInventoryService.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift
@@ -26,7 +22,7 @@ struct PairedDeviceApplicationInventoryQuery: DeviceApplicationInventoryQuerying
 }
 
 @MainActor
-final class DeviceInventoryService {
+final class DeviceInventoryService: DeviceInventoryProviding {
     private let store: DeviceLifecycleStore
     private let query: any DeviceApplicationInventoryQuerying
     private let requestProvider: @MainActor () async throws -> DeviceConnectionRequest

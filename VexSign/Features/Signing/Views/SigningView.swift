@@ -1,9 +1,5 @@
-//
 //  SigningView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 14.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -70,7 +66,7 @@ struct SigningView: View {
 	@AppStorage("VexSign.autoShowSigningLogs") private var _autoShowLogs: Bool = false
 	/// The authoritative record of signing runs. Observed so the workflow shows the persisted
 	/// execution trace for this app when nothing is running in this sheet.
-	@EnvironmentObject private var _tasks: TaskWorkspaceModel
+	@Environment(TaskWorkspaceModel.self) private var _tasks
 
 	// MARK: Fetch
 	@WorkspaceQuery(\.certificates, order: .newestFirst) private var certificates: [CertificateRecord]

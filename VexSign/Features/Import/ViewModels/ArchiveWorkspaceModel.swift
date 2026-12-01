@@ -1,14 +1,18 @@
+//  ArchiveWorkspaceModel.swift
+//  VexSign
+
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class ArchiveWorkspaceModel: ObservableObject, Identifiable {
+@Observable
+final class ArchiveWorkspaceModel: Identifiable {
     // Sheet identity is the existing workspace's immutable ID, not a read of
     // actor-isolated mutable presentation state through Identifiable.
     nonisolated let id: String
-    @Published private(set) var state: ArchiveWorkspaceState
+    private(set) var state: ArchiveWorkspaceState
     private let useCase: ArchiveWorkspaceUseCase
-    private var observation: Task<Void, Never>?
+    @ObservationIgnored private var observation: Task<Void, Never>?
     init(useCase: ArchiveWorkspaceUseCase) {
         let initialState = useCase.state()
         self.useCase = useCase
@@ -61,6 +65,7 @@ final class ArchiveWorkspaceModel: ObservableObject, Identifiable {
 }
 
 @MainActor
+@Observable
 final class ArchiveCatalogModel {
     private let useCase: ArchiveWorkspaceCatalogUseCase
     init(useCase: ArchiveWorkspaceCatalogUseCase) { self.useCase = useCase }

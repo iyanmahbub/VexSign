@@ -239,7 +239,7 @@ class CrossSubsystemStateContractTests(unittest.TestCase):
             name: (ROOT / path).read_text()
             for name, path in {
                 "manager": "VexSign/Services/Download/DownloadManager.swift",
-                "catalog": "VexSign/Features/Sources/ViewModels/CatalogWorkspaceModel.swift",
+                "catalog": "VexSign/App/Composition/CatalogWorkspaceAdapter.swift",
                 "device": "VexSign/Services/Devices/DeviceUpdatePlanner.swift",
                 "downloads": "VexSign/Features/Downloads/ViewModels/DownloadsTabViewModel.swift",
                 "composition": "VexSign/App/Composition/AppContainer.swift",
@@ -255,6 +255,9 @@ class CrossSubsystemStateContractTests(unittest.TestCase):
                 or "DownloadAdmission.isAccepted" in source,
                 f"{name} bypasses download admission",
             )
+        catalog_model = (ROOT / "VexSign/Features/Sources/ViewModels/CatalogWorkspaceModel.swift").read_text()
+        self.assertIn("provider.download(app, release: release", catalog_model)
+        self.assertNotIn("DownloadManager.shared", catalog_model)
         self.assertNotIn("return download.url == request.url", sources["device"])
         self.assertNotIn("return true\n        }", sources["downloads"])
         factory = sources["composition"].split("func makeDownloadsTabViewModel()", 1)[1].split("\n    func ", 1)[0]
@@ -277,7 +280,7 @@ class CrossSubsystemStateContractTests(unittest.TestCase):
         self.assertIn("expiration > now", source)
         self.assertIn("installationExpiry", source)
         container = (ROOT / "VexSign/App/Composition/AppContainer.swift").read_text()
-        catalog = (ROOT / "VexSign/Features/Sources/ViewModels/CatalogWorkspaceModel.swift").read_text()
+        catalog = (ROOT / "VexSign/App/Composition/CatalogWorkspaceAdapter.swift").read_text()
         self.assertIn("SigningIdentityAvailability.hasUsableIdentity", container)
         self.assertIn("SigningIdentityAvailability.hasUsableIdentity", catalog)
         self.assertIn("SigningIdentityAvailability.installationExpiry(for: certificate)", container)

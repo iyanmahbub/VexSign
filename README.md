@@ -484,7 +484,10 @@ its build-tool plugin reads only `license_plist.yml` from the project root, so
 that file lives at the root (`license_plist.yml`), and its `packagePaths` list the
 local packages' `Package.swift` files.
 
-Feature use cases receive workspace contracts through app composition. Portable
+The catalog model, per-app update editor, account provider screen, archive and
+file workspaces, device lifecycle model, and task center receive their workflow
+contracts through app composition. The update editor preserves hold, skipped
+version, preferred source, and certificate pin settings. Portable
 checks verify repository structure and policy; simulator runs and physical-device
 checks provide separate evidence for UI and platform behavior.
 

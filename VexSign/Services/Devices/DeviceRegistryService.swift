@@ -1,8 +1,5 @@
-// MARK: - Device registry
-//
-// One durable row per device. Pairing discovery and identity verification are deliberately
-// separate: reviewing a file only records that the file is readable, while a fresh device
-// query is the only thing that can say the device answered and is connected now.
+//  DeviceRegistryService.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift
@@ -25,7 +22,7 @@ struct PairedDeviceIdentityVerifier: DeviceIdentityVerifying {
 }
 
 @MainActor
-final class DeviceRegistryService {
+final class DeviceRegistryService: DeviceRegistryProviding {
     private let store: DeviceLifecycleStore
     private let verifier: any DeviceIdentityVerifying
     private let reporter: DeviceLifecycleTaskReporter

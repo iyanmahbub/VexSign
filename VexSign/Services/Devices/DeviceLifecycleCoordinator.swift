@@ -1,9 +1,5 @@
-// MARK: - Device lifecycle operations
-//
-// Install, reinstall, update and remove are sequences over existing owners: the library
-// installation adapter submits the signed artifact, the paired inventory service reads the
-// device back, and DeviceAppRemoval owns the guarded uninstall path. A command acknowledgement
-// is never promoted to an installed-app result.
+//  DeviceLifecycleCoordinator.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift
@@ -111,7 +107,7 @@ final class PairedDeviceApplicationRemover: DeviceApplicationRemoving {
 }
 
 @MainActor
-final class DeviceLifecycleCoordinator {
+final class DeviceLifecycleCoordinator: DeviceLifecycleProviding {
     private let registry: DeviceRegistryService
     private let inventory: DeviceInventoryService
     private let installer: any DeviceApplicationSubmitting

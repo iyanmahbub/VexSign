@@ -1,12 +1,12 @@
-// MARK: - AnisetteProviderConfigView
-/// Configuration UI for the anisette provider (required for free Apple ID authentication).
+//  AnisetteProviderConfigView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews
 import NimbleExtensions
 
 struct AnisetteProviderConfigView: View {
-    @StateObject private var factory: AnisetteSettingsViewModel
+    @State private var factory: AnisetteSettingsViewModel
     @State private var showEndpointEditor = false
     @State private var endpointString = ""
     @State private var identity = "vexsign.local"
@@ -26,7 +26,7 @@ struct AnisetteProviderConfigView: View {
     }
 
     init(model: AnisetteSettingsViewModel) {
-        _factory = StateObject(wrappedValue: model)
+        _factory = State(initialValue: model)
     }
 
     var body: some View {

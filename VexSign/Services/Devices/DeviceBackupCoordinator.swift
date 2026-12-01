@@ -1,10 +1,5 @@
-// MARK: - Device application backup boundaries
-//
-// iOS does not let VexSign read another app's private sandbox, keychain or complete device
-// backup. This service backs up only data VexSign owns: library records and metadata through
-// the existing BackupManager, and selected VexSign-managed containers through the existing
-// container archive service. An IPA is an installable package, not an application-data
-// backup; that distinction is part of the model, not a footnote.
+//  DeviceBackupCoordinator.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions
@@ -131,7 +126,7 @@ extension ContainerArchiveService: DeviceContainerArchiving {
 }
 
 @MainActor
-final class DeviceBackupCoordinator {
+final class DeviceBackupCoordinator: DeviceBackupsProviding {
     private let backups: BackupWorkspaceProviding
     private let containers: any DeviceContainerArchiving
 

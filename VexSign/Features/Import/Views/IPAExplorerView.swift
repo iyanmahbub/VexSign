@@ -1,12 +1,5 @@
-//
 //  IPAExplorerView.swift
 //  VexSign
-//
-//  The file browser for an IPA (or a library app): every folder and file inside the bundle,
-//  with editing, adding, renaming, replacing and deleting — then rebuild the IPA or sign and
-//  install the result. The same view renders the root of the tree and every subfolder, which is
-//  why the root is the only one that wraps itself in a navigation stack.
-//
 
 import SwiftUI
 import NimbleViews
@@ -16,7 +9,7 @@ import NimbleExtensions
 struct IPAExplorerView: View {
     @EnvironmentObject private var services: AppContainer
 	@Environment(\.dismiss) private var dismiss
-	@ObservedObject private var _workspace: ArchiveWorkspaceModel
+	private let _workspace: ArchiveWorkspaceModel
 
 	private let _directory: URL
 	private let _isRoot: Bool

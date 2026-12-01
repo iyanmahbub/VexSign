@@ -1,9 +1,5 @@
-//
 //  LibraryInfoView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 14.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -22,7 +18,7 @@ struct LibraryInfoView: View {
     @State private var _renewalCheckedAt: Date?
     @State private var _renewalIssues: [PreflightIssue] = []
     @State private var _isResigning = false
-    @EnvironmentObject private var _tasks: TaskWorkspaceModel
+    @Environment(TaskWorkspaceModel.self) private var _tasks
     @State private var _isCompanionPresenting = false
     @ObservedObject private var _lockManager = AppLockManager.shared
 	@ObservedObject private var _appStoreTracker = AppStoreUpdateTracker.shared
