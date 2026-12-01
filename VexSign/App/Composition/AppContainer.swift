@@ -21,6 +21,7 @@ final class AppContainer: ObservableObject {
     let bootstrapper: AppBootstrapper
     let grandSlamAuth: GrandSlamAuthClient
     let resumableDownloads: ResumableDownloadCoordinator
+    let repositoryTransportPreferences: any RepositoryTransportPreferences
     let encryptedBackups: EncryptedBackupService
 
     let cloudConfiguration: CloudConfigurationModel
@@ -142,13 +143,15 @@ final class AppContainer: ObservableObject {
         bootstrapper: AppBootstrapper = AppBootstrapper(),
         grandSlamAuth: GrandSlamAuthClient = GrandSlamAuthClient(account: { NativeSigningManager.shared }),
         resumableDownloads: ResumableDownloadCoordinator = ResumableDownloadCoordinator(),
-        encryptedBackups: EncryptedBackupService = EncryptedBackupService()
+        encryptedBackups: EncryptedBackupService = EncryptedBackupService(),
+        repositoryTransportPreferences: any RepositoryTransportPreferences = SecurityPolicyGateway()
     ) {
         self.core = core
         self.bootstrapper = bootstrapper
         self.grandSlamAuth = grandSlamAuth
         self.resumableDownloads = resumableDownloads
         self.encryptedBackups = encryptedBackups
+        self.repositoryTransportPreferences = repositoryTransportPreferences
         self.cloudConfiguration = CloudConfigurationModel(useCase: CloudConfigurationUseCase(provider: cloudConfiguration))
         self.backups = BackupWorkspaceUseCase(provider: backupWorkspace)
         self.tasks = TaskWorkspaceModel(useCase: TaskWorkspaceUseCase(provider: taskWorkspace))
@@ -587,6 +590,21 @@ final class AppContainer: ObservableObject {
         for url in queued { router.handle(url) }
     }
 
+    func makeContainerWorkspaceModel() -> ContainerWorkspaceModel {
+        let store = ContainerStore()
+        return ContainerWorkspaceModel(store: store, archives: ContainerArchiveService(store: store),
+                                       handoff: ContainerURLHandoff(), tasks: ContainerTaskReporter(),
+                                       workspaceProvider: { [workspace] in workspace.snapshot })
+    }
+
+    func makeEncryptedBackupViewModel() -> EncryptedBackupViewModel {
+        EncryptedBackupViewModel(provider: EncryptedBackupWorkspaceAdapter(service: encryptedBackups, profiles: { [signingPreferences] in
+            signingPreferences.profiles
+        }, snapshot: { [workspace] in
+            workspace.snapshot
+        }))
+    }
+
     func makeDownloadsTabViewModel() -> DownloadsTabViewModel {
         DownloadsTabViewModel(
             downloadedFiles: downloadedFiles,
@@ -602,7 +620,8 @@ final class AppContainer: ObservableObject {
                 for download in manager.downloads.filter({ $0.phase == .completed }) {
                     manager.cancelDownload(download)
                 }
-            }
+            },
+            transferRecovery: resumableDownloads
         )
     }
 

@@ -1,9 +1,5 @@
-// MARK: - Application sources and catalog workspace state
-//
-// Presentation never parses JSON, reads files or signs anything itself. It
-// asks the catalog services for validated snapshots and hands download requests
-// to the existing download manager, which owns import, verification and the
-// signing hand-off.
+//  CatalogWorkspaceModel.swift
+//  VexSign
 
 import Foundation
 import UIKit
@@ -62,7 +58,7 @@ final class CatalogWorkspaceModel: ObservableObject {
         do {
             // Content is validated before any source is persisted.
             let preview = try await refresh.preview(address: address, format: format)
-            let url = try SourceURLPolicy.normalizeAndValidate(address)
+            let url = try container.repositoryTransportPreferences.normalizedRepositoryURL(address)
             let added: Result<String, Error> = await withCheckedContinuation { continuation in
                 container.repositories.add(address: url.absoluteString) { continuation.resume(returning: $0) }
             }

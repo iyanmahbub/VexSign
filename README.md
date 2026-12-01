@@ -337,6 +337,12 @@ promise to the user and, for a distributed build, to App Review.
 
 ### Workflow behavior
 
+- **Interrupted verified transfers** appear in Downloads after relaunch. A saved
+  system resume blob permits a resume attempt; otherwise Retry starts over.
+  The recovered package is offered for export only after its SHA-256 matches.
+- **Encrypted Metadata Backup** exports source URLs, portable signing flags and
+  app records. Opening one requires passphrase confirmation and shows an
+  authenticated preview; the metadata screen does not apply changes.
 - **Import actions follow the saved signing state.** The Get/import button now says
   Add to Library, Sign or Sign & Install according to auto-sign and the saved
   install option. An Apple Account identity still opens the attended review instead

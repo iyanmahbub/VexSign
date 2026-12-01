@@ -36,6 +36,8 @@ private struct DownloadsTabContent: View {
     let ownsNavigationStack: Bool
     let viewModel: DownloadsTabViewModel
     @ObservedObject var downloadManager = DownloadManager.shared
+    @State private var recoveryTask: Task<Void, Never>?
+    @State private var recoveryMessage: String?
     @State private var filter: Filter = .all
     @State private var showAddSheet = false
     @State private var addURLText = ""
@@ -90,20 +92,55 @@ private struct DownloadsTabContent: View {
                 viewModel.importIntoStaging(urls)
             }
         }
+        .task { await viewModel.reloadRestoredTransfers() }
+        .onDisappear { recoveryTask?.cancel() }
         .onAppear { viewModel.refreshStagedFiles() }
         .onChange(of: downloadManager.downloads.count) { _, _ in viewModel.refreshStagedFiles() }
         .undoableRemovalBanner()
+    }
+
+    private var restoredTransfersSection: some View {
+        Section("Interrupted verified transfers") {
+            ForEach(viewModel.restoredTransfers) { entry in
+                VStack(alignment: .leading) {
+                    Text(entry.source.host ?? "Package")
+                    Text(entry.state == .resumeAvailable ? "Resume data available" : "Restart required")
+                    Label("SHA-256 pending", systemImage: "checkmark.shield")
+                        .foregroundStyle(.secondary)
+                    Button(entry.state == .resumeAvailable ? "Resume" : "Retry") {
+                        recoveryMessage = nil
+                        recoveryTask = Task { @MainActor in
+                            defer { recoveryTask = nil }
+                            do {
+                                if let url = try await viewModel.retry(entry), !Task.isCancelled {
+                                    recoveryMessage = "SHA-256 verified"
+                                    DocumentPicker.export([url])
+                                }
+                            } catch {
+                                if !Task.isCancelled { recoveryMessage = "Transfer did not complete or verify." }
+                            }
+                            await viewModel.reloadRestoredTransfers()
+                        }
+                    }
+                    .disabled(recoveryTask != nil)
+                }
+            }
+            if let recoveryMessage { Text(recoveryMessage) }
+        }
     }
 
     private var listContent: some View {
         List {
             header
             filterPills
+            if filter == .all, !viewModel.restoredTransfers.isEmpty || recoveryMessage != nil {
+                restoredTransfersSection
+            }
             if !filteredDownloads.isEmpty { activeDownloadsSection }
             if (filter == .all || filter == .completed) && !viewModel.downloadedFiles.isEmpty {
                 downloadedFilesSection
             }
-            if filteredDownloads.isEmpty && ((filter != .all && filter != .completed) || viewModel.downloadedFiles.isEmpty) {
+            if (filter != .all || viewModel.restoredTransfers.isEmpty), filteredDownloads.isEmpty && ((filter != .all && filter != .completed) || viewModel.downloadedFiles.isEmpty) {
                 emptyState
             }
             actionsSection

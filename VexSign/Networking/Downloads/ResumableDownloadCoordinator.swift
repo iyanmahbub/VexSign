@@ -4,7 +4,7 @@
 import Foundation
 import os
 
-actor ResumableDownloadCoordinator {
+actor ResumableDownloadCoordinator: RestoredTransfersProviding {
     struct Progress: Equatable, Sendable {
         let receivedBytes: Int64
         let expectedBytes: Int64?
@@ -16,6 +16,16 @@ actor ResumableDownloadCoordinator {
 
     init(resumeStore: TransferResumeStore = TransferResumeStore()) {
         self.resumeStore = resumeStore
+    }
+
+    func restoredTransfers() async throws -> [RestoredTransfer] {
+        try await resumeStore.entries().filter { entry in
+            !active.contains(.init(source: entry.source, digest: entry.digest, wifiOnly: entry.wifiOnly, resumeData: nil))
+        }
+    }
+
+    func retry(_ entry: RestoredTransfer) async throws -> URL {
+        try await download(from: entry.source, sha256: entry.digest, wifiOnly: entry.wifiOnly)
     }
 
     /// Returns a private, verified artifact. The caller owns the resulting directory.

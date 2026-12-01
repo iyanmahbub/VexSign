@@ -1,9 +1,5 @@
-// MARK: - Documented external hand-off
-//
-// A VexSign storage container is never itself launchable. This service builds
-// the third-party LiveContainer URL shape with URLComponents and reports only
-// what iOS actually accepted. `canOpenURL` is a query-scheme check, not proof
-// that an app is installed, signed or able to launch a guest.
+//  ContainerURLHandoff.swift
+//  VexSign
 
 import Foundation
 import UIKit
@@ -29,7 +25,7 @@ final class UIKitContainerURLOpener: ContainerURLOpening {
 }
 
 @MainActor
-final class ContainerURLHandoff {
+final class ContainerURLHandoff: ContainerHandoffProviding {
     private let opener: any ContainerURLOpening
 
     init(opener: (any ContainerURLOpening)? = nil) {

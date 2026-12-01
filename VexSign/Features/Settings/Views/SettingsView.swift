@@ -1,7 +1,5 @@
-//
 //  SettingsView.swift
-//  VexSign — Smartly Categorized & Organized Settings
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews
@@ -205,8 +203,8 @@ struct SettingsView: View {
                         Label(.localized("Expiry Reminders"), systemImage: "bell.badge.fill")
                     }
                     Toggle(isOn: Binding(
-                        get: { SourceURLPolicy.allowInsecureHTTP },
-                        set: { SourceURLPolicy.allowInsecureHTTP = $0 }
+                        get: { appContainer.repositoryTransportPreferences.allowsLocalHTTP },
+                        set: { appContainer.repositoryTransportPreferences.setAllowsLocalHTTP($0) }
                     )) {
                         Label(.localized("Allow Insecure HTTP Sources"), systemImage: "exclamationmark.shield.fill")
                     }

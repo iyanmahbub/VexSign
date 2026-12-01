@@ -1,9 +1,5 @@
-// MARK: - VexSign-owned application container model
-//
-// A container here is a directory inside VexSign's own sandbox. It is NOT an
-// iOS application sandbox, not an installed app, and not an independent process.
-// The model names the only thing it can honestly represent: managed storage and
-// configuration belonging to a VexSign library record.
+//  AppContainerModels.swift
+//  VexSign
 
 import Foundation
 import SwiftUI
@@ -238,9 +234,9 @@ enum ContainerArchiveError: LocalizedError, Equatable {
 }
 
 
-struct ContainerArchiveFile: FileDocument {
+struct ContainerArchiveFile: FileDocument, Sendable {
     static var readableContentTypes: [UTType] { [.data, .zip] }
-    var data: Data
+    let data: Data
 
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
