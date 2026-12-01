@@ -34,7 +34,8 @@ ALIASES = (
 # as tool configuration; every other root file must be on this reviewed list.
 ROOT_FILES = {
     ".editorconfig", ".gitattributes", ".gitignore", ".swiftformat", ".swiftlint.yml",
-    "LICENSE", "Makefile", "README.md", "CHANGELOG.md",
+    "LICENSE", "Makefile", "README.md", "AGENTS.md",
+    "CHANGELOG.md",
     "CONTRIBUTING.md",
     "CONVENTIONS.md",
     "SECURITY.md", "app-repo.json",
