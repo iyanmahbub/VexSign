@@ -31,6 +31,26 @@ actor TransferResumeStore {
         return record
     }
 
+    func entries() throws -> [RestoredTransfer] {
+        let manager = FileManager.default
+        guard manager.fileExists(atPath: root.path) else { return [] }
+        guard let files = manager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey],
+                                             options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]) else { return [] }
+        var entries: [RestoredTransfer] = []
+        for case let url as URL in files.prefix(128) {
+            try Task.checkCancellation()
+            guard url.pathExtension == "json",
+                  let info = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]), // try? ok: skip unreadable entries
+                  info.isRegularFile == true, info.isSymbolicLink == false, let size = info.fileSize, size <= 768 * 1024,
+                  let data = try? Data(contentsOf: url), // try? ok: a concurrently removed entry is absent
+                  let record = try? JSONDecoder().decode(Record.self, from: data), // try? ok: discard malformed recovery files
+                  path(record) == url, (record.resumeData?.count ?? 0) <= Self.maximumResumeBytes else { continue }
+            entries.append(.init(source: record.source, digest: record.digest, wifiOnly: record.wifiOnly,
+                                 state: record.resumeData?.isEmpty == false ? .resumeAvailable : .restartRequired))
+        }
+        return entries
+    }
+
     func save(_ record: Record) throws {
         guard record.source.absoluteString.utf8.count <= 4096,
               (record.resumeData?.count ?? 0) <= Self.maximumResumeBytes else { throw VexSignError.archiveSizeLimitExceeded }

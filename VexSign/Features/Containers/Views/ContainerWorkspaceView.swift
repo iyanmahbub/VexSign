@@ -1,8 +1,5 @@
-// MARK: - Application containers UI
-//
-// These screens are a view over VexSign-owned storage. They never describe a
-// container as an installed iOS app sandbox or claim that a hand-off launched
-// anything.
+//  ContainerWorkspaceView.swift
+//  VexSign
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -29,9 +26,7 @@ struct ContainerWorkspaceView: View {
         }
         .task {
             if model == nil {
-                model = ContainerWorkspaceModel(
-                    workspaceProvider: { [weak services] in services?.workspace.snapshot ?? .empty }
-                )
+                model = services.makeContainerWorkspaceModel()
             }
             await model?.load()
         }
@@ -130,7 +125,7 @@ struct ContainerWorkspaceView: View {
 }
 
 private struct ContainerCreateView: View {
-    @ObservedObject var model: ContainerWorkspaceModel
+    let model: ContainerWorkspaceModel
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var detail = ""
@@ -168,7 +163,7 @@ private struct ContainerCreateView: View {
 private struct ContainerRestoreView: View {
     let file: URL
     @Binding var password: String
-    @ObservedObject var model: ContainerWorkspaceModel
+    let model: ContainerWorkspaceModel
     @Environment(\.dismiss) private var dismiss
     @State private var preview: ContainerExportManifest?
     @State private var replaceExisting = false
@@ -218,7 +213,7 @@ private struct ContainerRestoreView: View {
 }
 
 private struct ContainerDetailView: View {
-    @ObservedObject var model: ContainerWorkspaceModel
+    let model: ContainerWorkspaceModel
     let container: AppContainerRecord
     @State private var containerName: String
     @State private var detail: String

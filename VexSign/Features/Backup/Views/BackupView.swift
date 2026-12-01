@@ -1,9 +1,5 @@
-//
 //  BackupView.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import SwiftUI
 import NimbleViews
@@ -40,6 +36,9 @@ struct BackupView: View {
     // MARK: Body
     var body: some View {
         NBList(.localized("Backup & Restore")) {
+            NavigationLink("Encrypted Metadata Backup") {
+                EncryptedBackupMetadataView(model: services.makeEncryptedBackupViewModel())
+            }
             Section {
                 Button {
                     guard let attempt = _beginOperation() else { return }

@@ -4,18 +4,7 @@
 import Foundation
 
 actor EncryptedBackupService {
-    struct Contents: Codable, Equatable, Sendable {
-        struct AppMetadata: Codable, Equatable, Sendable {
-            let bundleIdentifier: String
-            let displayName: String
-            let version: String
-            let buildNumber: String
-        }
-
-        let repositorySources: [URL]
-        let signingPresets: [SigningConfiguration]
-        let apps: [AppMetadata]
-    }
+    typealias Contents = EncryptedBackupContents
 
     private static let prefix = Data("VEXBK2\n\u{01}".utf8)
     private static let maximumBytes = 8 * 1024 * 1024

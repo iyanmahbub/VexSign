@@ -1,6 +1,15 @@
+//  SubsystemBoundaries.swift
+//  VexSign
+
 import Foundation
 
 // MARK: - Security & Transfer Boundaries
+
+protocol RepositoryTransportPreferences: Sendable {
+    var allowsLocalHTTP: Bool { get }
+    func normalizedRepositoryURL(_ address: String) throws -> URL
+    func setAllowsLocalHTTP(_ allowed: Bool)
+}
 
 protocol SecurityPolicyValidating: Sendable {
     func validatePackageDownloadURL(_ url: URL) throws

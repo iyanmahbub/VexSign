@@ -123206,6 +123206,17 @@
           }
         }
       }
+    },
+    "Could not list interrupted transfers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not list interrupted transfers"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -647,7 +647,8 @@ final class ContainerPipelineTests: XCTestCase {
     func testApplicationRecordAssociationUsesRealLibraryMetadata() async throws {
         let root = try temporaryRoot()
         let store = try await makeStore(root)
-        let model = ContainerWorkspaceModel(store: store, workspaceProvider: {
+        let model = ContainerWorkspaceModel(store: store, archives: ContainerArchiveService(store: store),
+                                            handoff: ContainerURLHandoff(), tasks: ContainerTaskReporter(), workspaceProvider: {
             var snapshot = WorkspaceSnapshot()
             snapshot.importedApps = [LibraryAppRecord(
                 id: "record-1", uuid: "uuid-1", isSigned: false, name: "Example", version: "2.1",

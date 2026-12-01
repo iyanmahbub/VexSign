@@ -1,8 +1,5 @@
-// MARK: - VexSign-owned container storage
-//
-// All containers live under one Application Support directory. Every operation
-// is serialized by this actor and every path is derived from a generated id and
-// validated components. Nothing in this file creates an iOS app sandbox.
+//  ContainerStore.swift
+//  VexSign
 
 import Foundation
 import UniformTypeIdentifiers
@@ -42,7 +39,7 @@ struct ContainerRecoveryReport: Equatable, Sendable {
     }
 }
 
-actor ContainerStore {
+actor ContainerStore: ContainerWorkspaceProviding {
     private let root: URL
     private let manager: FileManager
 
