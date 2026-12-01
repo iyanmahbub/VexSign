@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Sync repository aliases
+if [ -f "Tools/Validation/repository-validation/sync_repo_aliases.py" ]; then
+  python3 Tools/Validation/repository-validation/sync_repo_aliases.py --write
+fi
+
+# 2. Strip trailing whitespace on staged text files & run swiftformat if installed
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+if [ -n "$STAGED_FILES" ]; then
+  for file in $STAGED_FILES; do
+    if [ -f "$file" ] && grep -Iq . "$file" 2>/dev/null; then
+      sed -i 's/[[:space:]]*$//' "$file"
+    fi
+  done
+
+  if command -v swiftformat >/dev/null 2>&1; then
+    SWIFT_FILES=$(echo "$STAGED_FILES" | grep -E '\.swift$' || true)
+    if [ -n "$SWIFT_FILES" ]; then
+      echo "$SWIFT_FILES" | xargs swiftformat --quiet || true
+    fi
+  fi
+
+  # Re-stage auto-fixed files
+  echo "$STAGED_FILES" | xargs git add
+fi
+
+# 3. Check for whitespace errors
+git diff --cached --check
+
+# 4. Run full verification suite
+make verify

@@ -3,9 +3,9 @@
   <h1>VexSign</h1>
   <p><b>Import → inspect → sign → install. One on-device IPA workspace.</b></p>
   <p>
-    <a href="https://github.com/raynmahbub/VexSign/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/raynmahbub/VexSign?label=latest%20release"></a>
-    <a href="https://github.com/raynmahbub/VexSign/blob/main/LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-blue.svg"></a>
-    <a href="https://github.com/raynmahbub/VexSign/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/raynmahbub/VexSign/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="https://github.com/iyanmahbub/VexSign/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iyanmahbub/VexSign?label=latest%20release"></a>
+    <a href="https://github.com/iyanmahbub/VexSign/blob/main/LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-blue.svg"></a>
+    <a href="https://github.com/iyanmahbub/VexSign/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/iyanmahbub/VexSign/actions/workflows/ci.yml/badge.svg"></a>
   </p>
   <p><a href="#download">Download</a> · <a href="#features">Features</a> · <a href="#build--test">Build</a> · <a href="Docs/Architecture.md">Architecture</a></p>
   <img src="VexSign/Resources/brand/hero.svg" alt="VexSign: sign, install, and manage apps on device" width="100%">
@@ -259,14 +259,14 @@ For upstream changes and pinned revisions, see
 
 Download an IPA or add the VexSign source to a compatible signer:
 
-[![Download IPA](VexSign/Resources/brand/download-ipa.svg)](https://github.com/raynmahbub/VexSign/releases/latest)
-[![Add Source](VexSign/Resources/brand/add-source.svg)](https://celloserenity.github.io/altdirect/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fraynmahbub%2FVexSign%2Fmain%2Fapp-repo.json)
+[![Download IPA](VexSign/Resources/brand/download-ipa.svg)](https://github.com/iyanmahbub/VexSign/releases/latest)
+[![Add Source](VexSign/Resources/brand/add-source.svg)](https://celloserenity.github.io/altdirect/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fiyanmahbub%2FVexSign%2Fmain%2Fapp-repo.json)
 
 - **Self-hosted Safari install:** distributors with an eligible pre-signed IPA can
   generate a first-install site from the signing screen.
 - **Stable:** the download button opens the latest stable release; choose its IPA asset.
-- **Nightly:** browse [all releases](https://github.com/raynmahbub/VexSign/releases) for dated pre-releases.
-- **Temporary CI build:** open [CI runs](https://github.com/raynmahbub/VexSign/actions/workflows/ci.yml),
+- **Nightly:** browse [all releases](https://github.com/iyanmahbub/VexSign/releases) for dated pre-releases.
+- **Temporary CI build:** open [CI runs](https://github.com/iyanmahbub/VexSign/actions/workflows/ci.yml),
   select a completed full run and download its **`VexSign-unsigned-…`** artifact.
   GitHub sign-in may be required to download artifacts. The artifact contains the
   Debug IPA, commit/version metadata and SHA-256 checksums, expires
@@ -281,9 +281,9 @@ signer, paste the source URL below manually.
 
 Already using a compatible signer? Open one of these links to add the stable VexSign feed:
 
-- [Add to VexSign](vexsign://source/https://raw.githubusercontent.com/raynmahbub/VexSign/main/app-repo.json)
-- [Add to AltStore](altstore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fraynmahbub%2FVexSign%2Fmain%2Fapp-repo.json)
-- [Add to SideStore](sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fraynmahbub%2FVexSign%2Fmain%2Fapp-repo.json)
+- [Add to VexSign](vexsign://source/https://raw.githubusercontent.com/iyanmahbub/VexSign/main/app-repo.json)
+- [Add to AltStore](altstore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fiyanmahbub%2FVexSign%2Fmain%2Fapp-repo.json)
+- [Add to SideStore](sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fiyanmahbub%2FVexSign%2Fmain%2Fapp-repo.json)
 
 If a link does not open your app, copy the stable source URL shown below and add it manually.
 
@@ -292,12 +292,12 @@ If a link does not open your app, copy the stable source URL shown below and add
 An unsigned IPA cannot install itself; account setup inside VexSign starts only
 after an eligible copy of VexSign is already installed.
 
-Download an **unsigned IPA** from [Releases](https://github.com/raynmahbub/VexSign/releases)
+Download an **unsigned IPA** from [Releases](https://github.com/iyanmahbub/VexSign/releases)
 and sign it with an existing sideloading tool/identity. Existing VexSign users can
 sign an update in-app. Stable source URL:
 
 ```text
-https://raw.githubusercontent.com/raynmahbub/VexSign/main/app-repo.json
+https://raw.githubusercontent.com/iyanmahbub/VexSign/main/app-repo.json
 ```
 
 Read the [Web Manager contract](Tools/Validation/security-validation/evidence/service-contracts.md) before enabling those flows.
@@ -417,7 +417,7 @@ repository can accept the billed minutes by setting the repository variable
 `quick` job says so in its summary. A skip is not build evidence.
 
 ```bash
-git clone https://github.com/raynmahbub/VexSign.git
+git clone https://github.com/iyanmahbub/VexSign.git
 cd VexSign
 make bootstrap
 open VexSign.xcworkspace   # VexSign scheme; choose your development team
