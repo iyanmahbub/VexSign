@@ -1,10 +1,5 @@
-//
-//  DylibHandler.swift
-//  vexsign
-//
-//  Created by VexSign Contributors on 8/17/24.
-//  Copyright (c) 2026 VexSign Team
-//
+//  TweakHandler.swift
+//  VexSign
 
 import Foundation
 import ZsignSwift
@@ -18,11 +13,14 @@ class TweakHandler {
 	private var _options: Options
 	/// Legacy injection files + ellekit when needed.
 	private var _urls: [URL]
+    private let bundledRuntimeOnly: Bool
 
 	init(
 		app: URL,
-		options: Options = OptionsManager.shared.options
+		options: Options = OptionsManager.shared.options,
+        bundledRuntimeOnly: Bool = false
 	) {
+        self.bundledRuntimeOnly = bundledRuntimeOnly
 		self._app = app
 		self._options = options
 		self._urls = options.injectionFiles
@@ -75,6 +73,7 @@ class TweakHandler {
 		if let resourceURL = Bundle.main.resourceURL?.appendingPathComponent("ellekit.deb"), _fileManager.fileExists(atPath: resourceURL.path) {
 			return resourceURL
 		}
+        if bundledRuntimeOnly { return nil }
 		let bundleResource = Bundle.main.bundleURL.appendingPathComponent("Resources/ellekit.deb")
 		if _fileManager.fileExists(atPath: bundleResource.path) {
 			return bundleResource
@@ -128,7 +127,7 @@ class TweakHandler {
 			if _options.experiment_replaceSubstrateWithEllekit {
 				SigningLog.shared.info(.localized("Replacing Substrate with ElleKit"))
 				try _fileManager.removeFileIfNeeded(at: frameworksPath)
-				try await addEllekit(reason: "replacement requested")
+				try await addEllekit(reason: "replacement requested", required: bundledRuntimeOnly)
 			} else {
 				return
 			}
@@ -137,7 +136,7 @@ class TweakHandler {
 			if needsSubstrate {
 				try await addEllekit(reason: "detected Substrate/Substitute dependency", required: true)
 			} else if _hasAnyInjection {
-				try await addEllekit(reason: "bundle hook runtime")
+				try await addEllekit(reason: "bundle hook runtime", required: bundledRuntimeOnly)
 			}
 		}
 	}
@@ -429,6 +428,7 @@ class TweakHandler {
 	/// The result is read back from the file rather than taken from the rewrite's return
 	/// value: what matters is whether an absolute path is still there.
 	private func _redirectHookRuntime(inBinaryAt binary: URL) throws {
+        guard !bundledRuntimeOnly else { return }
 		let paths = TweakCompatibility.hookRuntimeLoadPaths(in: MachOInspector.inspect(fileAt: binary))
 		guard !paths.isEmpty else { return }
 		for old in paths {
@@ -450,6 +450,9 @@ class TweakHandler {
 	/// Adds the load command for an injected library to the app's own executable. A failure
 	/// here would otherwise produce a signed app that silently lacks the tweak.
 	private func _addLoadCommand(_ loadPath: String, toExecutableAt executable: URL, for fileName: String) throws {
+        if bundledRuntimeOnly {
+            try InjectionBinaryAdmission.validate(executableAt: executable, proposedLoadPath: loadPath)
+        }
 		guard Zsign.injectDyLib(appExecutable: executable.path, with: loadPath) else {
 			throw TweakCompatibility.Rejected(
 				fileName: fileName,
@@ -459,7 +462,7 @@ class TweakHandler {
 		// The native engine is the only writer; re-read its result before the app
 		// is signed. No load command means no tweak, and no tweak is silently
 		// accepted just because the engine returned success.
-		if !_options.injectionConfigurations.isEmpty {
+		if bundledRuntimeOnly || !_options.injectionConfigurations.isEmpty {
 			try InjectionBinaryAdmission.verify(executableAt: executable, expectedLoadPath: loadPath)
 		}
 	}
