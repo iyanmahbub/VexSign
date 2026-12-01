@@ -1,11 +1,5 @@
-//
 //  IPAFileViewerView.swift
 //  VexSign
-//
-//  Opens one file from the IPA Explorer: property lists get the structured editor, text gets a
-//  real editor, images get a preview, binaries get a hex peek and their linked libraries.
-//  Everything can be renamed, replaced, shared or deleted from here.
-//
 
 import SwiftUI
 import NimbleViews
@@ -15,7 +9,7 @@ import NimbleExtensions
 struct IPAFileViewerView: View {
     @EnvironmentObject private var services: AppContainer
 	@Environment(\.dismiss) private var dismiss
-	@ObservedObject private var _workspace: ArchiveWorkspaceModel
+	private let _workspace: ArchiveWorkspaceModel
 
 	let entry: IPAFileEntry
 

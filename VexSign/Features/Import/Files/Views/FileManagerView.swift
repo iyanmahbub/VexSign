@@ -1,15 +1,5 @@
-//
 //  FileManagerView.swift
 //  VexSign
-//
-//  A browser for VexSign's own Documents folder: every file the app stores, including the
-//  parts the Library and Storage screens never show (logs, Web Manager uploads, imported
-//  folders, certificates). Directories push another level, files open in
-//  `FileManagerItemView` where they can be read and edited.
-//
-//  Files, kinds and sniffing come from `IPAFileLoader`/`IPAFileKind` — the same engine the IPA
-//  Explorer uses, so a `.plist` opens with the same editor in both places.
-//
 
 import SwiftUI
 import QuickLook
@@ -23,7 +13,7 @@ struct FileManagerView: View {
 	/// The Documents root gets a title, a summary header and the "open in Files" shortcut.
 	var isRoot: Bool = false
 
-	@EnvironmentObject private var files: FileWorkspaceModel
+	@Environment(FileWorkspaceModel.self) private var files
 
 	@State private var _loadGeneration = UUID()
 	@State private var _entries: [IPAFileEntry] = []

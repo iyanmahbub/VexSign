@@ -590,6 +590,14 @@ final class AppContainer: ObservableObject {
         for url in queued { router.handle(url) }
     }
 
+    func makeUpdateRulesViewModel(bundleID: String) -> UpdateRulesViewModel {
+        UpdateRulesViewModel(bundleID: bundleID, provider: PerAppUpdateRulesStore.shared)
+    }
+
+    func makeCatalogWorkspaceModel() -> CatalogWorkspaceModel {
+        CatalogWorkspaceModel(provider: CatalogWorkspaceAdapter(container: self))
+    }
+
     func makeContainerWorkspaceModel() -> ContainerWorkspaceModel {
         let store = ContainerStore()
         return ContainerWorkspaceModel(store: store, archives: ContainerArchiveService(store: store),

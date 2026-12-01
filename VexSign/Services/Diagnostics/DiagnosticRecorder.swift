@@ -1,10 +1,5 @@
-//
 //  DiagnosticRecorder.swift
 //  VexSign
-//
-//  The narrow write interface used by services. It is a closure, so tests can
-//  collect events in memory and the composition root owns the real journal.
-//
 
 import Foundation
 import OSLog
@@ -60,7 +55,7 @@ struct DiagnosticExportFilter: Sendable {
     }
 }
 
-struct DiagnosticRecorder: Sendable {
+struct DiagnosticRecorder: DeviceDiagnosticsRecording {
     private let write: @Sendable (DiagnosticEvent) async -> Void
 
     init(write: @escaping @Sendable (DiagnosticEvent) async -> Void) {

@@ -1,16 +1,5 @@
-//
 //  PerAppUpdateRules.swift
 //  VexSign
-//
-//  Per-app update rules: ignore a version, ignore a source, pin the signing
-//  certificate, disable automatic updates, prefer a specific repository and
-//  preserve custom signing options across updates. Keyed by bundle
-//  identifier, persisted as JSON in UserDefaults.
-//
-//  `AppUpdateChecker` consults these rules while computing pending updates;
-//  the signing flow honors `pinnedCertificateUUID` and
-//  `preserveSigningOptions` when an update is signed.
-//
 
 import Foundation
 import Combine
@@ -34,7 +23,7 @@ struct PerAppUpdateRule: Codable, Equatable, Sendable {
 	}
 }
 
-final class PerAppUpdateRulesStore: ObservableObject {
+final class PerAppUpdateRulesStore: ObservableObject, UpdateRulesProviding {
 	static let shared = PerAppUpdateRulesStore()
 
 	static let defaultsKey = "VexSign.perAppUpdateRules"

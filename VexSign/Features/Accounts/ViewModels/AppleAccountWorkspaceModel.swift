@@ -1,11 +1,15 @@
+//  AppleAccountWorkspaceModel.swift
+//  VexSign
+
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class AppleAccountWorkspaceModel: ObservableObject {
-    @Published private(set) var state: AppleAccountState
+@Observable
+final class AppleAccountWorkspaceModel {
+    private(set) var state: AppleAccountState
     private let useCase: AppleAccountWorkspaceUseCase
-    private var observation: Task<Void, Never>?
+    @ObservationIgnored private var observation: Task<Void, Never>?
     init(useCase: AppleAccountWorkspaceUseCase) {
         self.useCase = useCase; state = useCase.state()
         let changes = useCase.changes()

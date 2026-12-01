@@ -1,11 +1,15 @@
+//  FileWorkspaceModel.swift
+//  VexSign
+
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class FileWorkspaceModel: ObservableObject {
-    @Published private(set) var usage: FileStorageUsage
+@Observable
+final class FileWorkspaceModel {
+    private(set) var usage: FileStorageUsage
     private let useCase: FileWorkspaceUseCase
-    private var observation: Task<Void, Never>?
+    @ObservationIgnored private var observation: Task<Void, Never>?
     init(useCase: FileWorkspaceUseCase) {
         self.useCase = useCase; usage = useCase.usage()
         let changes = useCase.usageChanges()

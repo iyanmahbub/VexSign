@@ -1,6 +1,11 @@
+//  CompanionArchiveModel.swift
+//  VexSign
+
 import Foundation
+import Observation
 
 @MainActor
+@Observable
 final class CompanionArchiveModel {
     private let useCase: CompanionArchiveUseCase
     init(useCase: CompanionArchiveUseCase) { self.useCase = useCase }

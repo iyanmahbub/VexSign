@@ -1,8 +1,5 @@
-// MARK: - Application sources, catalog discovery and updates
-//
-// Every row is backed by a validated, persisted `CatalogSnapshot`, a registered
-// source, or a real installed-app/version comparison. No placeholder catalog
-// entries, ratings or simulated transfer progress are used here.
+//  CatalogWorkspaceView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews
@@ -37,7 +34,7 @@ struct CatalogWorkspaceView: View {
             }
         }
         .task {
-            if model == nil { model = CatalogWorkspaceModel(container: container) }
+            if model == nil { model = container.makeCatalogWorkspaceModel() }
             await model?.load()
         }
     }
@@ -256,7 +253,7 @@ struct CatalogWorkspaceView: View {
 
 }
 private struct CatalogAddSourceView: View {
-    @ObservedObject var model: CatalogWorkspaceModel
+    let model: CatalogWorkspaceModel
     @Environment(\.dismiss) private var dismiss
     @State private var address = ""
     @State private var format: CatalogSourceFormat = .altStore
@@ -299,7 +296,7 @@ private struct CatalogAddSourceView: View {
 private struct CatalogSourceDetailView: View {
     let source: CatalogSourceRecord
     let onEdit: (CatalogSourceRecord) -> Void
-    @ObservedObject var model: CatalogWorkspaceModel
+    let model: CatalogWorkspaceModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -342,10 +339,10 @@ private struct CatalogSourceDetailView: View {
                     }
                     Toggle(String.localized("Enabled"), isOn: Binding(
                         get: { source.enabled },
-                        set: { model.setEnabled(source, enabled: $0) }
+                        set: { enabled in Task { await model.setEnabled(source, enabled: enabled) } }
                     ))
                     Button(String.localized("Remove Source"), role: .destructive) {
-                        model.removeSource(source)
+                        Task { await model.removeSource(source) }
                         dismiss()
                     }
                 }
@@ -357,7 +354,7 @@ private struct CatalogSourceDetailView: View {
 
 private struct CatalogSourceEditView: View {
     let source: CatalogSourceRecord
-    @ObservedObject var model: CatalogWorkspaceModel
+    let model: CatalogWorkspaceModel
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var summary: String
@@ -415,7 +412,7 @@ private struct CatalogSourceEditView: View {
 
 private struct CatalogAppDetailView: View {
     let app: CatalogAppRecord
-    @ObservedObject var model: CatalogWorkspaceModel
+    let model: CatalogWorkspaceModel
 
     var body: some View {
         NBNavigationView(app.name, displayMode: .inline) {

@@ -1,11 +1,5 @@
-//
 //  AutomationView.swift
 //  VexSign
-//
-//  Settings → Automation: the opt-in "Do-Not-Disturb of signing" — a scheduled background
-//  pass that checks for updates, optionally signs + queues them, runs the cleanup sweep and
-//  posts one summary notification. Installing still needs the user in the loop.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -361,7 +355,7 @@ private struct AutomationPreviewView: View {
             }
         }
         .sheet(item: $editing) { selection in
-            PerAppUpdateRulesView(appName: selection.name, bundleID: selection.id, currentVersion: selection.version)
+            PerAppUpdateRulesView(model: services.makeUpdateRulesViewModel(bundleID: selection.id), appName: selection.name, bundleID: selection.id, currentVersion: selection.version)
         }
     }
 }
