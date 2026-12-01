@@ -202,7 +202,7 @@ final class ZsignEngineTests: XCTestCase {
 	func testAProfileThatDoesNotNameTheCertificateIsNamedAsSuch() {
 		let leaf = Data([0xAA, 0xBB, 0xCC])
 		let other = Data([0x01, 0x02, 0x03])
-		let leafFingerprint = SigningIdentity.fingerprint(of: leaf)
+		let leafFingerprint = ParsedSigningIdentity.fingerprint(of: leaf)
 
 		XCTAssertEqual(
 			ZsignEngine.identityProblem(
@@ -260,7 +260,7 @@ final class ZsignEngineTests: XCTestCase {
 
     func testAProfileThatNamesNoCertificatesCannotAuthorizeTheLeaf() {
         let values: [[Data]?] = [nil, []]
-        let leafFingerprint = SigningIdentity.fingerprint(of: Data([0xAA, 0xBB, 0xCC]))
+        let leafFingerprint = ParsedSigningIdentity.fingerprint(of: Data([0xAA, 0xBB, 0xCC]))
         for certificates in values {
             XCTAssertEqual(ZsignEngine.identityProblem(provisioningProfile: Data([0x01]),
                 certificate: Data([0x02]), leafFingerprint: leafFingerprint,

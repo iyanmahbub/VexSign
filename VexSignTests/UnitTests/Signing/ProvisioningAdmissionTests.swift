@@ -92,13 +92,13 @@ final class ProvisioningAdmissionTests: XCTestCase {
 
     func testCertificateDatesAndDERMustBeFullyConsumedAndCalendarValid() throws {
         let original = SigningRegressionFixture.certificateDER
-        XCTAssertNotNil(SigningIdentity(original))
-        XCTAssertNil(SigningIdentity(original + Data([0])))
+        XCTAssertNotNil(ParsedSigningIdentity(original))
+        XCTAssertNil(ParsedSigningIdentity(original + Data([0])))
         var impossible = original
         let before = Data("261031234148Z".utf8)
         let range = try XCTUnwrap(impossible.range(of: before))
         impossible.replaceSubrange(range, with: Data("261332234148Z".utf8))
-        XCTAssertNil(SigningIdentity(impossible), "Calendar normalization must not turn month 13/day 32 into a valid certificate date.")
+        XCTAssertNil(ParsedSigningIdentity(impossible), "Calendar normalization must not turn month 13/day 32 into a valid certificate date.")
         XCTAssertNil(DER.element([0x30, 0], at: Int.max))
         XCTAssertNil(DER.element([0x1f, 0], at: 0), "High-tag form is outside this bounded DER subset.")
     }

@@ -1,9 +1,5 @@
-//
-//  VexSignApp.swift / AppDelegate
+//  VexSignApp.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 10.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -170,6 +166,14 @@ struct VexSignApp: App {
                 }
             }
             .task {
+                do {
+                    try await appContainer.bootstrapper.prepare()
+                } catch is CancellationError {
+                    return
+                } catch {
+                    // The bootstrapper records a sanitized diagnostic; existing workflows remain available.
+                }
+                guard !Task.isCancelled else { return }
                 await AppLifecycleCoordinator.launch()
                 if isUIAutomationLaunch {
                     _onboardingCompleted = true

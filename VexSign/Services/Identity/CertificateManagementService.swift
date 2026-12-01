@@ -182,7 +182,7 @@ enum CertificateManagementService {
         }
         if keyData.isEmpty { return CertificateImportDiagnosis.emptyCertificateFile }
 
-        let identity: SigningIdentity
+        let identity: ParsedSigningIdentity
         do {
             identity = try SigningIdentityStore.inspect(keyData, password: password).identity
         } catch {
@@ -210,9 +210,9 @@ enum CertificateManagementService {
         return nil
     }
 
-    static func profileAuthorizes(_ identity: SigningIdentity, profile: Certificate) -> Bool {
+    static func profileAuthorizes(_ identity: ParsedSigningIdentity, profile: Certificate) -> Bool {
         guard let certificates = profile.DeveloperCertificates, !certificates.isEmpty else { return false }
-        return certificates.contains { SigningIdentity.fingerprint(of: $0) == identity.fingerprint }
+        return certificates.contains { ParsedSigningIdentity.fingerprint(of: $0) == identity.fingerprint }
     }
 
     /// The same bounded, format-aware parser is used by import, diagnostics and

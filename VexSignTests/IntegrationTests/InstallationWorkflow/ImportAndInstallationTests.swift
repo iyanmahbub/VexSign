@@ -467,7 +467,7 @@ final class ImportAndInstallationTests: XCTestCase {
 
     func testCertificateImportRequiresTheProfileToNameTheActualP12Leaf() throws {
         var profile = try SigningRegressionFixture.profile()
-        let identity = try XCTUnwrap(SigningIdentity(SigningRegressionFixture.certificateDER))
+        let identity = try XCTUnwrap(ParsedSigningIdentity(SigningRegressionFixture.certificateDER))
         profile.DeveloperCertificates = [Data("another leaf".utf8)]
         XCTAssertFalse(CertificateManagementService.profileAuthorizes(identity, profile: profile))
         profile.DeveloperCertificates = [Data("another leaf".utf8), SigningRegressionFixture.certificateDER]

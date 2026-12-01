@@ -21,9 +21,9 @@ import NimbleExtensions
 
 enum SignerMatch: Equatable, Sendable {
 	/// The bundle carries a certificate that the selected certificate also carries.
-	case same(SigningIdentity)
+	case same(ParsedSigningIdentity)
 	/// The bundle carries a certificate the selected certificate does not.
-	case different(bundle: SigningIdentity, selected: String)
+	case different(bundle: ParsedSigningIdentity, selected: String)
 	/// No basis for a comparison. Never rendered as a warning.
 	case unknown(String)
 
@@ -33,7 +33,7 @@ enum SignerMatch: Equatable, Sendable {
 	}
 
 	/// The bundle's own signing certificate, when it has one.
-	var signer: SigningIdentity? {
+	var signer: ParsedSigningIdentity? {
 		switch self {
 		case .same(let signer): signer
 		case .different(let signer, _): signer
@@ -71,8 +71,8 @@ enum SignerMatch: Equatable, Sendable {
 	///   - selected: certificates the selected profile authorizes (its `DeveloperCertificates`).
 	///   - selectedLabel: what to call the selected certificate in the warning.
 	static func evaluate(
-		bundle: [SigningIdentity],
-		selected: [SigningIdentity],
+		bundle: [ParsedSigningIdentity],
+		selected: [ParsedSigningIdentity],
 		selectedLabel: String
 	) -> SignerMatch {
 		guard let signer = bundle.first else {

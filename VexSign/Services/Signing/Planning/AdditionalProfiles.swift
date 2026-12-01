@@ -109,8 +109,8 @@ enum AdditionalProfiles {
 		// Same rule as `ZsignEngine.identityProblem`: a profile that names certificates must
 		// name this one. Unknown on either side is left to the signing-time check.
 		if let leafCertificate, !leafCertificate.isEmpty, !profileCertificates.isEmpty {
-			let named = profileCertificates.map { SigningIdentity.fingerprint(of: $0) }
-			guard named.contains(SigningIdentity.fingerprint(of: leafCertificate)) else { return .notIssuedForCertificate }
+			let named = profileCertificates.map { ParsedSigningIdentity.fingerprint(of: $0) }
+			guard named.contains(ParsedSigningIdentity.fingerprint(of: leafCertificate)) else { return .notIssuedForCertificate }
 		}
 		return nil
 	}

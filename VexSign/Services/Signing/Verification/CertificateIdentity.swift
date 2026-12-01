@@ -18,7 +18,7 @@ import NimbleExtensions
 enum CertificateIdentity {
 	/// The certificates this pair's profile authorizes. Empty when the profile is missing or
 	/// carries none — which the caller must treat as "unknown", never as "mismatch".
-	static func identities(of certificate: CertificatePair) -> [SigningIdentity] {
+	static func identities(of certificate: CertificatePair) -> [ParsedSigningIdentity] {
 		guard
 			let profile = Storage.shared.getProvisionFileDecoded(for: certificate),
 			let certificates = profile.DeveloperCertificates,
@@ -27,7 +27,7 @@ enum CertificateIdentity {
 			return []
 		}
 
-		return certificates.compactMap { SigningIdentity($0) }
+		return certificates.compactMap { ParsedSigningIdentity($0) }
 	}
 
 	/// What to call the certificate in a sentence.

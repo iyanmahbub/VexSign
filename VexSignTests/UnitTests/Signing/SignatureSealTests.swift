@@ -41,16 +41,16 @@ final class SignatureSealTests: XCTestCase {
     }
 
     private func verify(_ fixture: Fixture, bytes: Data? = nil, fingerprint: String? = nil,
-                        entitlements: [String: Any] = [:], info: Data? = nil) throws -> SigningIdentity {
+                        entitlements: [String: Any] = [:], info: Data? = nil) throws -> ParsedSigningIdentity {
         try SignatureVerifier.verifyExecutable(at: file(bytes ?? fixture.executable), identifier: fixture.identifier,
-            team: fixture.team, certificateFingerprint: fingerprint ?? SigningIdentity.fingerprint(of: fixture.certificate),
+            team: fixture.team, certificateFingerprint: fingerprint ?? ParsedSigningIdentity.fingerprint(of: fixture.certificate),
             entitlements: entitlements, info: info, resources: nil, expectsApplication: true,
             now: SigningRegressionFixture.now)
     }
 
     func testExactPublicFixtureVerifiesEveryDirectoryPageSlotAndActualSigner() throws {
         let value = try fixture(), signer = try verify(value)
-        XCTAssertEqual(signer.fingerprint, SigningIdentity.fingerprint(of: value.certificate))
+        XCTAssertEqual(signer.fingerprint, ParsedSigningIdentity.fingerprint(of: value.certificate))
         XCTAssertEqual(signer.teamIdentifier, value.team)
         XCTAssertFalse(VexNativeSupportsSigningCertificate(value.certificate), "It is intentionally not a production Apple signing identity.")
         let image = try XCTUnwrap(MachOEntitlements.images(in: value.executable).first)
