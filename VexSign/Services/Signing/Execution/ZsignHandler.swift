@@ -1,9 +1,5 @@
-//
 //  ZsignHandler.swift
 //  VexSign
-//
-//  Created by VexSign Team on 17.04.2025.
-//
 
 import Foundation
 import OSLog
@@ -55,7 +51,14 @@ final class ZsignHandler {
         }
 	}
 
-	func sign() async throws {
+    func sign() async throws {
+        try await sign(expectedProfile: nil)
+    }
+
+    func sign(
+        expectedProfile: ProvisioningProfile?,
+        validateSigner: ((SignatureVerifier.AssetExpectation) async throws -> Void)? = nil
+    ) async throws {
         try await executionGate.withAsyncPermit {
             let inventory = try await MainActor.run { try SigningIdentityStore.leasedSnapshot() }
             defer { withExtendedLifetime(inventory.leases) {} }
@@ -68,6 +71,19 @@ final class ZsignHandler {
             defer {
                 do { try FileManager.default.removeItem(at: prepared.workspace) }
                 catch { SigningLog.shared.warn("Protected signing inputs will be removed with the working directory.") }
+            }
+            if let expectedProfile {
+                guard prepared.review.mainIdentityReference == preferred,
+                      let asset = prepared.assets["."], asset.teamIdentifier == expectedProfile.teamID else {
+                    throw VexSignError.bundleIdentifierMismatch
+                }
+                let embedded = try ProvisioningProfileParser.parse(
+                    CertificateInputReader.read(URL(fileURLWithPath: prepared.request.provisionPath))
+                )
+                guard UUID(uuidString: embedded.UUID) == expectedProfile.id else {
+                    throw VexSignError.bundleIdentifierMismatch
+                }
+                try await validateSigner?(asset)
             }
             self.resolutionReview = prepared.review
             self.verificationAssets = prepared.assets

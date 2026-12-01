@@ -1,3 +1,6 @@
+//  SigningIdentityStore.swift
+//  VexSign
+
 import Foundation
 import CoreData
 import Security
@@ -7,6 +10,18 @@ import Zsign
 /// Only locations and Keychain access are resolved on the owning actor. Bounded
 /// parsing and the certificate/private-key challenge run off the main actor.
 enum SigningIdentityStore {
+    @MainActor
+    static func certificateReference(for id: UUID) throws -> String {
+        let request = CertificatePair.fetchRequest()
+        request.predicate = NSPredicate(format: "uuid ==[c] %@", id.uuidString)
+        request.fetchLimit = 2
+        let matches = try Storage.shared.context.fetch(request)
+        guard matches.count == 1, let row = matches.first, !row.objectID.isTemporaryID else {
+            throw VexSignError.keychainItemNotFound
+        }
+        return row.objectID.uriRepresentation().absoluteString
+    }
+
     struct Input: Sendable {
         let reference: String
         let name: String
