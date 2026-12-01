@@ -12,6 +12,10 @@ struct AppearanceTintColorView: View {
     private let _groups: [(title: String, items: [(name: String, hex: String)])] = [
         ("VexSign", [
             ("Default", "#848ef9"),
+            ("Store Blue", "#0A7AFF"),
+            ("Sky Mint", "#14B8A6"),
+            ("Berry Sunset", "#D946EF"),
+            ("Obsidian Frost", "#64748B"),
             ("V2", "#B496DC")
         ]),
         ("Vibrant", [

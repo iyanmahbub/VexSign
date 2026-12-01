@@ -142,6 +142,27 @@ final class DesignSystemTests: XCTestCase {
         }
     }
 
+    func testAlternateIconCatalogProvidesAppStoreStudioPresetsAndValidAccents() {
+        let featured = AppIconView.featuredIcons
+        XCTAssertEqual(
+            featured.map(\.displayName),
+            ["Default", "Store Blue", "Sky Mint", "Berry Sunset", "Obsidian Frost", "Clear Glass"]
+        )
+        XCTAssertEqual(
+            featured.map(\.key),
+            [nil, "AppIcon-StoreBlue", "AppIcon-SkyMint", "AppIcon-BerrySunset", "AppIcon-ObsidianFrost", "AppIcon-Clear"]
+        )
+        let all = AppIconView.allIcons
+        XCTAssertEqual(Set(all.map(\.id)).count, all.count)
+        for option in all {
+            XCTAssertTrue(option.accentHex.hasPrefix("#"))
+            XCTAssertEqual(option.accentHex.count, 7)
+            XCTAssertNotNil(UInt32(option.accentHex.dropFirst(), radix: 16))
+        }
+        XCTAssertEqual(AppIconView.iconOption(for: "AppIcon-StoreBlue").displayName, "Store Blue")
+        XCTAssertEqual(AppIconView.iconOption(for: "NonexistentIconKey").displayName, "Default")
+    }
+
     func testLibraryAttentionDoesNotTreatMissingEvidenceAsFailure() {
         let now = Date(timeIntervalSince1970: 1_000_000)
         XCTAssertNil(LibraryAttentionReason.evaluate(isSigned: true, expiry: nil, revoked: false, hasUpdate: false, now: now))

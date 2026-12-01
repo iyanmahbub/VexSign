@@ -123217,6 +123217,61 @@
           }
         }
       }
+    },
+    "Alternate Home Screen icons are not supported on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternate Home Screen icons are not supported on this device."
+          }
+        }
+      }
+    },
+    "App Store Studio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store Studio"
+          }
+        }
+      }
+    },
+    "Classic Editions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic Editions"
+          }
+        }
+      }
+    },
+    "Match App Accent Tint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match App Accent Tint"
+          }
+        }
+      }
+    },
+    "Select a Home Screen icon preset. When accent sync is enabled, VexSign harmonizes buttons and highlights with your chosen icon." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a Home Screen icon preset. When accent sync is enabled, VexSign harmonizes buttons and highlights with your chosen icon."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
