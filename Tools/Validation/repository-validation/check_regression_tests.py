@@ -85,6 +85,14 @@ def base_sha() -> str:
             return base
     except (OSError, subprocess.CalledProcessError):
         pass
+    try:
+        base = subprocess.check_output(
+            ["git", "rev-parse", "origin/main"], cwd=ROOT, text=True
+        ).strip()
+        if commit_exists(base):
+            return base
+    except (OSError, subprocess.CalledProcessError):
+        pass
     # The branch was cut from a commit that main has since rewritten, so there
     # is no common ancestor. The previous commit is still the best portable
     # comparison for a local check; CI uses the immutable PR base instead.
@@ -122,6 +130,11 @@ class RegressionPolicyTests(unittest.TestCase):
     def test_unreachable_commit_sha_is_not_treated_as_valid_base(self):
         self.assertFalse(commit_exists("636fa47" + "0" * 33))
         self.assertFalse(commit_exists("0" * 40))
+
+    def test_rewritten_history_resolves_a_reachable_comparison_base(self):
+        resolved = base_sha()
+        self.assertEqual(len(resolved), 40)
+        self.assertTrue(commit_exists(resolved))
 
 
 def main() -> int:
