@@ -64,7 +64,7 @@ class DocumentationTests(unittest.TestCase):
         for name in ('download-ipa.svg', 'add-source.svg'):
             self.assertIn('Resources/brand/' + name, readme)
             ET.parse(checker.ROOT / 'VexSign/Resources/brand' / name)
-        self.assertIn('https://github.com/raynmahbub/VexSign/releases/latest', readme)
+        self.assertIn('https://github.com/iyanmahbub/VexSign/releases/latest', readme)
         self.assertIn('VexSign-unsigned-', readme)
         self.assertIn('14 days', readme)
         self.assertIn('applies to new uploads', readme)  # Older runs do not retroactively gain artifacts.
