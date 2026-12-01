@@ -1,11 +1,5 @@
-//
 //  DiagnosticBundleExporter.swift
 //  VexSign
-//
-//  Packages a comprehensive, sanitized diagnostic bundle (.zip) containing activity logs,
-//  system metrics, certificate metadata summaries, and active signing configurations for
-//  easy 1-tap bug reporting and debugging without leaking passwords or private keys.
-//
 
 import Foundation
 import UIKit
@@ -90,12 +84,12 @@ enum DiagnosticBundleExporter {
             } else {
                 outcomesData = await (outcomes ?? OperationOutcomeJournal()).exportJSON()
             }
-            try outcomesData.write(to: stagingDir.appendingPathComponent("operations.json"))
+            try Data(DiagnosticRedactor.replaceMarker(in: String(decoding: outcomesData, as: UTF8.self)).utf8).write(to: stagingDir.appendingPathComponent("operations.json"))
 
             // 8. Structured diagnostic events, sanitized again at the export
             //    boundary. An empty history exports an empty envelope.
             let eventsData = await (events ?? DiagnosticEventJournal()).exportJSON(filter: filter)
-            try eventsData.write(to: stagingDir.appendingPathComponent("diagnostic-events.json"))
+            try Data(DiagnosticRedactor.replaceMarker(in: String(decoding: eventsData, as: UTF8.self)).utf8).write(to: stagingDir.appendingPathComponent("diagnostic-events.json"))
 
             // 9. Compress into ZIP
 			let filesToZip = try fm.contentsOfDirectory(at: stagingDir, includingPropertiesForKeys: nil)
@@ -116,7 +110,7 @@ enum DiagnosticBundleExporter {
 	/// passwords, tokens, PEM blocks, pairing keys, UDIDs, emails, and container paths
 	/// are scrubbed consistently with `FileLogger`.
 	static func _sanitize(_ text: String) -> String {
-		LogRedaction.redact(text)
+		DiagnosticRedactor.replaceMarker(in: LogRedaction.redact(text))
 	}
 
 	// MARK: - Builders
@@ -186,8 +180,8 @@ enum DiagnosticBundleExporter {
 		for cert in certs {
 			let prov = Storage.shared.getProvisionFileDecoded(for: cert)
 			let item: [String: Any] = [
-				"nickname": LogRedaction.redact(cert.nickname ?? "Unnamed"),
-				"teamName": LogRedaction.redact(prov?.TeamName ?? "Unknown"),
+				"nickname": DiagnosticRedactor.redact(cert.nickname ?? "Unnamed"),
+				"teamName": DiagnosticRedactor.redact(prov?.TeamName ?? "Unknown"),
 				"teamID": prov?.TeamIdentifier.first ?? "Unknown",
 				"hasPasswordConfigured": !(cert.signingPassword ?? "").isEmpty,
 				"provisionExpiration": prov?.ExpirationDate.description ?? "Unknown",

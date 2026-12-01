@@ -21,6 +21,7 @@ final class AppContainer: ObservableObject {
     let bootstrapper: AppBootstrapper
     let grandSlamAuth: GrandSlamAuthClient
     let resumableDownloads: ResumableDownloadCoordinator
+    let encryptedBackups: EncryptedBackupService
 
     let cloudConfiguration: CloudConfigurationModel
     let backups: BackupWorkspaceUseCase
@@ -140,12 +141,14 @@ final class AppContainer: ObservableObject {
         core: CoreDomainPorts = .unwired(),
         bootstrapper: AppBootstrapper = AppBootstrapper(),
         grandSlamAuth: GrandSlamAuthClient = GrandSlamAuthClient(account: { NativeSigningManager.shared }),
-        resumableDownloads: ResumableDownloadCoordinator = ResumableDownloadCoordinator()
+        resumableDownloads: ResumableDownloadCoordinator = ResumableDownloadCoordinator(),
+        encryptedBackups: EncryptedBackupService = EncryptedBackupService()
     ) {
         self.core = core
         self.bootstrapper = bootstrapper
         self.grandSlamAuth = grandSlamAuth
         self.resumableDownloads = resumableDownloads
+        self.encryptedBackups = encryptedBackups
         self.cloudConfiguration = CloudConfigurationModel(useCase: CloudConfigurationUseCase(provider: cloudConfiguration))
         self.backups = BackupWorkspaceUseCase(provider: backupWorkspace)
         self.tasks = TaskWorkspaceModel(useCase: TaskWorkspaceUseCase(provider: taskWorkspace))
@@ -262,7 +265,8 @@ final class AppContainer: ObservableObject {
             }
         })
         let container = makeLiveGraph(core: .unwired(
-            codeSigner: signer, tweakInjector: injector, installationTransport: installation
+            codeSigner: signer, tweakInjector: injector, installationTransport: installation,
+            repositorySync: RepositorySyncCoordinator(), containerManager: VirtualContainerManager()
         ))
         container.registerLiveBindings()
         return container

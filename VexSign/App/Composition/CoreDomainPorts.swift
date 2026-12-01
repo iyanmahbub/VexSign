@@ -19,7 +19,9 @@ struct CoreDomainPorts: Sendable {
         previewIdentity: SigningIdentity? = nil,
         codeSigner: (any CodeSigningPort)? = nil,
         tweakInjector: (any TweakInjectingPort)? = nil,
-        installationTransport: (any InstallationTransportPort)? = nil
+        installationTransport: (any InstallationTransportPort)? = nil,
+        repositorySync: (any RepositorySyncPort)? = nil,
+        containerManager: (any ContainerManagingPort)? = nil
     ) -> Self {
         let adapter = UnwiredCoreAdapter(previewIdentity: previewIdentity)
         return Self(
@@ -29,8 +31,8 @@ struct CoreDomainPorts: Sendable {
             codeSigner: codeSigner ?? adapter,
             tweakInjector: tweakInjector ?? adapter,
             installationTransport: installationTransport ?? adapter,
-            repositorySync: adapter,
-            containerManager: adapter
+            repositorySync: repositorySync ?? adapter,
+            containerManager: containerManager ?? adapter
         )
     }
 }
