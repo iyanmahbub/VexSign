@@ -1,30 +1,35 @@
+//  DownloadsTabViewModel.swift
+//  VexSign
+
 import Foundation
+import Observation
 import NimbleExtensions
 
 /// Presentation-layer ViewModel for `DownloadsTabView`, isolating filesystem
 /// staging enumeration and file import/cleanup from SwiftUI Views.
 @MainActor
-final class DownloadsTabViewModel: ObservableObject {
-    @Published private(set) var downloadedFiles: [DownloadedFileItem] = []
+@Observable
+final class DownloadsTabViewModel {
+    private(set) var downloadedFiles: [DownloadedFileItem] = []
 
     private let downloadedFilesManager: DownloadedFilesManaging
     private let securityPolicy: SecurityPolicyValidating
     private let platform: PlatformSystemAdapting
+    private let clearCompletedHandler: () -> Void
     private let startDownloadHandler: (URL) -> Bool
 
     init(
         downloadedFiles: DownloadedFilesManaging,
         securityPolicy: SecurityPolicyValidating,
         platform: PlatformSystemAdapting,
-        startDownloadHandler: @escaping (URL) -> Bool = { url in
-            let download = DownloadManager.shared.startDownload(from: url)
-            return DownloadManager.shared.isTracked(download)
-        }
+        startDownloadHandler: @escaping (URL) -> Bool,
+        clearCompletedHandler: @escaping () -> Void = {}
     ) {
         self.downloadedFilesManager = downloadedFiles
         self.securityPolicy = securityPolicy
         self.platform = platform
         self.startDownloadHandler = startDownloadHandler
+        self.clearCompletedHandler = clearCompletedHandler
     }
 
     var stagingDirectoryURL: URL {
@@ -86,11 +91,8 @@ final class DownloadsTabViewModel: ObservableObject {
         return true
     }
 
-    func clearCompleted(in downloadManager: DownloadManager) {
-        let completed = downloadManager.downloads.filter { $0.phase == .completed }
-        for download in completed {
-            downloadManager.cancelDownload(download)
-        }
+    func clearCompleted() {
+        clearCompletedHandler()
         refreshStagedFiles()
         platform.notifySuccess(.localized("Cleared completed downloads"), systemImage: "trash")
     }

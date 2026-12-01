@@ -1,16 +1,5 @@
-//
 //  CompanionClient.swift
 //  VexSign
-//
-//  Reads a companion snapshot from the iPhone's Web Manager. HTTPS is mandatory
-//  by default: the platform validates the Web Manager's host certificate against
-//  a device CA whose SHA-256 fingerprint the user compares out of band. The
-//  accepted CA is kept in Keychain. HTTP is possible only after an explicit opt-in
-//  for a local-network address; it is never used as a fallback. Redirects are
-//  refused so URLSession cannot forward credentials to another request target.
-//
-//  Foundation/Security/CryptoKit only, shared by the tvOS and visionOS apps.
-//
 
 import CryptoKit
 import Foundation
@@ -565,6 +554,9 @@ struct CompanionClient {
 		}
 
 		do {
+			guard data.count <= CompanionSnapshot.maximumPayloadBytes else {
+				throw URLError(.dataLengthExceedsMaximum)
+			}
 			return try JSONDecoder().decode(T.self, from: data)
 		} catch {
 			throw CompanionClientError.decoding(error.localizedDescription)
@@ -592,9 +584,17 @@ struct CompanionClient {
 
 		let cached = Self._sessions.session(for: url, pinned: pinned, expectedFingerprint: expectedFingerprint)
 		do {
-			let response = try await cached.session.data(for: request)
+			let (stream, response) = try await cached.session.bytes(for: request)
 			if let failure = cached.delegate.takeFailure() { throw failure }
-			return response
+			let limit = CompanionSnapshot.maximumPayloadBytes
+			guard response.expectedContentLength <= Int64(limit) else { throw URLError(.dataLengthExceedsMaximum) }
+			var data = Data()
+			for try await byte in stream {
+				try Task.checkCancellation()
+				guard data.count < limit else { throw URLError(.dataLengthExceedsMaximum) }
+				data.append(byte)
+			}
+			return (data, response)
 		} catch {
 			if let failure = cached.delegate.takeFailure() { throw failure }
 			throw error

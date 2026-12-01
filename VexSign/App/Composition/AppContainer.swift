@@ -591,7 +591,18 @@ final class AppContainer: ObservableObject {
         DownloadsTabViewModel(
             downloadedFiles: downloadedFiles,
             securityPolicy: securityPolicy,
-            platform: platform
+            platform: platform,
+            startDownloadHandler: { url in
+                let manager = DownloadManager.shared
+                let download = manager.startDownload(from: url)
+                return manager.isTracked(download)
+            },
+            clearCompletedHandler: {
+                let manager = DownloadManager.shared
+                for download in manager.downloads.filter({ $0.phase == .completed }) {
+                    manager.cancelDownload(download)
+                }
+            }
         )
     }
 
