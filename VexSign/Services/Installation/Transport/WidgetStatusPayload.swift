@@ -1,19 +1,10 @@
-//
 //  WidgetStatusPayload.swift
 //  VexSign
-//
-//  The snapshot the Home Screen status widget renders. It lives in the app group
-//  both targets already share (`group.com.vexsign.app`), so the extension never
-//  touches CoreData or the Keychain — the app writes, the widget reads.
-//
-//  Compiled into BOTH targets (see the widget target's membership exceptions in
-//  project.pbxproj), so it stays iOS 16-safe and dependency-free.
-//
 
 import Foundation
 import SwiftUI
 
-struct WidgetStatusPayload: Codable, Equatable {
+struct WidgetStatusPayload: Codable, Equatable, Sendable {
 	/// Days until the active certificate expires; nil when no certificate exists.
 	var certDaysRemaining: Int?
 	/// Display name of the certificate the countdown belongs to.
@@ -33,6 +24,7 @@ struct WidgetStatusPayload: Codable, Equatable {
 	// MARK: Sharing
 
 	static let appGroupIdentifier = "group.com.vexsign.app"
+	private static let maximumPayloadBytes = 8 * 1024
 	static let defaultsKey = "VexSign.widgetStatusPayload"
 	static let downloadControlKey = "VexSign.downloadControlCommand"
 
@@ -45,7 +37,7 @@ struct WidgetStatusPayload: Codable, Equatable {
 	@discardableResult
 	func store() -> Bool {
 		guard let defaults = Self.sharedDefaults else { return false }
-		guard let data = try? JSONEncoder().encode(self) else { return false }
+		guard let data = try? JSONEncoder().encode(self), data.count <= Self.maximumPayloadBytes else { return false }
 		defaults.set(data, forKey: Self.defaultsKey)
 		return true
 	}
@@ -53,7 +45,7 @@ struct WidgetStatusPayload: Codable, Equatable {
 	static func load() -> WidgetStatusPayload? {
 		guard
 			let defaults = sharedDefaults,
-			let data = defaults.data(forKey: defaultsKey)
+			let data = defaults.data(forKey: defaultsKey), data.count <= maximumPayloadBytes
 		else { return nil }
 		return try? JSONDecoder().decode(WidgetStatusPayload.self, from: data)
 	}

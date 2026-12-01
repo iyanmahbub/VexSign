@@ -178,8 +178,12 @@ trigger a refresh, a certificate check, Update All or a cleanup on the phone.
 - **Apple Watch** (watchOS 10+): certificate countdown, counts, four remote
   commands over WatchConnectivity, plus a complication widget.
 
-See [companion platforms](#companion-targets) for pairing, build commands and the
-limits.
+Open the workspace and select the companion scheme for your destination. TV and
+Vision connect to the phone’s Web Manager; Watch uses WatchConnectivity. The
+companion transport caps each JSON response and watch snapshot at 256 KiB. The
+Home Screen status widget reads a separate app-group payload capped at 8 KiB.
+These limits bound payloads, not the extension’s total memory use; measure peak
+memory on the target device before treating a memory budget as verified.
 
 </details>
 
@@ -331,7 +335,7 @@ promise to the user and, for a distributed build, to App Review.
 - **App Review applies to external testers.** Internal TestFlight testers do not
   require review; external testers do.
 
-### Parity caveats that are now explicit
+### Workflow behavior
 
 - **Import actions follow the saved signing state.** The Get/import button now says
   Add to Library, Sign or Sign & Install according to auto-sign and the saved
@@ -474,9 +478,9 @@ its build-tool plugin reads only `license_plist.yml` from the project root, so
 that file lives at the root (`license_plist.yml`), and its `packagePaths` list the
 local packages' `Package.swift` files.
 
-Feature use cases and shared workspace contracts use injected ports. Legacy
-UI-to-storage/service coupling is still tracked, not claimed to be fully removed.
-Folder organization alone does not establish an Xcode build or device capability.
+Feature use cases receive workspace contracts through app composition. Portable
+checks verify repository structure and policy; simulator runs and physical-device
+checks provide separate evidence for UI and platform behavior.
 
 ## Quality & releases
 

@@ -242,11 +242,12 @@ class CrossSubsystemStateContractTests(unittest.TestCase):
                 "catalog": "VexSign/Features/Sources/ViewModels/CatalogWorkspaceModel.swift",
                 "device": "VexSign/Services/Devices/DeviceUpdatePlanner.swift",
                 "downloads": "VexSign/Features/Downloads/ViewModels/DownloadsTabViewModel.swift",
+                "composition": "VexSign/App/Composition/AppContainer.swift",
                 "home": "VexSign/DesignSystem/Components/VexHomeComponents.swift",
             }.items()
         }
         self.assertIn("DownloadAdmission.isAccepted(download, in: downloads)", sources["manager"])
-        for name in ("catalog", "device", "downloads", "home"):
+        for name in ("catalog", "device", "home"):
             source = sources[name]
             self.assertTrue(
                 "DownloadManager.shared.isTracked(download)" in source
@@ -256,6 +257,12 @@ class CrossSubsystemStateContractTests(unittest.TestCase):
             )
         self.assertNotIn("return download.url == request.url", sources["device"])
         self.assertNotIn("return true\n        }", sources["downloads"])
+        factory = sources["composition"].split("func makeDownloadsTabViewModel()", 1)[1].split("\n    func ", 1)[0]
+        self.assertIn("startDownloadHandler: { url in", factory)
+        self.assertIn("let download = manager.startDownload(from: url)", factory)
+        self.assertIn("return manager.isTracked(download)", factory)
+        self.assertIn("guard startDownloadHandler(url) else { return false }", sources["downloads"])
+        self.assertNotIn("DownloadManager.shared", sources["downloads"])
         tests = (ROOT / "VexSignTests/UnitTests/Application/DownloadAdmissionTests.swift").read_text()
         for case in ("testRegisteredObjectIsAccepted", "testPlaceholderWithTheSameURLIsRejected",
                      "testEmptyManagerListNeverReportsSuccess",
