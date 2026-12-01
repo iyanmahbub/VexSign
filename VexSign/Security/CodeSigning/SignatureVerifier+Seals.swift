@@ -66,7 +66,7 @@ extension SignatureVerifier {
                         throw SealFailure(.bundleIdentifierMismatch, "The produced Bundle Identifier differs from the reviewed component identifier.")
                     }
                     let profileData = try CertificateInputReader.read(url.appendingPathComponent("embedded.mobileprovision"))
-                    guard SigningIdentity.fingerprint(of: profileData) == asset.profileDigest else {
+                    guard ParsedSigningIdentity.fingerprint(of: profileData) == asset.profileDigest else {
                         throw SealFailure(.profileChanged, "The embedded profile differs from the exact authenticated profile selected for this component.")
                     }
                     let profile = try ProvisioningProfileParser.parse(profileData)
@@ -75,7 +75,7 @@ extension SignatureVerifier {
                             teamIdentifier: signer.teamIdentifier, displayName: signer.commonName,
                             notBefore: signer.notBefore, notAfter: signer.notAfter, keyAvailability: .accessible),
                         profile: profile, isAuthenticated: true,
-                        authorizedCertificateFingerprints: Set((profile.DeveloperCertificates ?? []).map { SigningIdentity.fingerprint(of: $0) }))
+                        authorizedCertificateFingerprints: Set((profile.DeveloperCertificates ?? []).map { ParsedSigningIdentity.fingerprint(of: $0) }))
                     let validation = ProfileCompatibilityValidator.evaluate(candidate,
                         for: .init(relativePath: path, bundleIdentifier: asset.bundleIdentifier,
                             platform: asset.platform, requiredEntitlements: expectedEntitlements), deviceUDID: asset.deviceUDID)
@@ -98,7 +98,7 @@ extension SignatureVerifier {
     static func verifyExecutable(at url: URL, identifier: String?, team: String,
                                  certificateFingerprint: String, entitlements: [String: Any],
                                  info: Data?, resources: Data?, expectsApplication: Bool,
-                                 now: Date = Date()) throws -> SigningIdentity {
+                                 now: Date = Date()) throws -> ParsedSigningIdentity {
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
         guard data.count <= 2 * 1024 * 1024 * 1024 else { throw SealFailure("The executable exceeds the supported inspection size.") }
         let actual = try MachOEntitlements.requiredEntitlements(in: data)
@@ -106,7 +106,7 @@ extension SignatureVerifier {
             throw SealFailure(.entitlementNotGranted, "The sealed entitlements differ from the exact authorized component plan.")
         }
         let images = try MachOEntitlements.images(in: data)
-        var signer: SigningIdentity?
+        var signer: ParsedSigningIdentity?
         for image in images {
             try Task.checkCancellation()
             guard let signature = image.signatureRange, signature.upperBound == image.range.upperBound,
@@ -147,7 +147,7 @@ extension SignatureVerifier {
                 }
             } else if primaryType != 2 { throw SealFailure("A SHA256 CodeDirectory is required.") }
             guard let certificate = VexVerifyCodeSignatureCMS(Data(cms.dropFirst(8)), primary, alternate),
-                  let identity = SigningIdentity(certificate), identity.fingerprint == certificateFingerprint,
+                  let identity = ParsedSigningIdentity(certificate), identity.fingerprint == certificateFingerprint,
                   identity.teamIdentifier == team, let from = identity.notBefore, let until = identity.notAfter,
                   from <= now, until > now else { throw SealFailure(.signerMismatch, "The cryptographic signer is missing, invalid, expired, or differs from the authorized identity.") }
             if let signer, signer.fingerprint != identity.fingerprint { throw SealFailure(.signerMismatch, "The executable slices carry different signing identities.") }

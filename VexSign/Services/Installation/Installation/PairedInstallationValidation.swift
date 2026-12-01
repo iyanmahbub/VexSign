@@ -57,14 +57,14 @@ enum PairedInstallationValidation {
                   let signerExpiry = signer.notAfter, signerExpiry.timeIntervalSince1970.isFinite,
                   let team = profile.TeamIdentifier.first, signer.teamIdentifier == team,
                   let authorizedCertificates = profile.DeveloperCertificates,
-                  authorizedCertificates.contains(where: { SigningIdentity.fingerprint(of: $0) == signer.fingerprint }),
+                  authorizedCertificates.contains(where: { ParsedSigningIdentity.fingerprint(of: $0) == signer.fingerprint }),
                   let componentExecutable = SigningInputValidation.executable(in: bundle) else {
                 throw Failure(.localized("A component's signer is not authorized by its authenticated embedded profile. Sign the app with compatible assets first."))
             }
             let bytes = try Data(contentsOf: componentExecutable, options: .mappedIfSafe)
             let entitlements = try MachOEntitlements.requiredEntitlements(in: bytes)
             assets[path] = .init(bundleIdentifier: componentID, certificateFingerprint: signer.fingerprint,
-                teamIdentifier: team, profileDigest: SigningIdentity.fingerprint(of: profileData),
+                teamIdentifier: team, profileDigest: ParsedSigningIdentity.fingerprint(of: profileData),
                 entitlements: entitlements, deviceUDID: device.deviceIdentifier)
             earliestExpiry = min(earliestExpiry, min(profile.ExpirationDate, signerExpiry))
         }

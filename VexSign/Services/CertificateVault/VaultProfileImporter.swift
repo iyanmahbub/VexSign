@@ -70,7 +70,7 @@ enum VaultProfileImporter {
                 VaultEntitlement(key: $0, value: render(grants[$0]?.value))
             },
             capabilities: capabilities(in: grants),
-            certificateFingerprints: (profile.DeveloperCertificates ?? []).map(SigningIdentity.fingerprint(of:)),
+            certificateFingerprints: (profile.DeveloperCertificates ?? []).map(ParsedSigningIdentity.fingerprint(of:)),
             parseStatus: parseStatus,
             validity: validity,
             limitations: (missing.isEmpty ? [] : ["Missing or unreadable: " + missing.joined(separator: ", ")]) + limitations,

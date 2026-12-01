@@ -1,15 +1,39 @@
+//  VexSignError.swift
+//  VexSign
+
 import Foundation
 import OSLog
 
 /// Unified error type for VexSign with structured metadata for diagnostics.
-struct VexSignError: LocalizedError, Sendable {
+enum VexSignError: LocalizedError, Sendable, Equatable {
+    case corruptedArchive
+    case zipSlipTraversalDetected
+    case archiveSizeLimitExceeded
+    case encryptedBinaryUnsupported
+    case invalidMachOHeader
+    case invalidPKCS12Password
+    case certificateExpired
+    case certificateRevoked
+    case provisioningProfileExpired
+    case bundleIdentifierMismatch
+    case deviceUDIDNotProvisioned
+    case missingAppGroupEntitlement
+    case keychainItemNotFound
+    case keychainAccessDenied
+    case checksumVerificationFailed
+    case localServerBindFailed
+    case tunnelConnectionUnavailable
+    case installationRejected
+    case serviceUnavailable
+    case diagnostic(Diagnostic)
+
     enum Code: String, Sendable {
         // Storage
         case storeUnavailable
         case storeCorrupt
         case storeMigrationFailed
         case entityNotFound
-        
+
         // Certificate/Identity
         case certificateImportFailed
         case certificateNotFound
@@ -18,7 +42,7 @@ struct VexSignError: LocalizedError, Sendable {
         case certificatePasswordInvalid
         case keychainOperationFailed
         case provisioningProfileInvalid
-        
+
         // Signing
         case signingFailed
         case signingCancelled
@@ -27,7 +51,7 @@ struct VexSignError: LocalizedError, Sendable {
         case entitlementsMismatch
         case bundleIdMismatch
         case teamIdMismatch
-        
+
         // Installation
         case installationFailed
         case installationCancelled
@@ -37,7 +61,7 @@ struct VexSignError: LocalizedError, Sendable {
         case pairingFileInvalid
         case pairingFileMissing
         case deviceUnreachable
-        
+
         // Download/Import
         case downloadFailed
         case downloadCancelled
@@ -50,51 +74,95 @@ struct VexSignError: LocalizedError, Sendable {
         case archiveSizeExceeded
         case archiveUnsafePath
         case diskSpaceInsufficient
-        
+
         // Repository/Source
         case sourceUnreachable
         case sourceInvalidFormat
         case sourceAuthFailed
         case sourceRateLimited
         case appNotFoundInSource
-        
+
         // Tweak/Injection
         case tweakNotFound
         case tweakInjectionFailed
         case tweakDependencyMissing
         case elleKitNotFound
-        
+
         // Backup/Restore
         case backupCreationFailed
         case backupRestoreFailed
         case backupCorrupt
         case backupPasswordInvalid
-        
+
         // Network/Connectivity
         case networkUnavailable
         case networkTimeout
         case serverError
         case invalidResponse
-        
+
         // Permissions/Privacy
         case permissionDenied
         case privacyServicesDenied
-        
+
         // Generic
         case invalidInput
         case operationCancelled
         case operationTimeout
         case unknown
     }
-    
-    let code: Code
-    let message: String
-    let underlyingError: (any Error)?
-    let context: [String: String]
-    let file: String
-    let function: String
-    let line: Int
-    
+
+    struct Diagnostic: Sendable, Equatable {
+        let code: Code
+        let message: String
+        let underlyingError: (any Error)?
+        let context: [String: String]
+        let file: String
+        let function: String
+        let line: Int
+
+        // Equality describes the reported failure, not the call site or attached cause.
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.code == rhs.code && lhs.message == rhs.message && lhs.context == rhs.context
+        }
+    }
+
+    private var diagnosticDetails: Diagnostic {
+        switch self {
+        case let .diagnostic(value): return value
+        case .corruptedArchive: return Self.details(.archiveInvalid, "The archive is corrupted.")
+        case .zipSlipTraversalDetected: return Self.details(.archiveUnsafePath, "The archive contains a path outside the extraction directory.")
+        case .archiveSizeLimitExceeded: return Self.details(.archiveSizeExceeded, "The archive exceeds the allowed size.")
+        case .encryptedBinaryUnsupported: return Self.details(.archiveInvalid, "Encrypted executables are not supported.")
+        case .invalidMachOHeader: return Self.details(.archiveInvalid, "The executable has an invalid Mach-O header.")
+        case .invalidPKCS12Password: return Self.details(.certificatePasswordInvalid, "The certificate password is incorrect.")
+        case .certificateExpired: return Self.details(.certificateExpired, "The signing certificate has expired.")
+        case .certificateRevoked: return Self.details(.certificateRevoked, "The signing certificate has been revoked.")
+        case .provisioningProfileExpired: return Self.details(.provisioningProfileInvalid, "The provisioning profile has expired.")
+        case .bundleIdentifierMismatch: return Self.details(.bundleIdMismatch, "The bundle identifier does not match the provisioning profile.")
+        case .deviceUDIDNotProvisioned: return Self.details(.provisioningProfileInvalid, "The device is not listed in the provisioning profile.")
+        case .missingAppGroupEntitlement: return Self.details(.entitlementsMismatch, "The provisioning profile does not allow the required app group.")
+        case .keychainItemNotFound: return Self.details(.keychainOperationFailed, "The requested Keychain item was not found.")
+        case .keychainAccessDenied: return Self.details(.keychainOperationFailed, "Keychain access was denied.")
+        case .checksumVerificationFailed: return Self.details(.downloadIntegrityFailed, "The file checksum does not match the expected value.")
+        case .localServerBindFailed: return Self.details(.serverError, "The local server could not bind to its address.")
+        case .tunnelConnectionUnavailable: return Self.details(.networkUnavailable, "The tunnel connection is unavailable.")
+        case .installationRejected: return Self.details(.installationFailed, "The device rejected the installation.")
+        case .serviceUnavailable: return Self.details(.unknown, "This service is not configured.")
+        }
+    }
+
+    private static func details(_ code: Code, _ message: String) -> Diagnostic {
+        Diagnostic(code: code, message: message, underlyingError: nil, context: [:], file: "", function: "", line: 0)
+    }
+
+    var code: Code { diagnosticDetails.code }
+    var message: String { diagnosticDetails.message }
+    var underlyingError: (any Error)? { diagnosticDetails.underlyingError }
+    var context: [String: String] { diagnosticDetails.context }
+    var file: String { diagnosticDetails.file }
+    var function: String { diagnosticDetails.function }
+    var line: Int { diagnosticDetails.line }
+
     init(
         _ code: Code,
         message: String,
@@ -104,96 +172,93 @@ struct VexSignError: LocalizedError, Sendable {
         function: String = #function,
         line: Int = #line
     ) {
-        self.code = code
-        self.message = message
-        self.underlyingError = underlyingError
-        self.context = context
-        self.file = file
-        self.function = function
-        self.line = line
+        self = .diagnostic(Diagnostic(
+            code: code, message: message, underlyingError: underlyingError,
+            context: context, file: file, function: function, line: line
+        ))
     }
-    
+
     var errorDescription: String? {
         // This string can reach an alert, a task row and a shared export. Apply the
         // same redaction as the log path; an underlying OS error frequently carries
         // a container path or an account hint.
         let safeMessage = LogRedaction.redact(message)
         var parts = [safeMessage]
-        
+
         if let underlying = underlyingError {
             let safeUnderlying = LogRedaction.redact(underlying.localizedDescription)
             parts.append("Underlying: \(safeUnderlying)")
         }
-        
+
         if !context.isEmpty {
-            let ctx = context.map { pair in
+            let ctx = context.sorted { $0.key < $1.key }.map { pair in
                 let safeValue = LogRedaction.redact(pair.value)
                 return "\(pair.key)=\(safeValue)"
             }.joined(separator: ", ")
             parts.append("Context: [\(ctx)]")
         }
-        
+
         #if DEBUG
-        parts.append("Ref: \(file):\(function):\(line)")
+        if !file.isEmpty { parts.append("Ref: \(file):\(function):\(line)") }
         #endif
-        
+
         return parts.joined(separator: "\n")
     }
-    
+
     var debugDescription: String {
-        "VexSignError(\(code.rawValue)): \(message)"
+        "VexSignError(\(code.rawValue))"
     }
-    
+
     // MARK: - Convenience constructors
-    
+
     static func store(_ message: String, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(.storeUnavailable, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func certificate(_ message: String, code: Code = .certificateImportFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func signing(_ message: String, code: Code = .signingFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func installation(_ message: String, code: Code = .installationFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func download(_ message: String, code: Code = .downloadFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func importIPA(_ message: String, code: Code = .importFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func source(_ message: String, code: Code = .sourceUnreachable, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func tweak(_ message: String, code: Code = .tweakInjectionFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func backup(_ message: String, code: Code = .backupCreationFailed, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func network(_ message: String, code: Code = .networkUnavailable, underlying: (any Error)? = nil, context: [String: String] = [:]) -> VexSignError {
         VexSignError(code, message: message, underlyingError: underlying, context: context)
     }
-    
+
     static func permission(_ message: String, underlying: (any Error)? = nil) -> VexSignError {
         VexSignError(.permissionDenied, message: message, underlyingError: underlying)
     }
-    
+
     static func invalidInput(_ message: String, context: [String: String] = [:]) -> VexSignError {
         VexSignError(.invalidInput, message: message, context: context)
     }
-    
+
     static func unknown(_ message: String, underlying: (any Error)? = nil) -> VexSignError {
         VexSignError(.unknown, message: message, underlyingError: underlying)
     }
@@ -216,7 +281,7 @@ extension VexSignError {
             Logger.misc.log(level: level, "  Context: \(redactedContext, privacy: .private)")
         }
         #if DEBUG
-        Logger.misc.log(level: level, "  Ref: \(file):\(function):\(line)")
+        if !file.isEmpty { Logger.misc.log(level: level, "  Ref: \(file):\(function):\(line)") }
         #endif
     }
 }

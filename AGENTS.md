@@ -34,14 +34,19 @@ Nothing is committed while a gate is red.
 3. `swiftformat --lint .` when installed; `swiftlint --strict` when installed.
    An absent tool is skipped, never bypassed by editing its configuration.
 4. `make test` when Xcode and a simulator are available. On a host without
-   Xcode, say so explicitly in the pull request rather than implying coverage.
+   Xcode, say so explicitly in the handoff rather than implying coverage.
 5. Diagnose every failure to its root cause and repeat from the top. Benching a
    gate, widening a baseline file, or an `// swiftlint:disable` on a new line is
    not a fix; it is a finding to explain.
 
 ## Integration gate
 
-Once every gate is green on a working branch:
+Do not open a pull request. Integrate directly with a local fast-forward
+when the execution environment permits changing branches and pushing `main`.
+If it does not, leave the verified commit on the assigned branch and report
+that integration is blocked.
+
+Once every available gate is green on a working branch:
 
 ```
 git fetch origin

@@ -114,7 +114,7 @@ enum SigningIdentityStore {
     }
 
     struct Proof {
-        let identity: SigningIdentity
+        let identity: ParsedSigningIdentity
         let keyAvailability: SigningIdentityCandidate.KeyAvailability
         let nativeSigningSupported: Bool
     }
@@ -145,7 +145,7 @@ enum SigningIdentityStore {
         let reference = value as! SecIdentity
         var certificate: SecCertificate?
         guard SecIdentityCopyCertificate(reference, &certificate) == errSecSuccess, let certificate,
-              let identity = SigningIdentity(SecCertificateCopyData(certificate) as Data) else {
+              let identity = ParsedSigningIdentity(SecCertificateCopyData(certificate) as Data) else {
             throw InspectionFailure.certificateMissing
         }
         return try prove(reference, certificate: certificate, identity: identity)
@@ -158,7 +158,7 @@ enum SigningIdentityStore {
     static func probe(_ reference: SecIdentity) throws -> Proof {
         var certificate: SecCertificate?
         guard SecIdentityCopyCertificate(reference, &certificate) == errSecSuccess, let certificate,
-              let identity = SigningIdentity(SecCertificateCopyData(certificate) as Data) else {
+              let identity = ParsedSigningIdentity(SecCertificateCopyData(certificate) as Data) else {
             throw InspectionFailure.certificateMissing
         }
         return try prove(reference, certificate: certificate, identity: identity)
@@ -167,7 +167,7 @@ enum SigningIdentityStore {
     private static func prove(
         _ reference: SecIdentity,
         certificate: SecCertificate,
-        identity: SigningIdentity
+        identity: ParsedSigningIdentity
     ) throws -> Proof {
         let nativeSigningSupported = VexNativeSupportsSigningCertificate(SecCertificateCopyData(certificate) as Data)
         var privateKey: SecKey?

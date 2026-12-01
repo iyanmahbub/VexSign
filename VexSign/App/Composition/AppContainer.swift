@@ -1,5 +1,9 @@
+//  AppContainer.swift
+//  VexSign
+
 import Foundation
 import Combine
+import Observation
 import UIKit
 import SwiftUI
 import AltSourceKit
@@ -11,7 +15,11 @@ import NimbleExtensions
 /// `@Environment(\.appContainer)`. Tests construct isolated instances with fakes/mocks
 /// without touching global `.shared` singletons.
 @MainActor
+@Observable
 final class AppContainer: ObservableObject {
+    let core: CoreDomainPorts
+    let bootstrapper: AppBootstrapper
+
     let cloudConfiguration: CloudConfigurationModel
     let backups: BackupWorkspaceUseCase
     /// Backups handed to the app from Files/AirDrop/“Open in”. Presented once at the
@@ -82,7 +90,7 @@ final class AppContainer: ObservableObject {
     /// into the library or raise an alert above the lock, and it must not be
     /// silently dropped either. It waits, bounded, and is replayed on unlock.
     private var _pendingDeepLinks: [URL] = []
-    private var _lockObserver: AnyCancellable?
+    @ObservationIgnored private var _lockObserver: AnyCancellable?
     private static let _maxPendingDeepLinks = 8
 
     init(
@@ -126,8 +134,12 @@ final class AppContainer: ObservableObject {
         deepLinkRouterFactory: @escaping (SharedBackupInbox) -> DeepLinkRouterUseCase,
         homePackageEnqueue: @escaping (URL, Bool) -> Void,
         homeURLDownload: @escaping (URL) -> Bool,
-        homeRevealTab: @escaping (TabEnum) -> Void
+        homeRevealTab: @escaping (TabEnum) -> Void,
+        core: CoreDomainPorts = .unwired(),
+        bootstrapper: AppBootstrapper = AppBootstrapper()
     ) {
+        self.core = core
+        self.bootstrapper = bootstrapper
         self.cloudConfiguration = CloudConfigurationModel(useCase: CloudConfigurationUseCase(provider: cloudConfiguration))
         self.backups = BackupWorkspaceUseCase(provider: backupWorkspace)
         self.tasks = TaskWorkspaceModel(useCase: TaskWorkspaceUseCase(provider: taskWorkspace))
@@ -227,6 +239,12 @@ final class AppContainer: ObservableObject {
     // MARK: - Production Composition Root
 
     static func live() -> AppContainer {
+        let container = makeLiveGraph(core: .unwired())
+        container.registerLiveBindings()
+        return container
+    }
+
+    static func makeLiveGraph(core: CoreDomainPorts) -> AppContainer {
         let security = SecurityPolicyGateway()
         let operationOutcomes = OperationOutcomeJournal()
         let diagnosticEvents = DiagnosticEventJournal()
@@ -247,7 +265,7 @@ final class AppContainer: ObservableObject {
         let repositories = RepositoryWorkspaceAdapter(catalog: SourceCatalogStore.shared, repository: workspaceRepository)
         let sharing = UIKitTemporaryFileSharing()
         let certificateWorkspace = CertificateWorkspaceAdapter(repository: workspaceRepository, sharing: sharing)
-        let container = AppContainer(
+        return AppContainer(
             workspaceRepository: workspaceRepository,
             libraryCloning: LibraryCloningAdapter(repository: workspaceRepository, cloner: AppCloner.shared),
             fileWorkspace: FileWorkspaceAdapter(repository: workspaceRepository, sharing: sharing),
@@ -409,8 +427,13 @@ final class AppContainer: ObservableObject {
             homeRevealTab: { tab in
                 TabBarPreferences.shared.setHidden(tab, false)
                 TabSelectionObserver.shared.selectedTab = tab
-            }
+            },
+            core: core
         )
+    }
+
+    private func registerLiveBindings() {
+        let container = self
         InstallQueueWindow.shared.configure(makeRootView: {
             AnyView(InstallQueueHostView(queue: container.installationQueue)
                 // The window is hosted outside the scene's view tree, so it needs the same
@@ -435,7 +458,6 @@ final class AppContainer: ObservableObject {
         AutoSignManager.shared.outcomeRecorder = recordOutcome
         DownloadManager.shared.outcomeRecorder = recordOutcome
         InstallQueue.shared.outcomeRecorder = recordOutcome
-        return container
     }
 
     /// Maps the existing operation names onto stable diagnostic codes. This is

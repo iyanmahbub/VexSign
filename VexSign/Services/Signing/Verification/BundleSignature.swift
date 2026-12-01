@@ -9,7 +9,7 @@
 //  Reading it answers three questions the library could not answer before:
 //
 //    * is this app signed at all, or ad-hoc signed with no certificate (`noCertificates`);
-//    * which identity did the user actually keep (`SigningIdentity`, from the DER);
+//    * which identity did the user actually keep (`ParsedSigningIdentity`, from the DER);
 //    * when does that identity expire, as opposed to whatever the `CertificatePair` row says.
 //
 //  This display reader reports the CMS's claimed signer, selected by SignerInfo,
@@ -28,19 +28,19 @@ enum BundleSignature {
 		case noCodeSignature
 		/// Signed, but the signature carries no certificate — ad-hoc signing.
 		case noCertificates
-		case certificates([SigningIdentity])
+		case certificates([ParsedSigningIdentity])
 		/// The signature exists but could not be read. Never treated as "unsigned".
 		case unreadable(String)
 
         /// The SignerInfo-matched leaf first, then the remaining embedded chain.
         /// This is display metadata, not independent signature/trust evidence.
-		var identities: [SigningIdentity] {
+		var identities: [ParsedSigningIdentity] {
 			if case .certificates(let identities) = self { return identities }
 			return []
 		}
 
 		/// The certificate that most likely signed the bundle, when there is one.
-		var signer: SigningIdentity? {
+		var signer: ParsedSigningIdentity? {
 			identities.first
 		}
 
@@ -80,7 +80,7 @@ enum BundleSignature {
                   let certificates = certificateDERs(inCMS: Data(blob.dropFirst(8))) else {
                 return .unreadable(.localized("The signature carries no readable certificate set."))
             }
-            let identities = certificates.compactMap { SigningIdentity($0) }
+            let identities = certificates.compactMap { ParsedSigningIdentity($0) }
             return identities.isEmpty ? .noCertificates : .certificates(identities)
         } catch { return .unreadable(error.localizedDescription) }
     }
