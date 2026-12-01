@@ -34,7 +34,7 @@ ALIASES = (
 # as tool configuration; every other root file must be on this reviewed list.
 ROOT_FILES = {
     ".editorconfig", ".gitattributes", ".gitignore", ".swiftformat", ".swiftlint.yml",
-    "LICENSE", "Makefile", "README.md", "app-repo.json",
+    "LICENSE", "Makefile", "README.md", "AGENTS.md", "app-repo.json",
     # LicensePlistBuildTool reads only <project root>/license_plist.yml (Plugins/LicensePlistBuildTool).
     "license_plist.yml",
 }
