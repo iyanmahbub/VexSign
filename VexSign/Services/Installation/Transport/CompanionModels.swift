@@ -1,34 +1,22 @@
-//
 //  CompanionModels.swift
 //  VexSign
-//
-//  The wire format every companion (Apple TV, Apple Vision Pro, Apple Watch)
-//  speaks. The shapes deliberately match what the iPhone's Web Manager already
-//  serves — `GET /api/status`, `GET /api/library` and `GET /api/updates` in
-//  WebManagerServer+API.swift — so a companion never needs a bespoke endpoint,
-//  and the watch bridge can send the very same snapshot over WatchConnectivity.
-//
-//  Foundation only: this file is compiled into the iOS app, the tvOS app, the
-//  visionOS app and the watchOS app (see the membership exceptions in
-//  project.pbxproj), so it must not touch UIKit or CoreData.
-//
 
 import Foundation
 
 // MARK: - Status
 
 /// Mirrors `APIStatus` in WebManagerServer+API.swift.
-struct CompanionStatus: Codable, Equatable {
-	var certValid: Bool
-	var certName: String?
-	var certExpiry: String?
-	var certDaysRemaining: Int?
-	var certRevoked: Bool
-	var certPPQLess: Bool?
-	var installedApps: Int
-	var signedApps: Int
-	var pendingUpdates: Int
-	var storageFree: Int64?
+struct CompanionStatus: Codable, Equatable, Sendable {
+	let certValid: Bool
+	let certName: String?
+	let certExpiry: String?
+	let certDaysRemaining: Int?
+	let certRevoked: Bool
+	let certPPQLess: Bool?
+	let installedApps: Int
+	let signedApps: Int
+	let pendingUpdates: Int
+	let storageFree: Int64?
 
 	/// "30d" / "—" for the big countdown label.
 	var certLabel: String {
@@ -48,13 +36,13 @@ struct CompanionStatus: Codable, Equatable {
 // MARK: - Library / updates
 
 /// Mirrors `APILibraryEntry`.
-struct CompanionLibraryEntry: Codable, Equatable, Identifiable {
+struct CompanionLibraryEntry: Codable, Equatable, Sendable, Identifiable {
 	var id: String { bundleID + version }
-	var name: String
-	var bundleID: String
-	var version: String
-	var size: Int
-	var signed: Bool
+	let name: String
+	let bundleID: String
+	let version: String
+	let size: Int
+	let signed: Bool
 
 	var sizeLabel: String {
 		ByteCountFormatter.string(fromByteCount: Int64(max(size, 0)), countStyle: .file)
@@ -62,23 +50,23 @@ struct CompanionLibraryEntry: Codable, Equatable, Identifiable {
 }
 
 /// Mirrors `APIUpdateEntry`.
-struct CompanionUpdateEntry: Codable, Equatable, Identifiable {
+struct CompanionUpdateEntry: Codable, Equatable, Sendable, Identifiable {
 	var id: String { bundleID }
-	var name: String
-	var bundleID: String
-	var installedVersion: String?
-	var availableVersion: String?
+	let name: String
+	let bundleID: String
+	let installedVersion: String?
+	let availableVersion: String?
 }
 
 // MARK: - Snapshot
 
 /// Everything a companion renders in one value: what the iPhone app publishes,
 /// and what the Web Manager serves in three calls.
-struct CompanionSnapshot: Codable, Equatable {
-	var status: CompanionStatus
-	var library: [CompanionLibraryEntry]
-	var updates: [CompanionUpdateEntry]
-	var generatedAt: Date
+struct CompanionSnapshot: Codable, Equatable, Sendable {
+	let status: CompanionStatus
+	let library: [CompanionLibraryEntry]
+	let updates: [CompanionUpdateEntry]
+	let generatedAt: Date
 
 	/// Used by previews and by the watch widget before the first real payload.
 	static var placeholder: CompanionSnapshot {
@@ -108,15 +96,26 @@ struct CompanionSnapshot: Codable, Equatable {
 	/// WatchConnectivity carries `[String: Any]`, so the snapshot travels as JSON
 	/// bytes under one key rather than a hand-maintained dictionary.
 	static let contextKey = "com.vexsign.companion.snapshot"
+	static let maximumPayloadBytes = 256 * 1024
+
+	func encodedForSharing() -> Data? {
+		guard let data = try? JSONEncoder().encode(self), data.count <= Self.maximumPayloadBytes else { return nil } // try? ok: an unavailable snapshot is not published
+		return data
+	}
+
+	static func decodeShared(_ data: Data) -> Self? {
+		guard data.count <= maximumPayloadBytes else { return nil }
+		return try? JSONDecoder().decode(Self.self, from: data) // try? ok: malformed snapshots are discarded
+	}
 
 	var contextRepresentation: [String: Any] {
-		guard let data = try? JSONEncoder().encode(self) else { return [:] }
+		guard let data = encodedForSharing() else { return [:] }
 		return [Self.contextKey: data]
 	}
 
 	static func snapshot(from context: [String: Any]) -> CompanionSnapshot? {
 		guard let data = context[contextKey] as? Data else { return nil }
-		return try? JSONDecoder().decode(CompanionSnapshot.self, from: data)
+		return decodeShared(data)
 	}
 }
 

@@ -1,7 +1,5 @@
-//
 //  DownloadsTabView.swift
-//  VexSign — Downloads Management View
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews
@@ -36,7 +34,7 @@ struct DownloadsTabView: View {
 private struct DownloadsTabContent: View {
     @EnvironmentObject private var services: AppContainer
     let ownsNavigationStack: Bool
-    @ObservedObject var viewModel: DownloadsTabViewModel
+    let viewModel: DownloadsTabViewModel
     @ObservedObject var downloadManager = DownloadManager.shared
     @State private var filter: Filter = .all
     @State private var showAddSheet = false
@@ -136,7 +134,7 @@ private struct DownloadsTabContent: View {
                     Button(.localized("Resume All"), systemImage: "play.fill") { downloadManager.resumeAllDownloads() }
                     Divider()
                     Button(.localized("Clear Completed"), systemImage: "trash", role: .destructive) {
-                        viewModel.clearCompleted(in: downloadManager)
+                        viewModel.clearCompleted()
                     }
                 }
             } label: {
@@ -409,7 +407,7 @@ private struct DownloadsTabContent: View {
             }
             if !downloadManager.downloads.isEmpty || !viewModel.downloadedFiles.isEmpty {
                 Button(.localized("Clear Completed"), systemImage: "trash", role: .destructive) {
-                    viewModel.clearCompleted(in: downloadManager)
+                    viewModel.clearCompleted()
                 }
             }
         } header: {
