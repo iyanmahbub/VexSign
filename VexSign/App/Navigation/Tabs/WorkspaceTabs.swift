@@ -1,3 +1,6 @@
+//  WorkspaceTabs.swift
+//  VexSign
+
 import SwiftUI
 import NimbleViews
 import NimbleExtensions

@@ -1,15 +1,5 @@
-//
 //  WidgetRepoPayload.swift
 //  VexSign
-//
-//  The snapshot the "Repository Apps" widget renders: the apps of every
-//  repository the user has added, plus a pre-fetched icon cache in the same app
-//  group. Widgets get very little time and no reliable network, so the app does
-//  the fetching and the extension only reads files it can already see.
-//
-//  Compiled into BOTH targets (see the widget target's membership exceptions in
-//  project.pbxproj), so it stays iOS 16-safe and dependency-free.
-//
 
 import Foundation
 import SwiftUI

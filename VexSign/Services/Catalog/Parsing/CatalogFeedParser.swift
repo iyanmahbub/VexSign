@@ -1,9 +1,5 @@
-// MARK: - Versioned repository feed parsing
-//
-// Each supported dialect is parsed by its own version-aware entry point. A feed
-// is accepted as a whole or refused as a whole: a partially parsed catalog never
-// replaces a last-known-good cache. Unknown fields are preserved as data but are
-// never acted on.
+//  CatalogFeedParser.swift
+//  VexSign
 
 import Foundation
 import CryptoKit

@@ -1,9 +1,5 @@
-//
 //  SigningLiveActivityManager.swift
 //  VexSign
-//
-//  Manages the Live Activity for single-app and batch signing operations.
-//
 
 import Foundation
 import ActivityKit

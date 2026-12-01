@@ -1,16 +1,5 @@
-//
 //  ArchiveFormat.swift
 //  VexSign
-//
-//  One list of the compressions VexSign can unpack, and one place that recognises them.
-//
-//  Two hand-maintained lists used to describe the same fact: `_detectCompression` mapped magic
-//  bytes to a format, and `DebianDataMember.select` listed the `.deb` members by name. They had
-//  already drifted — zstd was accepted by neither, and once it was added to one, a `.deb` could
-//  name a member the detector did not know. Both now read this type, and `ArchiveFormatTests`
-//  asserts that a member the selector accepts always resolves to a format the detector can
-//  decode.
-//
 
 import Foundation
 

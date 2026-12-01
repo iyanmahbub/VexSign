@@ -1,10 +1,5 @@
-//
 //  IPAWorkspace.swift
 //  VexSign
-//
-//  Opens an IPA (or a library app) as a browsable, editable working copy and puts it back
-//  together again. This is the engine behind the IPA Explorer.
-//
 
 import Foundation
 import SwiftUI

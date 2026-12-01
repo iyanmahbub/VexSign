@@ -1,9 +1,5 @@
-//
 //  ProvisioningFlowSupportingViews.swift
 //  VexSign
-//
-//  The cards and pickers the provisioning wizard composes.
-//
 
 import SwiftUI
 import NimbleExtensions

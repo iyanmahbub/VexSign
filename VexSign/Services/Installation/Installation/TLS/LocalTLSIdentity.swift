@@ -1,13 +1,5 @@
-//
 //  LocalTLSIdentity.swift
 //  VexSign
-//
-//  The identity the local install server serves HTTPS with.
-//
-//  Current identities are generated locally by DeviceTLSIdentity and cached in
-//  protected Application Support for NIOSSL. No bundle/download fallback is used.
-//  Digest/PEM helpers remain useful for diagnostics and certificate parsing tests.
-//
 
 import CryptoKit
 import Foundation

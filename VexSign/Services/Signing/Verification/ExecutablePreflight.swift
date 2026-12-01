@@ -1,3 +1,6 @@
+//  ExecutablePreflight.swift
+//  VexSign
+
 import Foundation
 
 /// Read-only, bounded Mach-O inspection. Unknown never means compatible.

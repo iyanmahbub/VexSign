@@ -1,13 +1,5 @@
-//
 //  AccountRefreshPipeline.swift
 //  VexSign
-//
-//  Production wiring for the manual account refresh. The two account stages stay
-//  injected: they require approvals the user gives on the provisioning review,
-//  and neither a Shortcut nor a background pass may supply them. Signing and
-//  installing reuse the existing pipelines; verification uses the caller's probe,
-//  which defaults to the one that refuses to guess.
-//
 
 import Foundation
 

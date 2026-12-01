@@ -1,10 +1,5 @@
-//
 //  AppCloner.swift
 //  VexSign
-//
-//  Clones/duplicates an existing app bundle with a modified bundle ID and display name,
-//  storing the duplicate as a new independent library entry.
-//
 
 import Foundation
 import UIKit

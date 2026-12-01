@@ -1,11 +1,5 @@
-//
 //  WebManagerTransferLimitsTests.swift
-//  VexSignTests
-//
-//  The Web Manager streams uploads to disk, so `defaultMaxBodySize` never applies to them.
-//  These pin the replacement bounds: the per-buffer arithmetic, the free-space preflight,
-//  and the upload file's own accounting. Pure — no server, no sockets, no device.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

@@ -1,7 +1,5 @@
-//
 //  UpdateMatchingPreferences.swift
-//  VexSign — App Update Tracking & Matching Preferences
-//
+//  VexSign
 
 import SwiftUI
 import Combine

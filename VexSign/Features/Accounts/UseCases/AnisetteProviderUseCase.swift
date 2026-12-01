@@ -1,3 +1,6 @@
+//  AnisetteProviderUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Application policy depends on a Domain port, never NativeSigning, a global

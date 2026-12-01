@@ -1,17 +1,5 @@
-//
 //  CertificateExpiryPreflightTests.swift
-//  VexSignTests
-//
-//  The two certificate-expiry findings are one comparison apart, and until now they were also
-//  one code apart from the truth: "expired" is blocking and "expires in three days" is a
-//  warning, but both were emitted with `code: .certificateExpired`. The code is the stable key
-//  a log line, a test or a future consumer reads (`SigningCapability.Issue.Code` documents it as
-//  "asserted by tests and written to the signing log"), so the advisory finding claimed the
-//  blocking one's identity.
-//
-//  `PreflightChecks.expiryIssues(expiration:now:)` is the two findings as a pure function, which
-//  is what makes them testable without a Keychain-backed `CertificatePair`.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

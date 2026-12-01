@@ -1,3 +1,6 @@
+//  SigningProfile.swift
+//  VexSign
+
 import Foundation
 
 struct SigningProfile: Codable, Equatable {

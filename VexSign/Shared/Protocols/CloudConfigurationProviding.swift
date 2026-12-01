@@ -1,3 +1,6 @@
+//  CloudConfigurationProviding.swift
+//  VexSign
+
 import Foundation
 
 /// Configuration and health only. No signing/upload capability or token in an

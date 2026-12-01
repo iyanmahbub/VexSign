@@ -1,12 +1,5 @@
-//
 //  AutoSignIdentityPolicy.swift
 //  VexSign
-//
-//  Unattended signing must use the identity the user selected. An Apple Account
-//  needs provisioning, key-export and device approvals that no import pipeline,
-//  web upload or Shortcut may supply, so those paths stop with an honest review
-//  requirement instead of silently signing with a stored `.p12`.
-//
 
 import Foundation
 

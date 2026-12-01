@@ -1,9 +1,5 @@
-// MARK: - Catalog-based update detection
-//
-// Updates are decided from an installed app's real bundle identifier and
-// version against releases published by a configured source. Missing or
-// unorderable versions fail closed; a reachable catalog alone is not a claim
-// that an update is compatible with this device or signing identity.
+//  CatalogUpdateDetector.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

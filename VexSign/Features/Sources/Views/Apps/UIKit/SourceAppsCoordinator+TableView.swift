@@ -1,9 +1,5 @@
-//
 //  SourceAppsCoordinator+TableView.swift
 //  VexSign
-//
-//  Extracted from SourceAppsTableRepresentableView.swift for maintainability.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -11,7 +7,7 @@ import NimbleExtensions
 
 extension SourceAppsTableRepresentableView.Coordinator {
         // MARK: - TableView DataSource
-        
+
         func numberOfSections(in tableView: UITableView) -> Int {
             // Materialize the list + section metrics (lazy default path), then render only the windowed sections.
             _ = sortedApps
@@ -27,7 +23,7 @@ extension SourceAppsTableRepresentableView.Coordinator {
             }
             return cache.sectionRowCounts[safe: section] ?? 0
         }
-        
+
         func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
             let cell = tableView.dequeueReusableCell(withIdentifier: "AppCell", for: indexPath)
 
@@ -46,9 +42,9 @@ extension SourceAppsTableRepresentableView.Coordinator {
 
             return cell
         }
-        
+
         // MARK: - TableView Delegate
-        
+
         func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
             if #available(iOS 17, *) {
                 tableView.deselectRow(at: indexPath, animated: true)
@@ -77,11 +73,11 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 }
             }
         }
-        
+
         func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
             let headerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "SectionHeader")
             let title = getSectionTitle(for: section)
-            
+
             headerView?.contentConfiguration = UIHostingConfiguration {
                 HStack {
                     Text(verbatim: title)
@@ -90,21 +86,21 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 .font(.headline)
                 .padding(.vertical, 2)
             }
-            
+
             return headerView
         }
-        
+
         func sectionIndexTitles(for tableView: UITableView) -> [String]? {
             guard sortOption == .name else { return nil }
             // Only offer letters currently rendered, so an index tap can't hit an unrendered section.
             let sections = visibleWindow().sections
             return sections > 0 ? Array(cache.sectionTitles.prefix(sections)) : nil
         }
-        
+
         func tableView(_ tableView: UITableView, sectionForSectionIndexTitle title: String, at index: Int) -> Int {
             cache.sectionTitles.firstIndex(of: title) ?? 0
         }
-        
+
         func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
             guard let entry = getEntry(at: indexPath) else { return nil }
 
@@ -202,9 +198,9 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 return UIMenu(children: actions)
             }
         }
-        
+
         // MARK: - Helper Methods
-        
+
         func getEntry(at indexPath: IndexPath) -> (source: ASRepository, app: ASRepository.App)? {
             switch sortOption {
             case .default:
@@ -217,20 +213,20 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 return cache.groupedByDate[sectionKey]?[safe: indexPath.row]
             }
         }
-        
+
         func getSectionTitle(for section: Int) -> String {
             switch sortOption {
-            case .default: 
+            case .default:
                 if showUpdatesOnly {
                     return .localized("%lld Updates", arguments: sortedApps.count)
                 } else {
                     return .localized("%lld Apps", arguments: sortedApps.count)
                 }
-            case .name, .date: 
+            case .name, .date:
                 return cache.sectionTitles[safe: section] ?? ""
             }
         }
-        
+
         func contextActions(
             for app: ASRepository.App,
             with action: @escaping (URL?) -> Void,

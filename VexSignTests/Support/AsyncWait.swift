@@ -1,15 +1,5 @@
-//
 //  AsyncWait.swift
-//  VexSignTests
-//
-//  Two ways to wait in a test, so the timing assumption is written down.
-//
-//  A fixed sleep before a *positive* assertion is the classic flaky test: it passes on
-//  an idle machine and fails on a loaded CI runner. Wait for the condition instead. A
-//  *negative* assertion has no event to await, so it uses an explicit settle window —
-//  long enough that a stray callback would have run, and named so a reader knows the
-//  wait is deliberate rather than a guess.
-//
+//  VexSign
 
 import Foundation
 import XCTest

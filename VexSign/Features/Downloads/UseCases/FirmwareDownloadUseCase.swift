@@ -1,3 +1,6 @@
+//  FirmwareDownloadUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Coordinates firmware catalog queries and validated HTTPS IPSW downloads into Documents/Firmware.

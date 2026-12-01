@@ -1,21 +1,5 @@
-//
 //  StorageLibrarySnapshotTests.swift
-//  VexSignTests
-//
-//  Cleanup decides what to delete from a LibrarySnapshot. If the certificate
-//  fetch fails, the snapshot carries an empty certificate set — and an empty set
-//  used to mean "no certificates installed", so `clear(.leftovers)` treated every
-//  certificate on disk as an orphan and deleted it. These tests pin the fail-closed
-//  behaviour: unknown is not none.
-//
-//  The same goes for apps. The snapshot's rows are read once and the folders are
-//  judged later, so a copy that is signed or imported in between has a folder and
-//  no row. That is what a leftover looks like, and `clear(.leftovers)` deleted the
-//  bundle of an app that had just been registered. The second half pins that a
-//  copy this process is producing, or has produced, is not a leftover.
-//
-//  Pure value-type tests: no filesystem, no CoreData, no simulator state.
-//
+//  VexSign
 
 import Foundation
 import XCTest

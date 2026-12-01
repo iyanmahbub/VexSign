@@ -1,7 +1,5 @@
-//
 //  DeviceDiagnosticsView.swift
-//  VexSign — System Diagnostics
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

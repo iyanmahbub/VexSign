@@ -1,9 +1,6 @@
-//
 //  DownloadButtonView.swift
 //  VexSign
-//
-//  Created by samsam on 7/25/25.
-//
+
 import SwiftUI
 import Combine
 import AltSourceKit
@@ -40,7 +37,7 @@ class TabSelectionObserver: ObservableObject {
 	@Published var sourcesRetapped: Bool = false
     @Published var searchRequest: WorkspaceSearchRequest?
     @Published var appStoreSectionRequest: String?
-	
+
     /// Opens the App Store directly on its updates destination, even when called from Home.
     func openAppStoreUpdates() {
         appStoreSectionRequest = "Updates"
@@ -73,14 +70,14 @@ class TabSelectionObserver: ObservableObject {
     }
 
 	private var highlightTimer: Timer?
-	
+
 	func navigateToLibraryWithHighlight(uuid: String, isSigned: Bool = false) {
         librarySection = isSigned ? .signedApps : .apps
 		highlightedAppUUID = uuid
 		DispatchQueue.main.async {
 			self.selectedTab = .library
 		}
-		
+
 		highlightTimer?.invalidate()
 		highlightTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { _ in
 			DispatchQueue.main.async {
@@ -106,11 +103,11 @@ struct DownloadButtonView: View {
 	@State private var hasAppeared = false
 
 	private let tabSelection = TabSelectionObserver.shared
-	
+
 	@WorkspaceQuery(\.signedApps, order: .stored) private var signedApps: [LibraryAppRecord]
-	
+
 	@WorkspaceQuery(\.importedApps, order: .stored) private var importedApps: [LibraryAppRecord]
-	
+
 	struct InstalledAppInfo {
 		let uuid: String
 		let name: String
@@ -223,7 +220,7 @@ struct DownloadButtonView: View {
 						.buttonStyle(.borderless)
 						.transition(.scale.combined(with: .opacity))
 					}
-					
+
 					Menu {
 						if installedApp.hasUpdate || installedApp.isDowngrade || !installedApp.hasUpdate && !installedApp.isDowngrade {
 							Button {
@@ -301,8 +298,8 @@ struct DownloadButtonView: View {
 				hasAppeared = true
 			}
 		}
-		.onDisappear { 
-			cancellable?.cancel() 
+		.onDisappear {
+			cancellable?.cancel()
 		}
 		.onChange(of: downloadManager.downloads.description) { _, _ in
 			setupObserver()
@@ -316,7 +313,7 @@ struct DownloadButtonView: View {
 		.appAnimation(hasAppeared ? .easeInOut(duration: 0.25) : nil, value: downloadManager.getDownload(by: app.currentUniqueId) != nil)
 		.appAnimation(hasAppeared ? .easeInOut(duration: 0.25) : nil, value: installedApp != nil)
 	}
-	
+
 	private func setupObserver() {
 		cancellable?.cancel()
 		guard let download = downloadManager.getDownload(by: app.currentUniqueId) else {
@@ -333,7 +330,7 @@ struct DownloadButtonView: View {
 			syncProgress(from: download)
 		}
 	}
-	
+
 	private func syncProgress(from download: Download) {
 		downloadProgress = download.phaseProgress
 		downloadPhase = download.phase

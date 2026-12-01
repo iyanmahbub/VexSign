@@ -1,9 +1,6 @@
-//
 //  DownloadHeaderView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 16.05.2025.
-//
+
 import SwiftUI
 import Foundation
 import NimbleExtensions
@@ -12,24 +9,24 @@ struct DownloadHeaderView: View {
     @ObservedObject var downloadManager: DownloadManager
     @State private var viewState: HeaderState = .expanded
     @AppStorage("VexSign.downloadHeaderState") private var savedState: HeaderState = .expanded
-    
+
     enum HeaderState: String, CaseIterable {
         case expanded
         case collapsed
         case minimized
     }
-    
+
     private var activeDownloads: [Download] {
         downloadManager.downloads.filter { download in
             download.isActive || download.progress > 0 || download.unpackageProgress > 0
         }
     }
-    
+
     init(downloadManager: DownloadManager) {
         self.downloadManager = downloadManager
         _viewState = State(initialValue: savedState)
     }
-    
+
     var body: some View {
         if !activeDownloads.isEmpty {
             VStack(spacing: 0) {
@@ -40,14 +37,14 @@ struct DownloadHeaderView: View {
                         viewState: $viewState,
                         savedState: $savedState
                     )
-                    
+
                 case .collapsed:
                     CollapsedDownloadHeader(
                         downloads: activeDownloads,
                         viewState: $viewState,
                         savedState: $savedState
                     )
-                    
+
                 case .expanded:
                     ExpandedDownloadHeader(
                         downloads: activeDownloads,
@@ -165,7 +162,7 @@ struct CollapsedDownloadHeader: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            
+
             Spacer()
 
             HStack(spacing: 8) {
@@ -181,7 +178,7 @@ struct CollapsedDownloadHeader: View {
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(Text(.localized("Minimize downloads")))
-                
+
                 Button {
                     withAppAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                         viewState = .expanded
@@ -276,7 +273,7 @@ struct ExpandedDownloadHeader: View {
 					.accessibilityLabel(Text(.localized("Collapse downloads")))
 				}
 				.padding(.bottom, 4)
-				
+
 				if downloads.count == 1 {
 					DownloadItemView(download: downloads[0])
 				} else if downloads.count > 1 {
@@ -294,7 +291,7 @@ struct ExpandedDownloadHeader: View {
 								Text(verbatim: .localized("Show %lld more", arguments: downloads.count - 1))
 									.font(.caption)
 								Spacer()
-								
+
 								let others = DownloadProgressSummary(Array(downloads.dropFirst()))
 								Text(verbatim: "\(others.title) \(Int(others.progress * 100))%")
 									.font(.caption2)
@@ -316,7 +313,7 @@ struct ExpandedDownloadHeader: View {
 										removal: .push(from: .bottom).combined(with: .opacity)
 									))
 							}
-							
+
 							Button {
 								withAppAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
 									showAllDownloads = false
@@ -342,7 +339,7 @@ struct ExpandedDownloadHeader: View {
 			.background(Color(uiColor: .secondarySystemBackground))
 			.clipShape(RoundedRectangle(cornerRadius: 12))
 			.padding(.horizontal)
-			
+
 			if downloads.count > 1 && !showAllDownloads {
 				ProgressView(value: model.summary.progress)
 					.progressViewStyle(LinearProgressViewStyle(tint: model.summary.phase.tint))

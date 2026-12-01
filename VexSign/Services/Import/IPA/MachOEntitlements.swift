@@ -1,3 +1,6 @@
+//  MachOEntitlements.swift
+//  VexSign
+
 import Foundation
 
 /// Bounded signature/entitlement extraction shared with the existing verifier.

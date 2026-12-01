@@ -1,9 +1,5 @@
-//
 //  IdentityVault.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import Foundation
 import Security

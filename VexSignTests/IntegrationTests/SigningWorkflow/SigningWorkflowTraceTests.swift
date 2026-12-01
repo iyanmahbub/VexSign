@@ -1,22 +1,5 @@
-//
 //  SigningWorkflowTraceTests.swift
-//  VexSignTests
-//
-//  Regression tests for the Signing workflow panel reporting "Not run" for every step.
-//
-//  Two defects produced that, and both are asserted here rather than described:
-//
-//    * the sheet derived "the run succeeded" from `_postSignAction != nil` — a property that
-//      only exists to hand off when the log sheet happens to be open. On a normal successful run
-//      it was nil, so the last step fell through to "Not run" at the exact moment signing worked;
-//    * the trace lived in `@State`, so it died with the sheet, which the run dismisses on success.
-//      An app signed by "Sign & Install", Update All or a batch job therefore had no evidence to
-//      show at all, and every step read "Not run".
-//
-//  The fix records the engine's own stage events on the task record (`TaskSigningTrace`) and
-//  rebuilds the panel from them. Nothing here manufactures a step: every completion traces back
-//  to an event the signing engine actually reported.
-//
+//  VexSign
 
 import CoreData
 import Foundation

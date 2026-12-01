@@ -1,11 +1,5 @@
-//
 //  LegacyPreferenceMigration.swift
 //  VexSign
-//
-//  Pure, injectable upgrade step for non-secret preferences. It never deletes
-//  a key and never overwrites a value already owned by VexSign, so an upgrade
-//  (or a retry after an interrupted launch) is safe and deterministic.
-//
 
 import Foundation
 

@@ -1,8 +1,5 @@
-// MARK: - Dependency and conflict resolution for tweak packages
-//
-// Pure analysis over inspected package metadata. It never downloads or executes
-// a dependency. A missing dependency stays a blocking finding until the user
-// explicitly imports another package and includes it in the same plan.
+//  InjectionDependencyResolver.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

@@ -1,14 +1,5 @@
-//
 //  SigningRecordIdentityTests.swift
-//  VexSignTests
-//
-//  Which recorded signing runs describe one library copy.
-//
-//  A run is recorded against the copy it was started from; the copy it produced is a different
-//  record. Library details mixed the two up: a signed copy showed nothing about the run that
-//  produced it, and after a re-sign that failed it showed "Failed" as its signing result - on a
-//  copy that the failed run never touched.
-//
+//  VexSign
 
 import Foundation
 import XCTest

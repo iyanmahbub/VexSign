@@ -1,5 +1,6 @@
-// Runs against the production parser/policy in app tests and the focused Apple
-// host smoke package. None of these fixtures establishes a device capability.
+//  PairingRecordFoundationTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 #if canImport(DeviceFoundation)

@@ -1,23 +1,5 @@
-//
 //  UnifiedTaskCenter.swift
 //  VexSign
-//
-//  One model for every long-running operation: downloads, imports, signing,
-//  installations and updates. Each task moves through the same pipeline —
-//
-//      queued → downloading → extracting → signing → installing → completed
-//                                    ↘ failed / cancelled (from any stage)
-//
-//  — so progress, failure stage, retry and history are consistent everywhere:
-//  the Task Center UI, the Downloads tab and the Dynamic Island all read the
-//  same state instead of three ad-hoc ones.
-//
-//  Downloads are mirrored from `DownloadManager` (which already models
-//  download → import → sign phases); signing and installation flows report
-//  in through `begin(...)`/`transition(...)` at their natural boundaries.
-//  History persists the last 200 finished tasks as JSON; imported-app thumbnails
-//  are kept separately on device. Neither store contains credentials or IPA contents.
-//
 
 import Foundation
 import UIKit

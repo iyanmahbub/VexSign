@@ -1,13 +1,5 @@
-//
 //  SigningMethodAvailabilityTests.swift
-//  VexSignTests
-//
-//  The free-account caveat is the one sentence a user reads before choosing that method, and it
-//  used to describe a defect that does not exist: it said provisioning was "not yet integrated
-//  with signing" while `NativeSigningManager.exportToCertificateStore` was already handing the
-//  account's pair to the ordinary certificate store, where the imported-certificate engine signs
-//  with it. These tests pin the distinction so the two ideas cannot merge again.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

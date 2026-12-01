@@ -1,10 +1,5 @@
-//
 //  TweakInjectionDefaultsTests.swift
-//  VexSignTests
-//
-//  the bulk "inject by default" screen. The list logic is pure so it can be tested here
-//  without building a view; the view itself is a thin binding over `TweakManager.update`.
-//
+//  VexSign
 
 import Foundation
 import XCTest

@@ -1,16 +1,5 @@
-//
 //  DiagnosticEvent.swift
 //  VexSign
-//
-//  One structured, exportable diagnostic fact.
-//
-//  This is deliberately a *model*, not a second error hierarchy: `VexSignError` and
-//  `OperationOutcomeRecord` remain the domain errors, and this type is the flat,
-//  sanitized representation that can be logged, shown in the Troubleshooting
-//  Center and written to an export. Every field is either a fixed code or a
-//  bounded, redacted string — nothing here can carry a raw error, a private URL
-//  or a free-form path out of the app.
-//
 
 import Foundation
 import NimbleExtensions

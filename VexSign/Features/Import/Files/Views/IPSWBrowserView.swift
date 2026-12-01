@@ -1,11 +1,5 @@
-//
 //  IPSWBrowserView.swift
 //  VexSign
-//
-//  Browse and download Apple firmware through the ipsw.me catalog. Files land in
-//  Documents/Firmware, so they show up in File Manager and in the Files app —
-//  restoring is still Finder / Apple Configurator / a jailbreak tool's job.
-//
 
 import SwiftUI
 import NimbleViews

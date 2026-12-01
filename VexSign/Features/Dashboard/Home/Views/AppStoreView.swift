@@ -1,7 +1,5 @@
-//
 //  AppStoreView.swift
-//  VexSign — Unified app repository catalog, sources, and updates.
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

@@ -1,15 +1,5 @@
-//
 //  AutomationAvailabilityTests.swift
-//  VexSignTests
-//
-//  A Shortcut used to answer "Everything is up to date." for a pass that never started, because
-//  `BackgroundAutomation.run` returns nil for five different reasons. These tests pin the two
-//  rules that replaced it: a blocked pass names its blocker, and a finished pass reports its
-//  failures next to its successes instead of instead of them.
-//
-//  Both rules are pure functions of values the caller already has, so nothing here needs a run,
-//  a source, a certificate or a device.
-//
+//  VexSign
 
 import XCTest
 import NimbleExtensions

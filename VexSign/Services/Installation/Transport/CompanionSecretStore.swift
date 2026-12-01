@@ -1,22 +1,5 @@
-//
 //  CompanionSecretStore.swift
 //  VexSign
-//
-//  Keychain storage for the two companion credentials the Apple TV and Vision Pro
-//  apps hold: the Web Manager password and its API token.
-//
-//  Both used to be written to `UserDefaults`, which put a reusable password and a
-//  bearer-equivalent token in every preferences dump, iTunes/Finder backup and
-//  diagnostics bundle the app can produce — the same mistake the in-app Web
-//  Manager and the cloud-signing client had already stopped making. This file is
-//  the companion-side equivalent of `VexSign/Storage/Keychain/SecureSecretStore.swift`,
-//  written separately because that one also carries certificate sealing and
-//  iOS-only error types, while this file is compiled into the tvOS and visionOS
-//  targets too.
-//
-//  Foundation and Security only, no UIKit and no CryptoKit: the companions must
-//  stay portable (see README.md#declared-capabilities-and-their-limits).
-//
 
 import Foundation
 import Security

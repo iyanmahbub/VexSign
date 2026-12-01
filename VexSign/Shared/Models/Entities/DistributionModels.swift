@@ -1,3 +1,6 @@
+//  DistributionModels.swift
+//  VexSign
+
 import Foundation
 
 /// Product release tracks are independent from Apple signing/distribution methods.

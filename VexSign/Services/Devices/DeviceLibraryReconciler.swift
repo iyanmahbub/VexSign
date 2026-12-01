@@ -1,8 +1,5 @@
-// MARK: - Library/device reconciliation
-//
-// This comparison never creates, edits or deletes a library record. It reports where the
-// device and the library disagree so that a person can authorize any change. Duplicates and
-// version-less records are surfaced because they make automatic matching unsafe.
+//  DeviceLibraryReconciler.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

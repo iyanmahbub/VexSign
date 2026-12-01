@@ -1,10 +1,5 @@
-//
 //  TweaksView.swift
 //  VexSign
-//
-//  The Tweak Manager: a library of reusable tweaks with versions and
-//  auto-inject rules.
-//
 
 import SwiftUI
 import UIKit

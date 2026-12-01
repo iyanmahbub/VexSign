@@ -1,7 +1,5 @@
-//
 //  ArchiveCompression.swift
 //  VexSign
-//
 
 import Foundation
 import NimbleExtensions

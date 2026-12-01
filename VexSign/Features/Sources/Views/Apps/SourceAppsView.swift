@@ -1,9 +1,5 @@
-//
 //  SourceAppsView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 1.05.2025.
-//
 
 import SwiftUI
 import Combine
@@ -19,7 +15,7 @@ extension SourceAppsView {
         case `default` = "default"
         case name
         case date
-        
+
         var displayName: String {
             switch self {
             case .default:  .localized("Default")
@@ -54,12 +50,12 @@ struct SourceAppsView: View {
         case all
         case updates
     }
-    
+
     @ObservedObject var appNavigationManager = AppNavigationManager.shared
     @ObservedObject private var updateChecker = AppUpdateChecker.shared
-    
+
     @WorkspaceQuery(\.signedApps, order: .stored) private var signedApps: [LibraryAppRecord]
-    
+
     @WorkspaceQuery(\.importedApps, order: .stored) private var importedApps: [LibraryAppRecord]
 
     private var _navigationTitle: String {
@@ -69,7 +65,7 @@ struct SourceAppsView: View {
             .localized("%lld Sources", arguments: object.count)
         }
     }
-    
+
     let object: [RepositoryRecord]
     @ObservedObject var viewModel: SourcesViewModel
     @State private var _sources: [ASRepository]?
@@ -77,7 +73,7 @@ struct SourceAppsView: View {
     // Bumped only on a real repository reload — lets the table detect a data change in O(1) instead of deep-comparing [ASRepository].
     @State private var _sourcesVersion: Int = 0
     var onRefresh: (() async -> Void)?
-    
+
     /// True once a non-empty list is loaded — gates the search bar above skeleton/empty.
     private var _hasLoadedContent: Bool {
         if let sources = _sources, !sources.isEmpty { return true }
@@ -270,7 +266,7 @@ struct SourceAppsView: View {
     }
 
     // MARK: - Event Handlers
-    
+
     private func handleOnAppear() {
         if !hasLoadedOnce, viewModel.isFinished {
             _load()
@@ -287,17 +283,17 @@ struct SourceAppsView: View {
             }
         }
     }
-    
+
     private func handleViewModelFinished(_ isFinished: Bool) {
         if isFinished {
             _load()
         }
     }
-    
+
     private func handleSortOptionChange(_ newValue: SortOption) {
         _sortOptionRawValue = newValue.rawValue
     }
-    
+
     private func handleSourcesChange(_ sources: [ASRepository]?) {
         guard sources != nil, !isLoading else { return }
 
@@ -311,13 +307,13 @@ struct SourceAppsView: View {
             }
         }
     }
-    
+
     private func handleUIReadyChange(_ isReady: Bool) {
         if isReady && appNavigationManager.pendingAppNavigation != nil && !_isProcessingNavigation {
             handlePendingNavigationWhenReady()
         }
     }
-    
+
     @MainActor
     private func refreshUpdateCountIfNeeded() async {
         guard let sources = _sources else { return }
@@ -331,27 +327,27 @@ struct SourceAppsView: View {
         // Tab switching is handled by onChange(of: _localUpdateCount).
         _localUpdateCount = calculateLocalUpdateCount(for: sources)
     }
-    
+
     // MARK: - Navigation Handling
-    
+
     private func handlePendingNavigation(_ pendingNavigation: AppNavigationManager.PendingAppNavigation?) {
         guard let navigation = pendingNavigation else { return }
-        
+
         if _lastProcessedNavigationId == navigation.navigationId && _isProcessingNavigation {
             return
         }
-        
+
         let shouldHandle: Bool
         if let sourceId = navigation.sourceIdentifier {
             shouldHandle = object.contains { $0.identifier == sourceId }
         } else {
             shouldHandle = object.count >= 1
         }
-        
+
         if shouldHandle {
             _lastProcessedNavigationId = navigation.navigationId
             _isProcessingNavigation = true
-            
+
             if _sources != nil && !isLoading && _uiReadyForNavigation {
                 processNavigation(navigation)
             }
@@ -359,28 +355,28 @@ struct SourceAppsView: View {
             _isProcessingNavigation = false
         }
     }
-    
+
     private func handlePendingNavigationWhenReady() {
         guard let navigation = appNavigationManager.pendingAppNavigation,
               !_isProcessingNavigation,
               _lastProcessedNavigationId != navigation.navigationId else {
             return
         }
-        
+
         _lastProcessedNavigationId = navigation.navigationId
         _isProcessingNavigation = true
         processNavigation(navigation)
     }
-    
+
     private func processNavigation(_ navigation: AppNavigationManager.PendingAppNavigation) {
         guard !_searchText.isEmpty || _scrollToAppId != navigation.appId else {
             _isProcessingNavigation = false
             return
         }
-        
+
         _searchText = ""
         _scrollToAppId = navigation.appId
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
             if self._isProcessingNavigation && self._scrollToAppId == navigation.appId {
                 self._isProcessingNavigation = false
@@ -388,7 +384,7 @@ struct SourceAppsView: View {
             }
         }
     }
-    
+
     // MARK: - Empty / Error State
 
     @ViewBuilder
@@ -468,7 +464,7 @@ struct SourceAppsView: View {
 
         return uniqueAppsWithUpdates.count
     }
-    
+
     struct SourceAppRoute: Identifiable, Hashable {
         let source: ASRepository
         let app: ASRepository.App

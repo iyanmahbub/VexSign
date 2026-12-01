@@ -1,11 +1,5 @@
-// MARK: - Bounds-checked LC_LOAD_DYLIB planning and mutation
-//
-// This is an independent Swift implementation for *validating* that a load
-// command can be represented in a Mach-O file and for deterministic tests. The
-// production signing path keeps using the pinned native engine's injector so
-// there is only one mutation mechanism on user apps; this module proves the
-// layout is possible before that engine is invoked and re-checks the result
-// afterwards. Nothing here executes imported code.
+//  MachOLoadCommandInjector.swift
+//  VexSign
 
 import Foundation
 

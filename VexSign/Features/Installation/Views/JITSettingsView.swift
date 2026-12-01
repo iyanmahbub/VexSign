@@ -1,7 +1,5 @@
-//
 //  JITSettingsView.swift
-//  VexSign — JIT & Pairing Tools
-//
+//  VexSign
 
 import SwiftUI
 import UIKit

@@ -1,5 +1,6 @@
-// Refusal tests only. These deliberately unsigned synthetic bundles can never
-// establish Apple trust, successful signing, transport or device acceptance.
+//  PairedInstallationValidationTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 @testable import IDeviceSwift

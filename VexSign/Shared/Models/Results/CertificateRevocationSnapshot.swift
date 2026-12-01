@@ -1,3 +1,6 @@
+//  CertificateRevocationSnapshot.swift
+//  VexSign
+
 import Foundation
 
 enum CertificateStatusValue: String, Codable, Sendable {

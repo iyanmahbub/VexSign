@@ -1,3 +1,6 @@
+//  BatchSigning.swift
+//  VexSign
+
 import Foundation
 
 enum BatchSigningMode {

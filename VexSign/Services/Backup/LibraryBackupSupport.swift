@@ -1,3 +1,6 @@
+//  LibraryBackupSupport.swift
+//  VexSign
+
 import Foundation
 
 struct LibraryBackupEntry: Codable, Sendable {

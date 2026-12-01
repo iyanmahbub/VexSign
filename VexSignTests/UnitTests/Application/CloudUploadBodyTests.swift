@@ -1,16 +1,5 @@
-//
 //  CloudUploadBodyTests.swift
-//  VexSignTests
-//
-//  The cloud upload request, checked against the contract the service documents.
-//
-//  `Services/Cloud/openapi.json` describes
-//  `POST /api/upload?kind=ipa|p12|provision` with **exactly one** multipart file and a
-//  `201 {id,kind,bytes,sha256}`. The app used to send `kind` as a form field, read the whole
-//  archive into memory twice, and decode `{id,key,size}` — wrong in three independent ways, none
-//  of which the type system could catch. These tests pin the shape, the streaming copy and the
-//  header-injection guard.
-//
+//  VexSign
 
 import Foundation
 import XCTest

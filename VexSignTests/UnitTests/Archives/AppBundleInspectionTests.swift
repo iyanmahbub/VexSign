@@ -1,5 +1,6 @@
-// Synthetic app bundles only. Every fixture is generated in a temporary
-// directory; no production IPA, certificate or personal account is used.
+//  AppBundleInspectionTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 import ZIPFoundation

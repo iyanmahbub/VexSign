@@ -1,20 +1,5 @@
-//
 //  FilePreviewReading.swift
 //  VexSign
-//
-//  The read-only slice of the file workspace a preview needs.
-//
-//  `FilePreviewLoader` renders for two screens that hold different objects: the
-//  application use case, and the presentation model that wraps it. Depending on
-//  either one would make the loader a presentation-to-feature dependency; naming
-//  only the six reads it performs keeps it independent of both, and keeps the size
-//  gate in one place instead of per caller.
-//
-//  Main-actor: every read here is reached from a screen that is appearing, and the
-//  presentation model that satisfies it is main-actor isolated already. The
-//  application use case is not, and a nonisolated method satisfies a main-actor
-//  requirement, so both can conform without either owner changing isolation.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  LibrarySizeMeasurementKey.swift
+//  VexSign
+
 import Foundation
 
 /// The identity a library size measurement is keyed on.

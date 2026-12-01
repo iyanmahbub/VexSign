@@ -1,9 +1,5 @@
-//
 //  UpdatesSettingsView.swift
 //  VexSign
-//
-//  Created by VexSign Team on 05.07.2026.
-//
 
 import SwiftUI
 import NimbleViews

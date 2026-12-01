@@ -1,3 +1,6 @@
+//  SigningInventoryTests.swift
+//  VexSign
+
 import CoreData
 import Security
 import XCTest

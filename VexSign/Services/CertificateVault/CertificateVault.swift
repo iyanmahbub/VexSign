@@ -1,13 +1,5 @@
-//
 //  CertificateVault.swift
 //  VexSign
-//
-//  One owner for certificate identities, provisioning profiles and their
-//  associations. Every mutation is serialized on this actor: two simultaneous
-//  imports cannot race for one Keychain label or overwrite each other's index.
-//  Private keys are added to the Keychain only; the JSON inventory holds public
-//  metadata exclusively.
-//
 
 import Foundation
 import Security

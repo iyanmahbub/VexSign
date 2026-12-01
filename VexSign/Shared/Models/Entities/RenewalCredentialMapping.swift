@@ -1,21 +1,5 @@
-//
 //  RenewalCredentialMapping.swift
 //  VexSign
-//
-//  The one conversion from what the workspace knows to what the renewal planner needs.
-//
-//  It lives here, on the boundary between the stored records and the domain, because it is
-//  the only place that has to decide two things the planner must not guess:
-//
-//    * whether this credential can be renewed from this device at all, and
-//    * which date actually decides the app's fate.
-//
-//  What it deliberately does NOT do: infer the credential kind. `CertificateRecord` has no
-//  such field, and an imported `.p12` can come from a free Apple Account, a paid team or a
-//  service. Guessing would put a wrong "7 days" next to a one-year profile, which is the
-//  failure mode this feature exists to prevent. Callers that know pass the kind in; the
-//  default is the one kind that is certainly imported, with renewal left to the caller.
-//
 
 import Foundation
 

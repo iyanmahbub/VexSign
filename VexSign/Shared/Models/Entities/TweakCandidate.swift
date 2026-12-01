@@ -1,3 +1,6 @@
+//  TweakCandidate.swift
+//  VexSign
+
 import Foundation
 
 struct TweakCandidate: Identifiable, Equatable, Sendable {

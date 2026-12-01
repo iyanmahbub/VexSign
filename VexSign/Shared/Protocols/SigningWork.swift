@@ -1,3 +1,6 @@
+//  SigningWork.swift
+//  VexSign
+
 import Foundation
 
 /// The authoritative pipeline's port. Concrete request/artifact types are chosen

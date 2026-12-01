@@ -1,3 +1,6 @@
+//  LibrarySizeSnapshot.swift
+//  VexSign
+
 import Foundation
 
 /// Directory walks run once per snapshot, off the UI thread, never inside a sort comparator.

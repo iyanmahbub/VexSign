@@ -1,3 +1,6 @@
+//  SigningResolution.swift
+//  VexSign
+
 import Foundation
 
 /// Value-only input to profile resolution. Paths are relative to the inspected app;

@@ -1,11 +1,5 @@
-//
 //  BatchCertCheckView.swift
 //  VexSign
-//
-//  Result table for `BatchCertChecker`: one colour-coded row per certificate with
-//  expiry, revocation, PPQ/PPQLess and JIT support. Presented from the
-//  Certificates toolbar ("Check All").
-//
 
 import SwiftUI
 import NimbleViews

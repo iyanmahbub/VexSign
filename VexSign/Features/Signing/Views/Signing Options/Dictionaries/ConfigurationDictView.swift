@@ -1,9 +1,5 @@
-//
-//  SigningOptionsDictView.swift
+//  ConfigurationDictView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 15.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -24,11 +20,11 @@ enum DictKeyKind {
 // MARK: - View
 struct ConfigurationDictView: View {
 	@State private var _isAddingPresenting = false
-	
+
 	var title: String
 	var keyKind: DictKeyKind
 	@Binding var dataDict: [String: String]
-	
+
 	// MARK: Body
 	var body: some View {
 		NBList(title, type: .list) {

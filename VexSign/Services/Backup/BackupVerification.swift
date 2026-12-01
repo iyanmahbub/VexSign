@@ -1,21 +1,5 @@
-//
 //  BackupVerification.swift
 //  VexSign
-//
-//  Does the file on disk still hold what was written?
-//
-//  `makeBackup` produced a sealed container and returned its URL. Returning is not the same as
-//  succeeding: a full disk, a short write or a filesystem that dropped the tail leaves a file
-//  whose header looks right and whose last chunk does not decrypt. The user finds out when they
-//  try to restore — on a new device, after the old one is gone.
-//
-//  So the container is opened again before the workflow reports success. That costs one extra
-//  read of the file, which is the price of the only claim that matters: the bytes on disk decrypt
-//  to exactly the bytes that were packed.
-//
-//  This is verification, not encryption. The authenticity comes from the AES-GCM tags the
-//  container already carries; the digest only proves the *same* plaintext came back out.
-//
 
 import CryptoKit
 import Foundation

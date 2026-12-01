@@ -1,20 +1,5 @@
-//
 //  ProfileApplicationIdentifierMatcher.swift
 //  VexSign
-//
-//  The one place that decides whether a provisioning profile's `application-identifier`
-//  authorizes a bundle identifier.
-//
-//  A profile names an App ID as `<prefix>.<pattern>`. The prefix is the App ID prefix: for
-//  current accounts it equals the Team ID, for older App IDs it can be a different value, so
-//  it is never compared with a Team ID here. The pattern is either an explicit bundle
-//  identifier or a wildcard. A wildcard is a single `*` that is the whole pattern, or the
-//  last component after a dot (`com.example.*`); it stands for one or more characters.
-//  `com.example*` is not a wildcard App ID and is rejected as malformed rather than treated
-//  as a string prefix.
-//
-//  Pure: no file access, no state.
-//
 
 import Foundation
 

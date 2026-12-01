@@ -1,9 +1,5 @@
-//
 //  SourceAppsCoordinator+Data.swift
 //  VexSign
-//
-//  Extracted from SourceAppsTableRepresentableView.swift for maintainability.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -173,7 +169,7 @@ extension SourceAppsTableRepresentableView.Coordinator {
             cache.sectionTitles = output.sectionTitles
             return output.sortedApps
         }
-        
+
         func filterBySearch(_ apps: [(source: ASRepository, app: ASRepository.App)]) -> [(source: ASRepository, app: ASRepository.App)] {
             let lowercaseSearch = searchText.lowercased()
             guard !lowercaseSearch.isEmpty else { return apps }
@@ -182,7 +178,7 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 searchableApp.searchString.contains(lowercaseSearch) ? searchableApp.app : nil
             }
         }
-        
+
         func sortByName(_ apps: [(source: ASRepository, app: ASRepository.App)]) -> [(source: ASRepository, app: ASRepository.App)] {
             let sorted = apps.sorted { lhs, rhs in
                 let n1 = lhs.app.name ?? ""
@@ -190,22 +186,22 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 let comparison = n1.localizedCaseInsensitiveCompare(n2) == .orderedAscending
                 return sortAscending ? comparison : !comparison
             }
-            
+
             cache.groupedByName = Dictionary(grouping: sorted) { entry in
                 let first = entry.app.name?.trimmingCharacters(in: .whitespacesAndNewlines).first?.uppercased() ?? "#"
                 return first.range(of: "[A-Z]", options: .regularExpression) != nil ? first : "#"
             }
-            
+
             cache.sectionTitles = cache.groupedByName.keys.sorted { lhs, rhs in
                 if lhs == "#" { return false }
                 if rhs == "#" { return true }
                 return sortAscending ? lhs < rhs : lhs > rhs
             }
-            
+
             clearDateGrouping()
             return sorted
         }
-        
+
         func sortByDate(_ apps: [(source: ASRepository, app: ASRepository.App)]) -> [(source: ASRepository, app: ASRepository.App)] {
             let formatter = DateFormatter()
             formatter.dateFormat = "MMMM d, yyyy"
@@ -237,41 +233,41 @@ extension SourceAppsTableRepresentableView.Coordinator {
             clearNameGrouping()
             return sorted
         }
-        
+
         func clearGroupedData() {
             cache.groupedByDate = [:]
             cache.groupedByName = [:]
             cache.sectionTitles = []
         }
-        
+
         func clearNameGrouping() {
             cache.groupedByName = [:]
         }
-        
+
         func clearDateGrouping() {
             cache.groupedByDate = [:]
         }
-        
+
         // MARK: - Index Path Calculation
-        
+
         func calculateIndexPath(for targetIndex: Int, in allApps: [(source: ASRepository, app: ASRepository.App)]) -> IndexPath {
             switch sortOption {
             case .default:
                 return IndexPath(row: targetIndex, section: 0)
-                
+
             case .name:
                 return calculateNameIndexPath(for: targetIndex, in: allApps)
-                
+
             case .date:
                 return calculateDateIndexPath(for: targetIndex, in: allApps)
             }
         }
-        
+
         func calculateNameIndexPath(for targetIndex: Int, in allApps: [(source: ASRepository, app: ASRepository.App)]) -> IndexPath {
             let targetApp = allApps[targetIndex]
             let firstLetter = targetApp.app.name?.trimmingCharacters(in: .whitespacesAndNewlines).first?.uppercased() ?? "#"
             let sectionKey = firstLetter.range(of: "[A-Z]", options: .regularExpression) != nil ? firstLetter : "#"
-            
+
             guard let sectionIndex = cache.sectionTitles.firstIndex(of: sectionKey),
                   let appsInSection = cache.groupedByName[sectionKey],
                   let rowIndex = appsInSection.firstIndex(where: {
@@ -279,16 +275,16 @@ extension SourceAppsTableRepresentableView.Coordinator {
                   }) else {
                 return IndexPath(row: 0, section: 0)
             }
-            
+
             return IndexPath(row: rowIndex, section: sectionIndex)
         }
-        
+
         func calculateDateIndexPath(for targetIndex: Int, in allApps: [(source: ASRepository, app: ASRepository.App)]) -> IndexPath {
             let targetApp = allApps[targetIndex]
             let formatter = DateFormatter()
             formatter.dateFormat = "MMMM d, yyyy"
             let dateKey = formatter.string(from: targetApp.app.currentDate?.date.stripTime() ?? .distantPast)
-            
+
             guard let sectionIndex = cache.sectionTitles.firstIndex(of: dateKey),
                   let appsInSection = cache.groupedByDate[dateKey],
                   let rowIndex = appsInSection.firstIndex(where: {
@@ -296,10 +292,10 @@ extension SourceAppsTableRepresentableView.Coordinator {
                   }) else {
                 return IndexPath(row: 0, section: 0)
             }
-            
+
             return IndexPath(row: rowIndex, section: sectionIndex)
         }
-        
+
         // MARK: - Cache Management
 
         // MARK: - Render Window
@@ -405,5 +401,5 @@ extension SourceAppsTableRepresentableView.Coordinator {
                 }
             }
         }
-        
+
 }

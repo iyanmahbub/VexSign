@@ -1,10 +1,5 @@
-//
 //  HomeView.swift
 //  VexSign
-//
-//  The Home tab adapts to the selected appearance: the classic grid layout
-//  for Luna/Flare themes, and a token-driven dashboard for the modern themes.
-//
 
 import SwiftUI
 import NimbleViews

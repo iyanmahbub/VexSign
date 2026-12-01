@@ -1,3 +1,6 @@
+//  FileWorkspaceAdapter.swift
+//  VexSign
+
 import Foundation
 import Combine
 import NimbleExtensions

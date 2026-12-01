@@ -1,14 +1,5 @@
-//
 //  VersionOrderTests.swift
-//  VexSignTests
-//
-//  Version precedence, the rule three places used to decide for themselves.
-//
-//  The regression this pins: `DownloadButtonView` compared dotted integers and dropped every
-//  component that was not an `Int`, so `"1.1-beta"` became `[1]` and lost to `"1.0"`'s `[1, 0]`.
-//  The App Store detail screen therefore said a beta of a newer version carried no update, while
-//  the Updates list — built on `AppUpdateChecker`'s SemVer-aware comparison — offered it as one.
-//
+//  VexSign
 
 import Foundation
 import XCTest

@@ -1,13 +1,5 @@
-//
 //  PersistentAutomationEngine.swift
 //  VexSign
-//
-//  Durable, actor-safe state for scheduled maintenance. The system still
-//  decides *when* background work happens; this engine decides whether a job
-//  is eligible, prevents two copies of the same job running at once, records
-//  the verified outcome and applies bounded exponential backoff after failure.
-//  It never starts a timer, fakes a background launch or installs anything.
-//
 
 import Foundation
 

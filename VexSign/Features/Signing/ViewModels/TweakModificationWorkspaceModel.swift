@@ -1,7 +1,5 @@
-// MARK: - Tweak modification workspace state
-//
-// All archive parsing, Mach-O inspection and signing is delegated to services.
-// The model holds only value snapshots for the SwiftUI screens.
+//  TweakModificationWorkspaceModel.swift
+//  VexSign
 
 import Foundation
 import SwiftUI

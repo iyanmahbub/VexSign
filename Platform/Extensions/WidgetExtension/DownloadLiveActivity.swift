@@ -1,9 +1,5 @@
-//
 //  DownloadLiveActivity.swift
-//  VexSignWidgetExtension
-//
-//  Created for Live Activity support
-//
+//  VexSign
 
 import ActivityKit
 import WidgetKit

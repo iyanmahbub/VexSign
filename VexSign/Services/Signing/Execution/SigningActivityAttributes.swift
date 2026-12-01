@@ -1,9 +1,5 @@
-//
 //  SigningActivityAttributes.swift
 //  VexSign
-//
-//  Live Activity attributes for signing and batch signing progress.
-//
 
 import Foundation
 import ActivityKit

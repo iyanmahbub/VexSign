@@ -1,20 +1,5 @@
-//
 //  SelfReplacementPolicy.swift
 //  VexSign
-//
-//  In-place update of the running app, from a copy the user already signed here.
-//
-//  Two remote self-update routes are refused on purpose and stay refused: uploading the signing
-//  key to an updater, and driving an unverified paired-device mutation. Neither is needed to
-//  update VexSign, because the app can do what it does for any other app — sign the release with
-//  the certificate already in the store, serve it from its own local HTTPS server and hand the
-//  `.itms-services` URL to iOS, which replaces the bundle in place. The key never leaves the
-//  device and nothing is claimed about the result until iOS reports it.
-//
-//  What that route does require is stated as one question here, apart from the UI and apart from
-//  the installer, so it can be tested without a device: is the copy in the library a signed,
-//  newer build of *this* app?
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,15 +1,5 @@
-//
 //  DeviceInstalledAppInventory.swift
 //  VexSign
-//
-//  Library-app-scoped inventory evidence.
-//
-//  This is deliberately not a "list every app on the phone" claim. The selected
-//  device service is queried one bundle identifier at a time, and only a
-//  positive, same-device, same-record reading is evidence. A filtered lookup, a
-//  cancelled query, an empty answer or a version-less record is reported as
-//  unreported — never as "not installed".
-//
 
 import Foundation
 import IDeviceSwift

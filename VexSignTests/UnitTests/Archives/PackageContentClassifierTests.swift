@@ -1,13 +1,5 @@
-//
 //  PackageContentClassifierTests.swift
-//  VexSignTests
-//
-//  A `.zip` is the one suffix that describes both an app someone zipped in Files
-//  and a tweak bundle from a repository. The extension parser cannot tell them
-//  apart, so the router asks this type. These tests pin the verdict for the
-//  shapes that actually arrive, and pin the picker list to the same extensions
-//  the importer accepts so the two cannot drift apart again.
-//
+//  VexSign
 
 import Foundation
 import UniformTypeIdentifiers

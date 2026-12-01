@@ -1,11 +1,5 @@
-//
 //  IPAChangeJournal.swift
 //  VexSign
-//
-//  Undo and history for the IPA Explorer. Every mutation (add / edit / rename-replace / delete)
-//  is recorded in a small manifest with a backup of the original bytes, so one bad edit can be
-//  reverted per file — or the whole session discarded — instead of rebuilding a broken IPA.
-//
 
 import Foundation
 import NimbleExtensions

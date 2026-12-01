@@ -1,14 +1,5 @@
-// MARK: - UnifiedSigningIdentity
-//
-// A read-only projection over VexSign's existing owners. It does NOT create a
-// second certificate vault and it does NOT sign anything. The Core Data
-// certificate store remains the only engine-ready source (p12 + Keychain
-// password); the separate Keychain-only vault is represented honestly as
-// non-engine-ready because iOS cannot export a SecIdentity as PKCS#12.
-//
-// Every field is metadata observed from an actual certificate/profile or
-// explicitly unknown. No name, filename or provider badge is used to infer
-// paid/free status or certificate type.
+//  UnifiedSigningIdentity.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

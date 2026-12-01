@@ -1,17 +1,5 @@
-//
 //  CertificateImportBundle.swift
 //  VexSign
-//
-//  Resolves the files a certificate import needs from what the user chose.
-//
-//  Until now the New Certificate screen demanded two separate picks: one `.p12`
-//  and one `.mobileprovision`. Every source that hands out a certificate — a
-//  shared `.zip`, a folder from Files, an extracted archive — arrives as one
-//  thing holding both, so the screen was unusable for the most common real
-//  workflow and reported it as a password problem. This resolves such a bundle
-//  into the pair without changing what the importer accepts or trusts: the same
-//  files are read, validated and staged, and the password is still required.
-//
 
 import Foundation
 import NimbleExtensions

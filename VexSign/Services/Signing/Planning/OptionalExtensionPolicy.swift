@@ -1,3 +1,6 @@
+//  OptionalExtensionPolicy.swift
+//  VexSign
+
 import Foundation
 
 /// Narrow, conservative compatibility policy for system-discovered optional

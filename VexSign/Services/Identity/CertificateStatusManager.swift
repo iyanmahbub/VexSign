@@ -1,17 +1,5 @@
-//
 //  CertificateStatusManager.swift
 //  VexSign
-//
-//  Caches the on-device OCSP verdict for each certificate so the library can show
-//  whether a certificate is still signing instead of waiting for an install to
-//  fail.
-//
-//  There is no remote verdict service. A certificate's private key and its
-//  password never leave the device: revocation evidence comes from
-//  `CertificateInspector`, which asks the OCSP responder using certificate
-//  identifiers only. The cache below holds a status
-//  word, a sentence and a date — never key material.
-//
 
 import Foundation
 import CoreData

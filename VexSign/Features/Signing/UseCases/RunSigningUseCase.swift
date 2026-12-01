@@ -1,3 +1,6 @@
+//  RunSigningUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Preserves the existing pipeline while owning its application-level event

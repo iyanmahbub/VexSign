@@ -1,3 +1,6 @@
+//  NetworkTransferAdapter.swift
+//  VexSign
+
 import Foundation
 import NimbleExtensions
 import os

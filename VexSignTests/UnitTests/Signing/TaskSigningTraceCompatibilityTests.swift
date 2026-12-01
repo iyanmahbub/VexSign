@@ -1,11 +1,5 @@
-//
 //  TaskSigningTraceCompatibilityTests.swift
-//  VexSignTests
-//
-//  A task record outlives the build that wrote it. These tests pin the two properties that make
-//  that safe: the on-disk stage names never move, and a name this build does not know costs one
-//  stage instead of the entire history file.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

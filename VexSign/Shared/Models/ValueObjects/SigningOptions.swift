@@ -1,10 +1,13 @@
+//  SigningOptions.swift
+//  VexSign
+
 import Foundation
 
 // MARK: - Options
 struct Options: Codable, Equatable, Sendable {
-	
+
 	// MARK: Pre Modifications
-	
+
 	/// App name
 	var appName: String?
 	/// App version
@@ -19,9 +22,9 @@ struct Options: Codable, Equatable, Sendable {
 	var minimumAppRequirement: MinimumAppRequirement
 	/// Signing options
 	var signingOption: SigningOption
-	
+
 	// MARK: Options
-	
+
 	/// Inject path (i.e. `@rpath`)
 	var injectPath: InjectPath
 	/// Inject folder (i.e. `Frameworks/`)
@@ -93,31 +96,31 @@ struct Options: Codable, Equatable, Sendable {
 	var thinMachOBinaries: Bool
 
 	// MARK: Experiments
-	
+
 	/// Modifies app to support liquid glass
 	var experiment_supportLiquidGlass: Bool
 	/// Modifies app to disable liquid glass
 	var experiment_disableLiquidGlass: Bool
 	/// Modifies application to use ElleKit instead of CydiaSubstrate
 	var experiment_replaceSubstrateWithEllekit: Bool
-	
+
 	// MARK: Post Modifications
-	
+
 	var post_installAppAfterSigned: Bool
 	/// This will delete your imported application after signing, to save on using unneeded space.
 	var post_deleteAppAfterSigned: Bool
 
 	// MARK: - Defaults
 	static let defaultOptions = Options(
-		
+
 		// MARK: Pre Modifications
-		
+
 		appAppearance: .default,
 		minimumAppRequirement: .default,
 		signingOption: .default,
-		
+
 		// MARK: Options
-		
+
 		injectPath: .executable_path,
 		injectFolder: .frameworks,
 		ppqString: "AN0X1",
@@ -146,18 +149,18 @@ struct Options: Codable, Equatable, Sendable {
 		removeMinimumOSVersion: false,
 
 		// MARK: Experiments
-		
+
 		thinMachOBinaries: false,
 		experiment_supportLiquidGlass: false,
 		experiment_disableLiquidGlass: false,
 		experiment_replaceSubstrateWithEllekit: false,
-		
+
 		// MARK: Post Modifications
-		
+
 		post_installAppAfterSigned: true,
 		post_deleteAppAfterSigned: false
 	)
-	
+
 	// MARK: duplicate values are not recommended!
 
 	enum AppAppearance: String, Codable, CaseIterable, Sendable {
@@ -178,19 +181,19 @@ struct Options: Codable, Equatable, Sendable {
 
 
 	}
-	
+
 	enum SigningOption: String, Codable, CaseIterable, Sendable {
 		case `default`
 		case onlyModify
 
 
 	}
-	
+
 	enum InjectPath: String, Codable, CaseIterable, Sendable {
 		case executable_path = "@executable_path"
 		case rpath = "@rpath"
 	}
-	
+
 	enum InjectFolder: String, Codable, CaseIterable, Sendable {
 		case root = "/"
 		case frameworks = "/Frameworks/"
@@ -205,7 +208,7 @@ struct Options: Codable, Equatable, Sendable {
 
 
 	}
-	
+
 	/// Default random value for `ppqString`
 	static func randomString() -> String {
 		String((0..<6).compactMap { _ in UUID().uuidString.randomElement() })

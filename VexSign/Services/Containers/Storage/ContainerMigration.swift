@@ -1,8 +1,5 @@
-// MARK: - Container metadata migration
-//
-// Only metadata shape changes are migrated. Resource files keep their relative
-// paths; a directory whose metadata cannot be mapped is reported, never guessed
-// into a new container.
+//  ContainerMigration.swift
+//  VexSign
 
 import Foundation
 

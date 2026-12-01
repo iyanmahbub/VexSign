@@ -1,9 +1,5 @@
-//
 //  DownloadFormatting.swift
 //  VexSign
-//
-//  Extracted from DownloadHeaderView.swift for maintainability.
-//
 
 import SwiftUI
 import Foundation

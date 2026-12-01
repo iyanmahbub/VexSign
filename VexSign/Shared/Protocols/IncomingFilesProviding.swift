@@ -1,3 +1,6 @@
+//  IncomingFilesProviding.swift
+//  VexSign
+
 import Foundation
 
 struct CoordinatedFileCopyFailure: LocalizedError {

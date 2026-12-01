@@ -1,3 +1,6 @@
+//  TaskHistoryIssue.swift
+//  VexSign
+
 import Foundation
 
 enum TaskHistoryIssue: String, Sendable {

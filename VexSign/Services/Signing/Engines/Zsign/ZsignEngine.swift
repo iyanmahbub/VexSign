@@ -1,30 +1,5 @@
-//
 //  ZsignEngine.swift
 //  VexSign
-//
-//  The single seam between VexSign and the bundled `zsign` engine.
-//
-//  The engine is not a Swift-native dependency: it is the vendored `Packages/Vendor/Zsign` package
-//  (upstream `claration/Zsign-Package`, branch `package`, commit pinned in Packages/Vendor/manifest.json).
-//  Every signing run goes through this type — the bundle it signs, the flag it hands over, the
-//  cache it leaves behind — so the pin's quirks are documented and owned in one place instead of
-//  being spread over the handlers that happen to call it. (`TweakHandler` still calls the wrapper
-//  directly for dylib surgery, and `Storage+Certificate` for revocation checks; neither signs.)
-//
-//  Two of those quirks are load-bearing:
-//
-//  1. Provisioning polarity. The Swift wrapper's `removeProvision:` lands in the C++ entry as
-//     `excludeProvisioning`, and in the pinned engine that flag **writes** the profile when it
-//     is `true` (`Packages/Vendor/Zsign/src/bundle.cpp:536-544`) and deletes it without writing anything when it is
-//     `false`. VexSign's own `Options.removeProvisioning` means the opposite, so the intent is
-//     translated exactly once, in `Request.engineEmbedProvision`.
-//
-//  2. The working directory. Every path the engine is handed is used relative to the process
-//     CWD, and so is the cache it writes (`./.zsign_cache/<sha1 of app folder>.json`,
-//     `src/bundle.cpp:556-596`). The pin hardcodes `bForce = true` alongside
-//     `bEnableCache = true`, which means the cache is written but never read back — see
-//     `clearCache(in:)`.
-//
 
 import Foundation
 import NimbleExtensions

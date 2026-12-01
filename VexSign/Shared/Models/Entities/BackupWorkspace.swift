@@ -1,3 +1,6 @@
+//  BackupWorkspace.swift
+//  VexSign
+
 import Foundation
 
 enum BackupPolicy { static let minimumPasswordLength = 8 }

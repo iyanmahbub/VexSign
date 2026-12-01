@@ -1,9 +1,5 @@
-//
 //  PlistValueRow.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import SwiftUI
 

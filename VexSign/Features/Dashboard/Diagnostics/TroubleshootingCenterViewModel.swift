@@ -1,11 +1,5 @@
-//
 //  TroubleshootingCenterViewModel.swift
 //  VexSign
-//
-//  Reads the real diagnostic journal and the existing task center. Every row is
-//  backed by a recorded event; the view model does not generate sample data,
-//  scores or pass/fail judgements.
-//
 
 import Foundation
 import Combine

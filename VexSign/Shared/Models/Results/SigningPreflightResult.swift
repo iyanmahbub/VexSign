@@ -1,3 +1,6 @@
+//  SigningPreflightResult.swift
+//  VexSign
+
 import Foundation
 
 // MARK: - Issue

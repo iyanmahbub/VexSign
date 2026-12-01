@@ -1,9 +1,5 @@
-//
 //  Storage+Signed.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 17.04.2025.
-//
 
 import CoreData
 

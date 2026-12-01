@@ -1,3 +1,6 @@
+//  WorkspaceActionGroup.swift
+//  VexSign
+
 import SwiftUI
 
 /// Equal-width actions become a vertical group before any label needs truncating.

@@ -1,14 +1,5 @@
-//
 //  BackupVerificationTests.swift
-//  VexSignTests
-//
-//  The backup writer used to return as soon as sealing did. This suite covers the check that now
-//  stands between "the file was written" and "the backup is complete": the container is opened
-//  again and must decrypt to exactly the bytes that were packed.
-//
-//  Fixtures are a few kilobytes of temporary files sealed with a password — no Keychain, no
-//  device identity, nothing that would make the test device-bound.
-//
+//  VexSign
 
 import CryptoKit
 import Foundation

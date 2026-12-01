@@ -1,13 +1,5 @@
-//
 //  CleanupManager.swift
 //  VexSign
-//
-//  Everything VexSign throws away by itself: the apps that have already been signed or
-//  installed, downloaded IPAs, caches, temporary work files, leftovers and exported IPAs.
-//
-//  One place decides what runs (the toggles in Settings → Auto Cleanup) and one place reports
-//  what was freed, so the user never has to walk into Settings and clean up by hand again.
-//
 
 import Foundation
 import SwiftUI

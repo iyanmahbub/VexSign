@@ -1,15 +1,5 @@
-//
 //  SourceFeedLoader.swift
 //  VexSign
-//
-//  Fetch + decode for one source, off the main actor.
-//
-//  `SourceCatalogStore` used to fetch a batch in a task group and then decode every payload *after*
-//  the group had returned — inside a `@MainActor` method, i.e. on the thread that draws the screen.
-//  A five-megabyte repository is a few hundred milliseconds of JSON parsing in the middle of a
-//  scroll. Both halves now happen here, in a value type that carries no isolation, and only the
-//  finished result crosses back to the view model to be published.
-//
 
 import Foundation
 import AltSourceKit

@@ -1,10 +1,5 @@
-//
 //  DeviceAppRemovalTests.swift
-//  VexSignTests
-//
-//  Removing an app from the paired device: what is refused, and what each outcome may claim.
-//  No device is involved; the transport and the probe are stand-ins.
-//
+//  VexSign
 
 import XCTest
 import IDeviceSwift

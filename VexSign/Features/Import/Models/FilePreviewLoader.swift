@@ -1,20 +1,5 @@
-//
 //  FilePreviewLoader.swift
 //  VexSign
-//
-//  What one preview screen shows, decided in one place.
-//
-//  Presentation, not application: it renders for two screens and speaks to the user
-//  (the notice), and the application layer is deliberately free of UIKit and of the
-//  localisation helper.
-//
-//  `FileManagerItemView` and `IPAFileViewerView` each carried their own copy of the
-//  kind switch, the hex dump and the strings extractor, and neither bounded the read:
-//  a `.pdf`, an image or a text file of a few hundred megabytes went through
-//  `Data(contentsOf:)` on the main thread while the screen appeared. The caps live in
-//  `FilePreviewLimit` and are applied here before reading, and again in the readers
-//  themselves, so no other caller can reopen the hole.
-//
 
 import Foundation
 import NimbleExtensions

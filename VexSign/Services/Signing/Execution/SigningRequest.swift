@@ -1,3 +1,6 @@
+//  SigningRequest.swift
+//  VexSign
+
 import CoreData
 import Foundation
 import NimbleExtensions

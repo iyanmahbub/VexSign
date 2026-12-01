@@ -1,3 +1,6 @@
+//  ProfileCompatibilityValues.swift
+//  VexSign
+
 import Foundation
 
 enum ProfileCompatibility {

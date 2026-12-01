@@ -1,17 +1,5 @@
-//
 //  DiagnosticEventJournal.swift
 //  VexSign
-//
-//  Bounded, local history of structured diagnostics. The file is shared by the
-//  composition root, OS-level callbacks (MetricKit, background tasks) and the
-//  Troubleshooting Center: all of them open the same protected file through an
-//  actor, so no view tree or singleton-owned memory is required.
-//
-//  History is bounded twice — by event count and by file size. A corrupt file is
-//  quarantined instead of being silently trusted, and a legacy array payload is
-//  migrated into the current envelope on first read. Exports always go through
-//  the sanitizer again.
-//
 
 import Foundation
 

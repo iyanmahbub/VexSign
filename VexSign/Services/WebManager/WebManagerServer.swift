@@ -1,10 +1,5 @@
-//
 //  WebManagerServer.swift
 //  VexSign
-//
-//  On-device LAN server to push IPAs/tweaks via a TLS-protected browser or WebDAV.
-//  Reuses Vapor from the install server.
-//
 
 import Foundation
 import Darwin

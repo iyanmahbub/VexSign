@@ -1,9 +1,5 @@
-//
 //  DownloadManager.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
 
 import Foundation
 import Combine
@@ -38,7 +34,7 @@ class DownloadManager: NSObject, ObservableObject {
 	/// Injected by the composition root so an import stage can be exported with the
 	/// same operation ID the sign stage uses. No store is created here.
 	var outcomeRecorder: OperationOutcomeRecording?
-	
+
 
 	@Published var downloads: [Download] = []
     @Published var interruptedDownloads: [DownloadRecoveryJournal.Record] = []
@@ -173,14 +169,14 @@ class DownloadManager: NSObject, ObservableObject {
 			name: UIApplication.didEnterBackgroundNotification,
 			object: nil
 		)
-		
+
 		NotificationCenter.default.addObserver(
 			self,
 			selector: #selector(appDidBecomeActive),
 			name: UIApplication.didBecomeActiveNotification,
 			object: nil
 		)
-		
+
 		NotificationCenter.default.addObserver(
 			self,
 			selector: #selector(appWillTerminate),
@@ -207,7 +203,7 @@ class DownloadManager: NSObject, ObservableObject {
 	deinit {
 		NotificationCenter.default.removeObserver(self)
 	}
-	
+
 	// Begin the background assertion while the app still has foreground time; iOS can
 	// still suspend the process, so the download recovery path owns the final result.
 	func ensureKeepAlive() {
@@ -256,7 +252,7 @@ class DownloadManager: NSObject, ObservableObject {
             VexSignNotificationService.shared.refreshAuthorizationStatus()
         }
 	}
-	
+
 	@objc private func appDidEnterBackground() {
 		isAppInBackground = true
 		backgroundEntryTime = Date()
@@ -299,7 +295,7 @@ class DownloadManager: NSObject, ObservableObject {
 			dismissLiveActivityImmediately()
 			completedDownloadNames = []
 			isActivityShowingCompletion = false
-			allActivityDownloads = [:] 
+			allActivityDownloads = [:]
 			finishedDownloadingIDs = []
 		}
 
@@ -320,7 +316,7 @@ class DownloadManager: NSObject, ObservableObject {
 			}
 		}
 	}
-	
+
 	@objc private func handlePauseDownloadsNotification() {
 		DispatchQueue.main.async {
 			self.pauseAllDownloads()
@@ -376,7 +372,7 @@ class DownloadManager: NSObject, ObservableObject {
 
 		_ = saveGroup.wait(timeout: deadline)
 	}
-	
+
 	private func startProgressTimer() {
 		guard progressUpdateTimer == nil else { return }
 
@@ -417,14 +413,14 @@ class DownloadManager: NSObject, ObservableObject {
 		let speed = speedTracker.sample(totalBytes: totalBytes)
 		if currentDownloadSpeed != speed { currentDownloadSpeed = speed }
 	}
-	
+
 	private func processPendingDownloads() {
 		for download in downloads where !download.isImporting {
 			guard let pendingURL = download.pendingFileURL else { continue }
 			try? handlePackageFile(url: pendingURL, dl: download)
 		}
 	}
-	
+
     func saveResumeData(for download: Download) {
         guard let data = download.resumeData, let recoveryJournal else { return }
         do { try recoveryJournal.saveResumeData(data, id: download.recoveryID, source: download.url) }
@@ -533,9 +529,9 @@ class DownloadManager: NSObject, ObservableObject {
 			)
 		}
 	}
-	
+
 	// MARK: - Public Methods
-	
+
 	/// True only when `download` is the same object the manager registered. Callers of
 	/// `startDownload` must use this before reporting "started": a refused request still
 	/// returns a placeholder with the same URL.
@@ -661,7 +657,7 @@ class DownloadManager: NSObject, ObservableObject {
 
 		return download
 	}
-	
+
 	func startArchive(from url: URL, id: String = UUID().uuidString, appName: String? = nil, reviewDuplicates: Bool = false, completion: ((Error?) -> Void)? = nil) -> Download {
 		let download = Download(id: id, url: url, onlyArchiving: true, appName: appName)
         ownImportRecovery(download)
@@ -726,7 +722,7 @@ class DownloadManager: NSObject, ObservableObject {
 
 		return download
 	}
-	
+
     func resumeDownload(_ download: Download) {
         if !Thread.isMainThread {
             DispatchQueue.main.async { self.resumeDownload(download) }

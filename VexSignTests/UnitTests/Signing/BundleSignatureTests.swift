@@ -1,22 +1,5 @@
-//
 //  BundleSignatureTests.swift
-//  VexSignTests
-//
-//  Fixture-based tests for who signed a stored bundle, and when that identity expires.
-//
-//  The fixtures are synthetic public test evidence: a self-signed certificate and CMS SignedData that
-//  openssl produced from it, embedded as base64 so the suite needs no files, no keychain and no
-//  device. The executable the end-to-end tests read is built here byte by byte — an arm64 Mach-O
-//  header with one `LC_CODE_SIGNATURE` command in front of a real superblob — because that is
-//  exactly what `BundleSignature` walks on a device.
-//
-//  Expected values (openssl, at fixture time):
-//    subject CN   VexSign Fixture Signer
-//    serial       4D781C6BFEF80481F72C8B6BDA035ACD4456AAB3
-//    notBefore    2026-10-31T23:41:48Z
-//    notAfter     2027-12-05T23:41:48Z
-//    sha256(DER)  1cc79e23acbd34c625de9c48d33eda8ff1f7b024f7dbccfa324e2d759bab3a16
-//
+//  VexSign
 
 import Foundation
 import NimbleExtensions

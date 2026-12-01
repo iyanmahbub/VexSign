@@ -1,11 +1,5 @@
-//
 //  InjectionEndToEndTests.swift
-//  VexSignTests
-//
-//  Structural end-to-end coverage from a synthetic `.deb` to a planned,
-//  modified and re-inspected Mach-O. It does NOT execute the app or claim any
-//  runtime behaviour on a device.
-//
+//  VexSign
 
 import Foundation
 import XCTest

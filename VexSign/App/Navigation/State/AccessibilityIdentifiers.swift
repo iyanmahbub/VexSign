@@ -1,16 +1,5 @@
-//
 //  AccessibilityIdentifiers.swift
 //  VexSign
-//
-//  Stable identifiers for the signing and install flows.
-//
-//  A UI test cannot match on localised text: the app asks for 2,400+ strings and any of them can
-//  be reworded. Matching on an identifier from here keeps a test stable while the copy moves, and
-//  keeps the accessibility tree readable in Xcode's debugger.
-//
-//  An identifier is a contract — renaming one breaks whatever drives it — so they live in a single
-//  file, share a prefix, and are covered by a test that keeps them unique.
-//
 
 import Foundation
 

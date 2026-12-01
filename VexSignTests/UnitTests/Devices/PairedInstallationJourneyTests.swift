@@ -1,5 +1,6 @@
-// Paired-installation evidence tests. Pure ledger only: no pairing,
-// signing, submission, device query, install or launch is simulated here.
+//  PairedInstallationJourneyTests.swift
+//  VexSign
+
 import Foundation
 import XCTest
 @testable import IDeviceSwift

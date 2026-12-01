@@ -1,10 +1,5 @@
-//
 //  WatchHomeView.swift
-//  VexSignWatch
-//
-//  Wrist-sized summary: the certificate countdown, three counts, and the four
-//  passes the phone can run for you. Everything is a mirror of iPhone state.
-//
+//  VexSign
 
 import SwiftUI
 

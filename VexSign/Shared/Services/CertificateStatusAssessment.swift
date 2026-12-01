@@ -1,18 +1,5 @@
-//
 //  CertificateStatusAssessment.swift
 //  VexSign
-//
-//  One answer to "what is the state of this signing certificate?", built from everything
-//  the device knows: the two expiry dates, the stored revocation flag, and what the last
-//  revocation check actually established.
-//
-//  The rule this file exists for: a certificate is `valid` only on positive, recent
-//  evidence. Not having expired is not evidence, a check that could not be completed is
-//  not evidence, and neither is a "good" answer from last week. Each of those has its own
-//  status so the screen can say what is known instead of rounding it to "fine" or "bad".
-//
-//  Pure: no file, network or clock access. Callers pass the dates and the evidence in.
-//
 
 import Foundation
 

@@ -1,19 +1,5 @@
-//
 //  AdditionalProfiles.swift
 //  VexSign
-//
-//  Provisioning profiles for nested bundles.
-//
-//  A certificate has one main profile, and that profile names one App ID. An app extension
-//  with an explicit App ID of its own (com.example.app.widget) is not covered by an explicit
-//  main profile, and iOS refuses to install the app. The fix Apple intends is one profile
-//  per bundle: the extension is signed with — and carries — a profile issued for it.
-//
-//  Additional profiles live next to the certificate, in a folder of their own so the
-//  certificate's main-profile lookup (first .mobileprovision in the certificate folder) is
-//  not affected. They share the certificate's .p12; the engine refuses a profile that was
-//  not issued for it.
-//
 
 import Foundation
 import NimbleExtensions

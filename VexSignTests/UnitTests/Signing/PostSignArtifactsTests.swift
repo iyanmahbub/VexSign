@@ -1,18 +1,5 @@
-//
 //  PostSignArtifactsTests.swift
-//  VexSignTests
-//
-//  Which library copies remain after a signing run succeeds.
-//
-//  A successful re-sign could leave no copy at all: "Re-sign with last settings" deleted the copy
-//  it was started from as soon as the run succeeded, and Auto Cleanup's "Delete Signed App" then
-//  deleted the new copy because the saved settings did not install it. The signing sheet deleted
-//  its own output the same way.
-//
-//  These tests run the rule against a small in-memory library for every combination of the
-//  settings that used to matter - Delete Signed App, Auto Cleanup, install after signing, and a
-//  signed or unsigned source - once for each flow that signs.
-//
+//  VexSign
 
 import Foundation
 import NimbleExtensions

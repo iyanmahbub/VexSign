@@ -1,3 +1,6 @@
+//  DiscoveryViewModel.swift
+//  VexSign
+
 import SwiftUI
 
 @MainActor

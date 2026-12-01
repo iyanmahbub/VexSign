@@ -1,14 +1,5 @@
-//
 //  TweakPackage.swift
 //  VexSign
-//
-//  The two parts of the tweak pipeline that do not need a signing session: which member of a `.deb`
-//  is the payload, and where an injected item may be placed.
-//
-//  Both were `enum`s inside `TweakHandler`, which is an `ObservableObject` over a live signing
-//  session — so the rules could only be exercised by driving the whole process. They are pure, they
-//  are where the refusals live, and they are tested directly in `TweakPackageTests`.
-//
 
 import Foundation
 import NimbleExtensions

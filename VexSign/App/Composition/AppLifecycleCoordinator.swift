@@ -1,3 +1,6 @@
+//  AppLifecycleCoordinator.swift
+//  VexSign
+
 import Foundation
 
 /// App-shell orchestration only; each subsystem keeps its existing single owner.

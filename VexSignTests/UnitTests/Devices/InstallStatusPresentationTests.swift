@@ -1,4 +1,6 @@
-// Lifecycle and transport evidence must share the same presentation rules.
+//  InstallStatusPresentationTests.swift
+//  VexSign
+
 import Foundation
 import IDeviceSwift
 import NimbleExtensions

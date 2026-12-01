@@ -1,15 +1,5 @@
-//
 //  AccountRefreshFlow.swift
 //  VexSign
-//
-//  The manual Apple Account refresh contract: renew provisioning, import the exact
-//  identity it produced, re-sign the retained copy with that identity, hand the
-//  result to the delivery route the user chose, and only then look for evidence.
-//
-//  Nothing here signs, installs, talks to Apple or reads the library. Values cross
-//  those boundaries; the orchestrator in `ManualAccountRefreshCoordinator` calls
-//  injected steps and records what each one reported.
-//
 
 import Foundation
 

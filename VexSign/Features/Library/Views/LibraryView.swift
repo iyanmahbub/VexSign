@@ -1,9 +1,5 @@
-//
 //  LibraryView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 10.04.2025.
-//
 
 import SwiftUI
 import NimbleViews

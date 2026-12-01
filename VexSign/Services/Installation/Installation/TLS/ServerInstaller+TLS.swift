@@ -1,11 +1,5 @@
-//
-//  Server+TLS.swift
-//  vexsign
-//
-//  Created by VexSign Contributors on 22.08.2024.
-//  Copyright © 2024 Lakr Aream. All Rights Reserved.
-//  ORIGINALLY LICENSED UNDER GPL-3.0, MODIFIED FOR USE FOR VEXSIGN
-//
+//  ServerInstaller+TLS.swift
+//  VexSign
 
 import Foundation
 import NIOSSL
@@ -27,7 +21,7 @@ extension ServerInstaller {
 			return env
 		}
 	}()
-	
+
 	func setupApp(port: Int) async throws -> Application {
 		let transport: ServerApplicationFactory.Transport
 		if getServerMethod() != 1 {
@@ -42,11 +36,11 @@ extension ServerInstaller {
 			hostname: sni(), bindHost: getServerMethod() == 1 ? "0.0.0.0" : "127.0.0.1",
 			port: port, transport: transport, bodyLimit: "128mb", caseInsensitive: false)
 	}
-	
+
 	// MARK: Files/IP
 	func sni() -> String {
 		let localhost = "127.0.0.1"
-		
+
 		if getServerMethod() == 1 {
 			return !self.getIPFix()
 			? (Self.getLocalAddress() ?? localhost)
@@ -55,7 +49,7 @@ extension ServerInstaller {
 			return Self.readCommonName() ?? localhost
 		}
 	}
-	
+
 	func tls() throws -> TLSConfiguration? {
 		try DeviceTLSIdentity.ensure()
 		guard
@@ -101,7 +95,7 @@ extension ServerInstaller {
 			throw error
 		}
 	}
-	
+
 	static func readCommonName() -> String? {
 		guard
 			let url = Self.getUrl("commonName", ext: "txt"),
@@ -111,7 +105,7 @@ extension ServerInstaller {
 		else {
 			return nil
 		}
-		
+
 		return Self.normalizedHostname(name)
 	}
 
@@ -158,11 +152,11 @@ extension ServerInstaller {
 		}
 		return addresses
 	}
-	
+
 	nonisolated static func getLocalAddress() -> String? {
 		var address: String?
 		var ifaddr: UnsafeMutablePointer<ifaddrs>?
-		
+
 		if getifaddrs(&ifaddr) == 0 {
 			var ptr = ifaddr
 			while let current = ptr {
@@ -172,7 +166,7 @@ extension ServerInstaller {
 					continue
 				}
 				let addrFamily = addr.pointee.sa_family
-				
+
 				if addrFamily == UInt8(AF_INET) {
 					let name = String(cString: interface.ifa_name)
 					if name == "en0" || name == "pdp_ip0" {
@@ -188,7 +182,7 @@ extension ServerInstaller {
 			}
 			freeifaddrs(ifaddr)
 		}
-		
+
 		return address
 	}
 

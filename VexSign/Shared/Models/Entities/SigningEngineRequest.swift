@@ -1,3 +1,6 @@
+//  SigningEngineRequest.swift
+//  VexSign
+
 import Foundation
 
 /// Inputs owned by one signing run; passwords are never diagnostic metadata.

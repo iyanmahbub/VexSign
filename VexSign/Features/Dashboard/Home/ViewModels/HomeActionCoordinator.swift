@@ -1,3 +1,6 @@
+//  HomeActionCoordinator.swift
+//  VexSign
+
 import Foundation
 import UniformTypeIdentifiers
 import NimbleExtensions

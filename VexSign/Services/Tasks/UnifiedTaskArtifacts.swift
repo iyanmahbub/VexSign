@@ -1,9 +1,5 @@
-//
 //  UnifiedTaskArtifacts.swift
 //  VexSign
-//
-//  Artifact recording for the unified task center.
-//
 
 import Foundation
 import NimbleExtensions

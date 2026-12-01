@@ -1,11 +1,5 @@
-//
 //  AuthenticatedRequestBuilder.swift
 //  VexSign
-//
-//  Builds URLRequests with the app's premium-source credentials applied.
-//  Credential rules live in `VexSignAPI` (the single source of truth for which
-//  hosts are premium and which headers they need); this builder only assembles
-//  the request so API clients never hand-roll header logic.
 
 import Foundation
 

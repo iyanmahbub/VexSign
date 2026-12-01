@@ -1,9 +1,5 @@
-//
 //  DownloadBubbleView.swift
 //  VexSign
-//
-//  Created by VexSign Team on 13.10.2025.
-//
 
 import SwiftUI
 import Foundation
@@ -155,7 +151,7 @@ struct DownloadBubbleView: View {
             }
         }
     }
-    
+
     private func saveBubblePosition(_ position: CGPoint) {
         UserDefaults.standard.set(position.x, forKey: "VexSign.downloadBubblePositionX")
         UserDefaults.standard.set(position.y, forKey: "VexSign.downloadBubblePositionY")

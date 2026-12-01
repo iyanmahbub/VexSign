@@ -1,3 +1,6 @@
+//  SecureSecretStore.swift
+//  VexSign
+
 import Foundation
 import Security
 

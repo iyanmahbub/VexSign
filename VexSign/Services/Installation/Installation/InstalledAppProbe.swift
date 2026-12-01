@@ -1,18 +1,5 @@
-//
 //  InstalledAppProbe.swift
 //  VexSign
-//
-//  What the device actually has installed.
-//
-//  The install paths used to call an install "done" when installd's progress counter fell back
-//  to zero. iOS rolls an install back when it rejects the signature or the provisioning
-//  profile, and the counter reaches zero either way — so the app celebrated failures.
-//
-//  The evidence value/engine remain shared. Production consumers now default to
-//  UnavailableInstallationProbe: private LaunchServices selectors are not accepted
-//  as this workflow's authority. The legacy implementation is retained explicitly
-//  for compatibility/regression review, never selected as a silent fallback.
-//
 
 import Foundation
 import Dispatch

@@ -1,3 +1,6 @@
+//  RemovalUndoLease.swift
+//  VexSign
+
 import Foundation
 
 /// A display token. The revocable lease clears its callbacks (and any secret

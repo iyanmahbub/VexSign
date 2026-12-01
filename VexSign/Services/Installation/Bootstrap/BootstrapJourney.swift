@@ -1,11 +1,5 @@
-// Computer-free bootstrap journey.
-//
-// This is a pure state machine over evidence produced by the EXISTING owners
-// (PairingHostBridge / PairingBridge / account flow / signing pipeline /
-// InstallQueue). It does not pair, sign, install, or contact Apple. Its job is to
-// make the guided bootstrap refuse a step when the evidence for the previous
-// step is missing or inconsistent, so a screen transition can never be reported
-// as a device result.
+//  BootstrapJourney.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

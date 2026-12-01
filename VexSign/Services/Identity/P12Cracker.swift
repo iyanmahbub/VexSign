@@ -1,12 +1,5 @@
-//
 //  P12Cracker.swift
 //  VexSign
-//
-//  Recovers passwords for PKCS#12 (.p12) certificate files using generic weak-password
-//  candidates, numeric PIN sequences, or a wordlist the user supplies. The built-in list
-//  contains only universally weak strings: no credentials published for a third party's
-//  certificate, and nothing tied to a named signing service.
-//
 
 import Foundation
 import Security

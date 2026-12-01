@@ -1,9 +1,5 @@
-//
 //  PackageSigningCoordinator.swift
 //  VexSign
-//
-//  Coordinated signing workflow adapter over SigningService.
-//
 
 import Foundation
 import Security

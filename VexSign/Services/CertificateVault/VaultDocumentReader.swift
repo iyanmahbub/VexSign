@@ -1,11 +1,5 @@
-//
 //  VaultDocumentReader.swift
 //  VexSign
-//
-//  Security-scoped reads happen here, before any bytes reach the vault. The
-//  scope is closed on success, failure and cancellation; nothing is copied to
-//  a temporary location, so a PKCS#12 is never left on disk by an import.
-//
 
 import Foundation
 

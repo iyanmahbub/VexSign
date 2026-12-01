@@ -1,11 +1,5 @@
-//
 //  LocalCAProfile.swift
 //  VexSign
-//
-//  Generates a .mobileconfig configuration profile containing the local Root Certificate
-//  Authority (PayloadType: com.apple.security.root) so iOS devices can trust local HTTPS
-//  installations offline without relying on third-party cloud SSL providers.
-//
 
 import Foundation
 import UIKit

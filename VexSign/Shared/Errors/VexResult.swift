@@ -1,3 +1,6 @@
+//  VexResult.swift
+//  VexSign
+
 import Foundation
 
 /// Result type alias for VexSign operations.
@@ -19,7 +22,7 @@ extension Result where Failure == VexSignError {
             return .failure(error)
         }
     }
-    
+
     /// Maps the success value to a new Result, or passes through the error.
     func flatMap<U>(_ transform: (Success) throws -> VexResult<U>) -> VexResult<U> {
         switch self {
@@ -35,7 +38,7 @@ extension Result where Failure == VexSignError {
             return .failure(error)
         }
     }
-    
+
     /// Returns the success value or throws the error.
     func get() throws -> Success {
         switch self {
@@ -45,33 +48,33 @@ extension Result where Failure == VexSignError {
             throw error
         }
     }
-    
+
     /// Returns the error if failed, nil if succeeded.
     var error: VexSignError? {
         if case .failure(let error) = self { return error }
         return nil
     }
-    
+
     /// Returns the value if succeeded, nil if failed.
     var value: Success? {
         if case .success(let value) = self { return value }
         return nil
     }
-    
+
     /// Executes a closure if the result is a success.
     @discardableResult
     func onSuccess(_ body: (Success) -> Void) -> Self {
         if case .success(let value) = self { body(value) }
         return self
     }
-    
+
     /// Executes a closure if the result is a failure.
     @discardableResult
     func onFailure(_ body: (VexSignError) -> Void) -> Self {
         if case .failure(let error) = self { body(error) }
         return self
     }
-    
+
     /// Logs the error if failed.
     func logIfFailed(category: String = "error") -> Self {
         if case .failure(let error) = self {
@@ -97,7 +100,7 @@ extension VexResult {
             return .failure(VexSignError(from: error, defaultCode: defaultCode, context: context))
         }
     }
-    
+
     /// Creates a VexResult from a sync throwing operation.
     static func catching(
         _ operation: @escaping () throws -> Success,

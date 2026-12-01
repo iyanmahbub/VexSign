@@ -1,23 +1,5 @@
-//
 //  ExtensionSigningRegressionTests.swift
-//  VexSignTests
-//
-//  Regression tests for #137 ("certificate extension"): a certificate that signs app
-//  extensions in other signers stopped doing so in VexSign.
-//
-//  Three separate defects produced that, and each is pinned here:
-//
-//   1. The preflight judged extensions by the identifier they had *before* the bundle-id
-//      rewrite. Both `SigningHandler._modifyPluginIdentifiers` and the pinned engine
-//      (`ZBundle::ModifyPluginsBundleId`) replace the old app-id prefix in every
-//      nested bundle, so a profile covering the new id covers the renamed extensions too.
-//   2. "Sign Anyway" was offered by the preflight sheet and honoured by the post-sign
-//      verifier, but the nested-bundle audit threw regardless — so the override did nothing.
-//   3. The one-time options migration forced compatibility mode (which *deletes* extensions)
-//      back on over a saved "off".
-//
-//  Everything here is in-memory: no device, no signing, no filesystem.
-//
+//  VexSign
 
 import Foundation
 import XCTest

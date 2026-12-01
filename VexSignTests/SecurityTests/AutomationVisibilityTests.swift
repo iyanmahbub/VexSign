@@ -1,12 +1,5 @@
-//
 //  AutomationVisibilityTests.swift
-//  VexSignTests
-//
-//  The Hidden Apps Vault is opened with the device owner's biometrics inside the
-//  app. Every surface without that prompt — the Web Manager's routes and the
-//  Shortcuts picker — asks this one predicate, so hiding an app cannot hold on
-//  one surface and leak on another.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

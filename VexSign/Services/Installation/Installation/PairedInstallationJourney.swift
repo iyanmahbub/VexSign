@@ -1,17 +1,5 @@
-// Paired-installation journey.
-//
-// This is a pure evidence ledger over the EXISTING owners: PairingBridge,
-// InstallPreflight, PairedInstallationValidation, InstallQueue, InstallConfirmation
-// and the installed-app inventory. It does not pair, sign, submit or install
-// anything, and it is not a second installation coordinator.
-//
-// Its only job is to keep the four outcomes separate:
-//   1. the route and pairing record were admitted,
-//   2. the exact signed artifact was validated,
-//   3. an installation request was accepted,
-//   4. the exact app was confirmed on the selected device and then launched.
-// A navigation callback, a command acknowledgement or a different app version
-// cannot complete a later step.
+//  PairedInstallationJourney.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

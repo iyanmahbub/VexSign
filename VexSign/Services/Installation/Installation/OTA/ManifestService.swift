@@ -1,9 +1,5 @@
-//
 //  ManifestService.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import Foundation
 import OSLog
@@ -22,7 +18,7 @@ enum ManifestService {
 	]
 
 	private static let endpoints = manifestHosts.map { "https://\($0)/genPlist" }
-	
+
 	static func resolve(for app: AppInfoPresentable, payload: URL) async -> URL? {
 		let candidates = endpoints.compactMap { _url(endpoint: $0, app: app, payload: payload) }
 		return await select(candidates: candidates, serves: _serves)
@@ -45,7 +41,7 @@ enum ManifestService {
 		}
 		return nil
 	}
-	
+
 	private static func _url(endpoint: String, app: AppInfoPresentable, payload: URL) -> URL? {
 		guard
 			var comps = URLComponents(string: endpoint),
@@ -55,17 +51,17 @@ enum ManifestService {
 		else {
 			return nil
 		}
-		
+
 		comps.queryItems = [
 			URLQueryItem(name: "bundleid", value: identifier),
 			URLQueryItem(name: "name", value: name),
 			URLQueryItem(name: "version", value: version),
 			URLQueryItem(name: "fetchurl", value: payload.absoluteString),
 		]
-		
+
 		return comps.url
 	}
-	
+
 	private static func _serves(_ url: URL) async -> Bool {
 		// This asks whether the host serves an XML document, which the first five bytes answer.
 		// `data(for:)` answered it too — after buffering the whole body, so a host that replied

@@ -1,9 +1,5 @@
-//
-//  SigningOptionsSharedView.swift
+//  SigningOptionsView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 15.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -20,7 +16,7 @@ struct SigningOptionsView: View {
 
 	@AppStorage(SigningPreferenceKeys.autoSignAfterImport) private var _autoSign: Bool = false
 	@AppStorage(InstallCleanup.deleteKey) private var _deleteAfterInstall: Bool = false
-	
+
 	// MARK: Body
 	var body: some View {
 		if temporaryOptions == nil {
@@ -56,7 +52,7 @@ struct SigningOptionsView: View {
 				selection: $options.appAppearance,
 				values: Options.AppAppearance.allCases
 			)
-			
+
 			Self.picker(
 				.localized("Minimum Requirement"),
 				systemImage: "ruler",
@@ -64,7 +60,7 @@ struct SigningOptionsView: View {
 				values: Options.MinimumAppRequirement.allCases
 			)
 		}
-		
+
 		Section {
 			Self.picker(
 				.localized("Signing Type"),
@@ -73,7 +69,7 @@ struct SigningOptionsView: View {
 				values: Options.SigningOption.allCases
 			)
 		}
-		
+
 		if temporaryOptions == nil {
 			NBSection(.localized("Tweaks")) {
 				Self.picker(
@@ -106,28 +102,28 @@ struct SigningOptionsView: View {
 				isOn: $options.fileSharing,
 				temporaryValue: temporaryOptions?.fileSharing
 			)
-			
+
 			_toggle(
 				.localized("iTunes File Sharing"),
 				systemImage: "music.note.list",
 				isOn: $options.itunesFileSharing,
 				temporaryValue: temporaryOptions?.itunesFileSharing
 			)
-			
+
 			_toggle(
 				.localized("Pro Motion"),
 				systemImage: "speedometer",
 				isOn: $options.proMotion,
 				temporaryValue: temporaryOptions?.proMotion
 			)
-			
+
 			_toggle(
 				.localized("Game Mode"),
 				systemImage: "gamecontroller",
 				isOn: $options.gameMode,
 				temporaryValue: temporaryOptions?.gameMode
 			)
-			
+
 			_toggle(
 				.localized("iPad Fullscreen"),
 				systemImage: "ipad.landscape",
@@ -144,7 +140,7 @@ struct SigningOptionsView: View {
 		} footer: {
 			Text(.localized("Injects a small fix for apps whose file picker does nothing when you choose a file. Picked files are copied into the app's own folder first, so it can read them without the sandbox permissions it's missing."))
 		}
-		
+
 		NBSection(.localized("Removal")) {
 			_toggle(
 				.localized("Remove Unsupported Extensions Automatically"),
@@ -164,7 +160,7 @@ struct SigningOptionsView: View {
 				isOn: $options.removeURLScheme,
 				temporaryValue: temporaryOptions?.removeURLScheme
 			)
-			
+
 			_toggle(
 				.localized("Remove Provisioning"),
 				systemImage: "doc.badge.gearshape",
@@ -177,7 +173,7 @@ struct SigningOptionsView: View {
 				Text(.localized("Removing the provisioning file excludes the mobileprovision file from the signed app bundle."))
 			}
 		}
-		
+
 		Section {
 			_toggle(
 				.localized("Force Localize"),
@@ -188,7 +184,7 @@ struct SigningOptionsView: View {
 		} footer: {
 			Text(.localized("By default, localized titles for the app won't be changed, however this option overrides it."))
 		}
-		
+
 		if temporaryOptions == nil {
 			NBSection(.localized("Pre Signing")) {
 				_toggle(
@@ -247,7 +243,7 @@ struct SigningOptionsView: View {
 				}
 			}
 		}
-		
+
 		NBSection(.localized("Experiments")) {
 			_toggle(
 				.localized("Thin Mach-O Binaries (ARM64)"),
@@ -262,14 +258,14 @@ struct SigningOptionsView: View {
 				isOn: $options.experiment_replaceSubstrateWithEllekit,
 				temporaryValue: temporaryOptions?.experiment_replaceSubstrateWithEllekit
 			)
-			
+
 			_toggle(
 				.localized("Disable Liquid Glass"),
 				systemImage: "18.circle",
 				isOn: $options.experiment_disableLiquidGlass,
 				temporaryValue: temporaryOptions?.experiment_disableLiquidGlass
 			).disabled(options.experiment_supportLiquidGlass)
-			
+
 			_toggle(
 				.localized("Enable Liquid Glass"),
 				systemImage: "26.circle",
@@ -280,7 +276,7 @@ struct SigningOptionsView: View {
 			Text(.localized("This option force converts apps to try to use the new liquid glass redesign iOS 26 introduced, this may not work for all applications due to differing frameworks."))
 		}
 	}
-	
+
 	/// JIT is only carried by PPQ (development) profiles, so the toggle is disabled
 	/// with the reason when the selected certificate is PPQLess.
 	@ViewBuilder
@@ -328,7 +324,7 @@ struct SigningOptionsView: View {
 			Label(title, systemImage: systemImage)
 		}
 	}
-	
+
 	@ViewBuilder
 	private func _toggle(
 		_ title: String,

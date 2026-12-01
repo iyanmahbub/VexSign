@@ -1,3 +1,6 @@
+//  SigningWorkflowEvent.swift
+//  VexSign
+
 import Foundation
 
 /// Progress and an explicit terminal result; a signed artifact is not installation evidence.

@@ -1,21 +1,5 @@
-//
 //  SigningChecklist.swift
 //  VexSign
-//
-//  The ten steps of one signing run, each with the evidence it rests on.
-//
-//  The five-step workflow groups the engine's stages; this lists them one by one and adds
-//  the two checks that happen before the engine starts. No step is ever marked from elapsed
-//  time or from the run "probably" having done it:
-//
-//    1  Identity   — authenticated component-profile and accessible-key resolution
-//    2  Preflight  — shared SigningReadiness, including all executable findings
-//    3–9           — the seven stages the engine reports, individually
-//    10 Install    — never completed by signing; it has its own lifecycle
-//
-//  A stage the run did not report is "Not run" while it could still happen and "Skipped"
-//  once the run has provably moved past it.
-//
 
 import SwiftUI
 import NimbleExtensions

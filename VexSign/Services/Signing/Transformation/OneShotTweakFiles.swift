@@ -1,22 +1,5 @@
-//
 //  OneShotTweakFiles.swift
 //  VexSign
-//
-//  The tweak files a user adds "just for this sign" in the signing sheet.
-//
-//  They are staged under the app's temporary directory and handed to the signing engine by URL.
-//  Two things went wrong with that:
-//
-//    * the engine *moved* a dylib, framework or bundle out of its staging directory, so the URL
-//      was dead as soon as one run had used it. A second attempt in the same sheet, after any
-//      failure at all, then stopped in the Customize step with a bare "no such file";
-//    * the dead URL was saved with the app's signing settings, so "Re-sign with last settings"
-//      and Update All stopped the same way every time, on a signed copy that was perfectly valid.
-//
-//  The rules that fix it live here, without UIKit, so they can be unit tested: a run works on its
-//  own copy of a one-shot file, a missing file is named instead of surfacing as a Cocoa error, and
-//  a saved profile keeps the file *names* for the log, never the paths.
-//
 
 import Foundation
 import NimbleExtensions

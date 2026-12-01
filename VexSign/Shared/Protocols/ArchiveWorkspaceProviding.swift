@@ -1,3 +1,6 @@
+//  ArchiveWorkspaceProviding.swift
+//  VexSign
+
 import Foundation
 
 struct ArchiveWorkspaceState {

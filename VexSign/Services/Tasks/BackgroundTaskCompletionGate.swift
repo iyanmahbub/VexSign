@@ -1,3 +1,6 @@
+//  BackgroundTaskCompletionGate.swift
+//  VexSign
+
 import Foundation
 import os
 

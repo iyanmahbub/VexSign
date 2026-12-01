@@ -1,15 +1,5 @@
-//
 //  SigningServiceTests.swift
-//  VexSignTests
-//
-//  Covers the signing run's contract: stages are reported in the
-//  order they happen, every run ends with exactly one terminal event, and a cancelled run is
-//  reported as cancelled rather than failed.
-//
-//  The pipeline itself needs zsign, a certificate and a real bundle, so these tests drive the
-//  service through `SigningWork` fakes. That is the point of the seam: ordering, ownership and
-//  cancellation are the service's job, not the pipeline's.
-//
+//  VexSign
 
 import CoreData
 import XCTest

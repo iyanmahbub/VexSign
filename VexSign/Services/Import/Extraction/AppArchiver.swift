@@ -1,9 +1,5 @@
-//
 //  AppArchiver.swift
 //  VexSign
-//
-//  Shared "app bundle -> IPA" zipping, used by the installer and the Web Manager server.
-//
 
 import Foundation
 

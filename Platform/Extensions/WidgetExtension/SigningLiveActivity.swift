@@ -1,9 +1,5 @@
-//
 //  SigningLiveActivity.swift
-//  VexSignWidgetExtension
-//
-//  Live Activity view for app signing
-//
+//  VexSign
 
 import ActivityKit
 import WidgetKit

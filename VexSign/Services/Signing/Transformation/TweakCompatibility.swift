@@ -1,26 +1,5 @@
-//
 //  TweakCompatibility.swift
 //  VexSign
-//
-//  The rules that decide whether a tweak binary or package may be injected into an app
-//  that runs inside the iOS sandbox. `TweakAnalyzer` uses them to explain a tweak before
-//  signing; `TweakHandler` uses the same rules as a gate, so nothing reaches the app's
-//  load commands that the analysis would have warned about.
-//
-//  Everything here is pure: it works on a `MachOInspector.Inspection`, on strings and on
-//  booleans, never on the file system, so each rule can be tested with a few bytes.
-//
-//  Three facts drive the rules:
-//
-//  1. A sideloaded app runs as arm64. A library without an arm64 slice — x86_64, armv7,
-//     a simulator or macOS build, or arm64e only — is refused by dyld at launch.
-//  2. A required load command that names a path outside the app bundle and outside the
-//     system (`/Library/…`, `/var/jb/…`, `/usr/local/…`) names a file that does not exist
-//     on a device without a jailbreak, and the app does not start.
-//  3. Rootful, rootless and roothide packages put their payload in different places and
-//     are built against different roots. They are not interchangeable, so the payload is
-//     read from the tree the package declares and a package that carries two is refused.
-//
 
 import Foundation
 import NimbleExtensions

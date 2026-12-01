@@ -1,16 +1,5 @@
-//
 //  VexSignNotificationService.swift
 //  VexSign
-//
-//  The single place that turns a VexSign event into a local notification.
-//
-//  DownloadManager, the self-updater, certificate monitoring and automation
-//  still own *when* something happened; this service owns categories,
-//  authorization, preferences, stable identifiers, dedupe, payload hygiene,
-//  history, cancellation and action routing. Local notifications can appear
-//  while the app is not running, but they cannot run our code: every action
-//  only navigates once the user opens VexSign.
-//
 
 import Foundation
 import UserNotifications

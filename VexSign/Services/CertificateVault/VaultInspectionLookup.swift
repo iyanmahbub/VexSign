@@ -1,10 +1,5 @@
-//
 //  VaultInspectionLookup.swift
 //  VexSign
-//
-//  Service-side lookup of the read-only IPA inspection sidecar. Keeping the
-//  Storage access here leaves SwiftUI free of persistence and file-I/O details.
-//
 
 import Foundation
 

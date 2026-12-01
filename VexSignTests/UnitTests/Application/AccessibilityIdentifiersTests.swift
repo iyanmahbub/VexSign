@@ -1,14 +1,5 @@
-//
 //  AccessibilityIdentifiersTests.swift
-//  VexSignTests
-//
-//  Tests for the identifiers a UI test drives the signing and install flows by.
-//
-//  An identifier is a contract. If two views share one, a test finds the wrong control; if one
-//  loses the prefix, a stale reference is no longer recognisable in a failure log; if one is
-//  renamed, the test that used it stops compiling — which is the point, so the names live in
-//  `A11y` and nowhere else.
-//
+//  VexSign
 
 import Foundation
 import XCTest

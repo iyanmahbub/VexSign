@@ -1,13 +1,5 @@
-//
 //  StrictHidingSnapshotTests.swift
-//  VexSignTests
-//
-//  Strict Hiding is promised to exclude hidden apps from search, widgets and
-//  export suggestions. Search lives in views and can ask the vault directly; the
-//  widget payload and the backup writer cannot, so they read this snapshot. These
-//  tests pin the mirror's rules so a future change to the vault does not quietly
-//  stop feeding it.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

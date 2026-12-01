@@ -1,9 +1,5 @@
-//
 //  TweakPackageInspectorTests.swift
-//  VexSignTests
-//
-//  Synthetic Debian packages: no real tweak payloads or scripts are executed.
-//
+//  VexSign
 
 import Foundation
 import XCTest

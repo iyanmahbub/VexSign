@@ -1,19 +1,5 @@
-//
 //  BoundedResponseFetch.swift
 //  VexSign
-//
-//  Metadata endpoints — GitHub's API, a certificate host, the App Store lookup,
-//  the IPSW catalogue, the user's DNS rules file — are not this app's own servers.
-//  Each caller already knows how much of a body it is willing to parse, but
-//  `URLSession.data(for:)` allocates the whole body before that check can run, so a
-//  hostile or broken endpoint decides the app's peak memory instead of the caller.
-//
-//  `NBFetchService.fetchRaw` solved the same problem for repository feeds by
-//  streaming to disk and stopping at the cap. This is the same contract for the
-//  callers that keep their own `URLRequest` (headers, timeouts) or an injected
-//  session: stream, stop, then hand back the `Data` + `URLResponse` pair they
-//  already expect.
-//
 
 import Foundation
 import NimbleExtensions

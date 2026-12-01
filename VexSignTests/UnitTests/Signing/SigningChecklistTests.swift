@@ -1,9 +1,5 @@
-//
 //  SigningChecklistTests.swift
-//  VexSignTests
-//
-//  The ten signing steps: each one is marked only from evidence.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

@@ -1,7 +1,5 @@
-//
 //  AntiRevokeSettingsView.swift
-//  VexSign — Anti-Revoke & DNS Protection
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

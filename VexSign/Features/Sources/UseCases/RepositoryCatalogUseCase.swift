@@ -1,3 +1,6 @@
+//  RepositoryCatalogUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Keeps coalescing, offline snapshots, auth and decoding in the existing catalog

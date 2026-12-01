@@ -1,3 +1,6 @@
+//  CertificateBatchResult.swift
+//  VexSign
+
 import Foundation
 
 struct CertCheckResult: Identifiable, Equatable {

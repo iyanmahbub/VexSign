@@ -1,8 +1,5 @@
-// MARK: - Catalog download resolution
-//
-// Turns a selected catalog release into a request for the existing download
-// manager. The URL comes from the selected release only; no redirect, scheme or
-// metadata field can introduce a local path or a script.
+//  CatalogDownloadResolver.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

@@ -1,3 +1,6 @@
+//  FileWorkspaceEntry.swift
+//  VexSign
+
 import Foundation
 
 enum IPAFileKind: String, Sendable {

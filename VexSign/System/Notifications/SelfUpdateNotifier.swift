@@ -1,24 +1,5 @@
-//
 //  SelfUpdateNotifier.swift
 //  VexSign
-//
-//  A local notification the first time VexSign sees a newer release than the one installed.
-//
-//  iOS gives an app no way to be told when a GitHub release is published: there is no push
-//  infrastructure here and background work is scheduled by the system. So the notification is
-//  posted by the update check VexSign already runs — at launch, from Update settings, or during a
-//  scheduled automation pass.
-//
-//  Two rules keep it from being noise:
-//   * once per version, however often the app checks;
-//   * never in the foreground for a release the launch prompt is showing at that moment — the
-//     prompt itself is the announcement. The version is remembered as "surfaced" instead, so if the
-//     prompt is dismissed, the next check (a background automation pass, or a manual one) posts the
-//     notification.
-//
-//  Everything that decides whether to post is pure, so it is tested without a device or a
-//  notification centre.
-//
 
 import Foundation
 import UIKit

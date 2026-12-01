@@ -1,14 +1,5 @@
-//
 //  MissingFeatureTests.swift
-//  VexSignTests
-//
-//  Covers the logic behind the features that were added on top of the signing
-//  core: PPQ/PPQLess classification, the JIT entitlement builder, the batch
-//  certificate result mapping, direct-install verification, App Store lookups,
-//  the IPSW catalog models, the widget payload and the immutable tab structure.
-//
-//  Everything here is pure (no network, no device), so it runs on any host.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

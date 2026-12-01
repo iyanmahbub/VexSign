@@ -1,11 +1,5 @@
-//
 //  OnboardingView.swift
 //  VexSign
-//
-//  First-run setup wizard: what VexSign is, import a certificate, add a
-//  repository, import the first IPA and pick the install method. Every step
-//  is optional — each page states what it does and where to find it later.
-//
 
 import SwiftUI
 import NimbleViews

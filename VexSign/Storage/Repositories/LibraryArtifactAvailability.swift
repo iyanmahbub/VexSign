@@ -1,19 +1,5 @@
-//
 //  LibraryArtifactAvailability.swift
 //  VexSign
-//
-//  Whether a library row still has files behind it.
-//
-//  A library record and the bundle it points at are two different things, and nothing in the
-//  app asked about the second one. A restore that brings back metadata without its artifacts, a
-//  failed copy, a cleanup that removed a directory while the row survived — all leave a row that
-//  renders exactly like a healthy one. The row is what the user sees, so the row is where the
-//  answer has to come from.
-//
-//  The rule is decided from facts, not from the database: a record proves nothing about a file.
-//  `Facts` is a value type and `state(for:)` is pure, so the rule is testable without a
-//  filesystem; `facts(of:)` is the one place that reads the disk.
-//
 
 import Foundation
 import NimbleExtensions

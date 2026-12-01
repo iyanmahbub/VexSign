@@ -1,7 +1,5 @@
-//
 //  VexSignWatchWidgetBundle.swift
-//  VexSignWatchWidgets
-//
+//  VexSign
 
 import WidgetKit
 import SwiftUI

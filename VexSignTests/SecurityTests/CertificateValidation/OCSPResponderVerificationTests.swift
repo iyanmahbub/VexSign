@@ -1,15 +1,5 @@
-//
 //  OCSPResponderVerificationTests.swift
-//  VexSignTests
-//
-//  the responder's signature, and the rule that matters more than the signature — nothing
-//  produces a decision until the bytes are verified.
-//
-//  `SecurityOCSPResponderVerifier` is the one piece here that cannot run in this target: it needs a
-//  real certificate and a device key store. Everything around it — which certificate is tried, in
-//  what order, what a failure is called, and whether a decision is produced at all — is pure and is
-//  what these tests hold to.
-//
+//  VexSign
 
 import CryptoKit
 import Foundation

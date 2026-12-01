@@ -1,12 +1,5 @@
-//
 //  VexSignEntities.swift
 //  VexSign
-//
-//  The nouns Shortcuts can talk about: a library app, a repository and the
-//  places inside the app a shortcut can open. Entities are resolved from the
-//  same `Storage` the UI reads, so a shortcut can never act on an app the
-//  library does not have.
-//
 
 import Foundation
 import AppIntents

@@ -1,11 +1,5 @@
-//
 //  AppLockScreenView.swift
 //  VexSign
-//
-//  The full-screen cover shown while App Lock is engaged. Hides everything behind
-//  a material and offers a manual unlock button for when the automatic prompt was
-//  dismissed.
-//
 
 import SwiftUI
 import NimbleExtensions
