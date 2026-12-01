@@ -1,7 +1,7 @@
 //  ProvisioningFlowView.swift
 //  VexSign
 
-import offers an exact-identity transition to ordinary signing review; it
+/// import offers an exact-identity transition to ordinary signing review; it
 /// never starts signing/installation or claims physical acceptance by itself.
 
 import SwiftUI
