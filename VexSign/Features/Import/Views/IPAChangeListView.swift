@@ -1,10 +1,5 @@
-//
 //  IPAChangeListView.swift
 //  VexSign
-//
-//  "What changed" for the IPA Explorer: every recorded edit with a per-file undo, and a
-//  "Discard Changes" that rolls the whole bundle back to how it opened.
-//
 
 import SwiftUI
 import NimbleViews
@@ -14,7 +9,7 @@ import NimbleExtensions
 struct IPAChangeListView: View {
 	@Environment(\.dismiss) private var dismiss
 
-	@ObservedObject private var _workspace: ArchiveWorkspaceModel
+	private let _workspace: ArchiveWorkspaceModel
 
 	init(workspace: ArchiveWorkspaceModel) {
 		self._workspace = workspace

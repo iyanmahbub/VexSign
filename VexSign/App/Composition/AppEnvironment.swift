@@ -1,9 +1,5 @@
-//
 //  AppEnvironment.swift
 //  VexSign
-//
-//  The app's single dependency-injection point.
-//
 
 import SwiftUI
 
@@ -35,15 +31,15 @@ struct AppEnvironment: ViewModifier {
 		content
 			.environmentObject(container)
 			.environmentObject(container.cloudConfiguration)
-			.environmentObject(container.tasks)
-			.environmentObject(container.appleAccount)
+			.environment(container.tasks)
+			.environment(container.appleAccount)
 			.environmentObject(container.workspace)
 			.environmentObject(container.sources)
 			.environmentObject(container.certificates)
 			.environmentObject(container.signingPreferences)
 			.environmentObject(container.discovery)
 			.environmentObject(container.installationQueue)
-			.environmentObject(container.files)
+			.environment(container.files)
 			.environmentObject(container.tweaks)
 			.environmentObject(container.entitlements)
 			.environmentObject(container.repositoryBuilder)

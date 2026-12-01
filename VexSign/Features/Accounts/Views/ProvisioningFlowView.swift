@@ -1,7 +1,7 @@
-// MARK: - ProvisioningFlowView
-/// Experimental provisioning and certificate-store handoff. Requires separate
-/// mutation/key-export approvals and Apple's strict CMS verifier. A successful
-/// import offers an exact-identity transition to ordinary signing review; it
+//  ProvisioningFlowView.swift
+//  VexSign
+
+import offers an exact-identity transition to ordinary signing review; it
 /// never starts signing/installation or claims physical acceptance by itself.
 
 import SwiftUI
@@ -10,7 +10,7 @@ import NimbleExtensions
 import UniformTypeIdentifiers
 
 struct ProvisioningFlowView: View {
-    @EnvironmentObject var manager: AppleAccountWorkspaceModel
+    @Environment(AppleAccountWorkspaceModel.self) var manager
     @EnvironmentObject var services: AppContainer
     @Environment(\.dismiss) var dismiss
 

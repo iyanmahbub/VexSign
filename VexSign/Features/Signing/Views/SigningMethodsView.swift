@@ -1,6 +1,5 @@
-// MARK: - SigningMethodsView
-/// Primary entry point for selecting and configuring a signing method.
-/// Integrates paid certificates, free Apple ID (NativeSigning), and TrollStore.
+//  SigningMethodsView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews
@@ -14,7 +13,7 @@ struct SigningMethodsView: View {
         return false
     }
 
-    @EnvironmentObject private var nativeManager: AppleAccountWorkspaceModel
+    @Environment(AppleAccountWorkspaceModel.self) private var nativeManager
     @StateObject private var signingMode = SigningModeManager.shared
     @State private var selectedMethod: SigningMethod = .paidCertificate
     @State private var showAppleIDLogin = false

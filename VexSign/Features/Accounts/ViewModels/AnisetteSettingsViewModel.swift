@@ -1,9 +1,13 @@
+//  AnisetteSettingsViewModel.swift
+//  VexSign
+
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class AnisetteSettingsViewModel: ObservableObject {
-    @Published private(set) var currentDescriptor: AnisetteConfiguration?
+@Observable
+final class AnisetteSettingsViewModel {
+    private(set) var currentDescriptor: AnisetteConfiguration?
     let useCase: AnisetteProviderUseCase
 
     var isConfigured: Bool { currentDescriptor != nil }

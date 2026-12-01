@@ -1,7 +1,5 @@
-// MARK: - Device lifecycle workspace
-//
-// The UI only renders facts supplied by the lifecycle model. Actions that need a device are
-// shown with the transport they require, and destructive actions ask for the exact bundle id.
+//  DeviceLifecycleWorkspaceView.swift
+//  VexSign
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -9,7 +7,7 @@ import NimbleExtensions
 
 struct DeviceLifecycleWorkspaceView: View {
     @EnvironmentObject private var app: AppContainer
-    @StateObject private var model: DeviceLifecycleWorkspaceModel
+    @State private var model: DeviceLifecycleWorkspaceModel
     @State private var showsBackupImporter = false
     @State private var showsContainerImporter = false
     @State private var archivePassword = ""
@@ -19,7 +17,7 @@ struct DeviceLifecycleWorkspaceView: View {
     @State private var confirmsRestore = false
 
     init(model: DeviceLifecycleWorkspaceModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {

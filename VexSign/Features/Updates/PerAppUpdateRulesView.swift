@@ -1,11 +1,5 @@
-//
 //  PerAppUpdateRulesView.swift
 //  VexSign
-//
-//  Editor for one app's update rules: disable updates, ignore a version,
-//  ignore/prefer a source, pin a signing certificate and preserve custom
-//  signing options across updates. Presented as a sheet from the Updates tab.
-//
 
 import SwiftUI
 import NimbleViews
@@ -13,13 +7,18 @@ import NimbleExtensions
 
 struct PerAppUpdateRulesView: View {
 	@Environment(\.dismiss) private var dismiss
-	@ObservedObject private var store = PerAppUpdateRulesStore.shared
+	@State private var model: UpdateRulesViewModel
 
 	let appName: String
 	let bundleID: String
 	let currentVersion: String?
 
-	@State private var rule = PerAppUpdateRule()
+	init(model: UpdateRulesViewModel, appName: String, bundleID: String, currentVersion: String?) {
+		_model = State(initialValue: model)
+		self.appName = appName
+		self.bundleID = bundleID
+		self.currentVersion = currentVersion
+	}
 
 	@WorkspaceQuery(\.repositories, order: .name) private var sources: [RepositoryRecord]
 
@@ -41,17 +40,17 @@ struct PerAppUpdateRulesView: View {
 				}
 
 				NBSection(.localized("Updates")) {
-					Toggle(isOn: $rule.disableUpdates) {
+					Toggle(isOn: $model.rule.disableUpdates) {
 						Label(.localized("Disable Updates"), systemImage: "bell.slash.fill")
 					}
 					.tint(Color.userTint)
 
-				if !rule.disableUpdates {
+				if !model.rule.disableUpdates {
 					Toggle(isOn: ignoreVersionOn) {
 							Label(.localized("Ignore This Version"), systemImage: "eye.slash")
 						}
 						.tint(Color.userTint)
-						if rule.ignoredVersion != nil, let version = rule.ignoredVersion {
+						if model.rule.ignoredVersion != nil, let version = model.rule.ignoredVersion {
 							Text(verbatim: String.localized("Version %@ is ignored; newer versions still appear.", arguments: version))
 								.font(.caption)
 								.foregroundStyle(.secondary)
@@ -90,7 +89,7 @@ struct PerAppUpdateRulesView: View {
 					}
 					.pickerStyle(.menu)
 
-					Toggle(isOn: $rule.preserveSigningOptions) {
+					Toggle(isOn: $model.rule.preserveSigningOptions) {
 						Label(.localized("Preserve Signing Options"), systemImage: "paintbrush")
 					}
 					.tint(Color.userTint)
@@ -99,7 +98,7 @@ struct PerAppUpdateRulesView: View {
 				}
 
 				Button(role: .destructive) {
-					store.removeRule(forBundleID: bundleID)
+					model.reset()
 					dismiss()
 				} label: {
 					Label(.localized("Reset to Defaults"), systemImage: "arrow.counterclockwise")
@@ -111,15 +110,15 @@ struct PerAppUpdateRulesView: View {
 				}
 				ToolbarItem(placement: .topBarTrailing) {
 					Button(.localized("Save")) {
-						store.setRule(rule, forBundleID: bundleID)
+						model.save()
 						dismiss()
 					}
 					.font(Theme.Typography.rowTitle)
-					.disabled(rule.isEmpty && store.rule(forBundleID: bundleID).isEmpty)
+					.disabled(model.rule.isEmpty && model.original.isEmpty)
 				}
 			}
 			.onAppear {
-				rule = store.rule(forBundleID: bundleID)
+				model.reload()
 			}
 		}
 	}
@@ -129,31 +128,31 @@ struct PerAppUpdateRulesView: View {
 	/// Toggle representation of "ignore the currently offered version".
 	private var ignoreVersionOn: Binding<Bool> {
 		Binding(
-			get: { rule.ignoredVersion != nil && !rule.ignoredVersion!.isEmpty },
+			get: { model.rule.ignoredVersion != nil && !model.rule.ignoredVersion!.isEmpty },
 			set: { on in
-				rule.ignoredVersion = on ? (currentVersion ?? "1.0") : nil
+				model.rule.ignoredVersion = on ? (currentVersion ?? "1.0") : nil
 			}
 		)
 	}
 
 	private var preferredSourceBinding: Binding<String> {
 		Binding(
-			get: { rule.preferredSourceID ?? "" },
-			set: { rule.preferredSourceID = $0.isEmpty ? nil : $0 }
+			get: { model.rule.preferredSourceID ?? "" },
+			set: { model.rule.preferredSourceID = $0.isEmpty ? nil : $0 }
 		)
 	}
 
 	private var ignoredSourceBinding: Binding<String> {
 		Binding(
-			get: { rule.ignoredSourceID ?? "" },
-			set: { rule.ignoredSourceID = $0.isEmpty ? nil : $0 }
+			get: { model.rule.ignoredSourceID ?? "" },
+			set: { model.rule.ignoredSourceID = $0.isEmpty ? nil : $0 }
 		)
 	}
 
 	private var pinnedCertificateBinding: Binding<String> {
 		Binding(
-			get: { rule.pinnedCertificateUUID ?? "" },
-			set: { rule.pinnedCertificateUUID = $0.isEmpty ? nil : $0 }
+			get: { model.rule.pinnedCertificateUUID ?? "" },
+			set: { model.rule.pinnedCertificateUUID = $0.isEmpty ? nil : $0 }
 		)
 	}
 }

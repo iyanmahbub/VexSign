@@ -1,61 +1,60 @@
-// MARK: - Device lifecycle presentation state
-//
-// Views bind to this model only. It never opens a device session, reads a database directly,
-// or moves a task: those owners stay behind the injected services.
+//  DeviceLifecycleWorkspaceModel.swift
+//  VexSign
 
 import Foundation
-import Combine
+import Observation
 import IDeviceSwift
 import NimbleExtensions
 
 @MainActor
-final class DeviceLifecycleWorkspaceModel: ObservableObject {
-    @Published private(set) var devices: [ManagedDeviceRecord] = []
-    @Published var selectedDeviceID: String? {
+@Observable
+final class DeviceLifecycleWorkspaceModel {
+    private(set) var devices: [ManagedDeviceRecord] = []
+    var selectedDeviceID: String? {
         didSet { if oldValue != selectedDeviceID { Task { await loadDeviceDetail() } } }
     }
-    @Published private(set) var snapshot: DeviceInventorySnapshot?
-    @Published private(set) var syncState: DeviceSyncState?
-    @Published private(set) var reconciliation: DeviceInventoryReconciliation?
-    @Published private(set) var libraryComparison: DeviceLibraryComparison?
-    @Published private(set) var updatePlans: [DeviceUpdatePlan] = []
-    @Published private(set) var results: [DeviceLifecycleResult] = []
-    @Published private(set) var backupPreview: BackupArchiveSnapshot?
-    @Published private(set) var containerPreview: ContainerExportManifest?
-    @Published private(set) var restoreConflicts: [DeviceRestoreConflict] = []
-    @Published private(set) var isWorking = false
-    @Published private(set) var stage: String?
-    @Published var message: String?
-    @Published var backupScope = DeviceBackupScope()
+    private(set) var snapshot: DeviceInventorySnapshot?
+    private(set) var syncState: DeviceSyncState?
+    private(set) var reconciliation: DeviceInventoryReconciliation?
+    private(set) var libraryComparison: DeviceLibraryComparison?
+    private(set) var updatePlans: [DeviceUpdatePlan] = []
+    private(set) var results: [DeviceLifecycleResult] = []
+    private(set) var backupPreview: BackupArchiveSnapshot?
+    private(set) var containerPreview: ContainerExportManifest?
+    private(set) var restoreConflicts: [DeviceRestoreConflict] = []
+    private(set) var isWorking = false
+    private(set) var stage: String?
+    var message: String?
+    var backupScope = DeviceBackupScope()
 
-    private let registry: DeviceRegistryService
-    private let inventory: DeviceInventoryService
-    private let coordinator: DeviceLifecycleCoordinator
+    private let registry: any DeviceRegistryProviding
+    private let inventory: any DeviceInventoryProviding
+    private let coordinator: any DeviceLifecycleProviding
     private let downloader: any DeviceUpdateDownloading
-    private let backups: DeviceBackupCoordinator
+    private let backups: any DeviceBackupsProviding
     private let libraryAppsProvider: @MainActor () -> [LibraryAppRecord]
     private let catalogAppsProvider: @MainActor () async -> [CatalogAppRecord]
     private let signingIdentityProvider: @MainActor () -> Bool
     private let availableBytesProvider: @MainActor () -> Int64?
     private let certificateExpiryProvider: @MainActor (LibraryAppReference) -> Date?
-    private let diagnosticRecorder: DiagnosticRecorder
+    private let diagnosticRecorder: any DeviceDiagnosticsRecording
     private var operation: Task<Void, Never>?
     /// Retired when Cancel runs. A suspended worker can still deliver a result or an
     /// error after cancellation; generation checks stop it from overwriting the new state.
     private var operationGeneration = UUID()
 
     init(
-        registry: DeviceRegistryService,
-        inventory: DeviceInventoryService,
-        coordinator: DeviceLifecycleCoordinator,
+        registry: any DeviceRegistryProviding,
+        inventory: any DeviceInventoryProviding,
+        coordinator: any DeviceLifecycleProviding,
         downloader: any DeviceUpdateDownloading,
-        backups: DeviceBackupCoordinator,
+        backups: any DeviceBackupsProviding,
         libraryAppsProvider: @escaping @MainActor () -> [LibraryAppRecord],
         catalogAppsProvider: @escaping @MainActor () async -> [CatalogAppRecord],
         signingIdentityProvider: @escaping @MainActor () -> Bool,
         availableBytesProvider: @escaping @MainActor () -> Int64?,
         certificateExpiryProvider: @escaping @MainActor (LibraryAppReference) -> Date? = { _ in nil },
-        diagnosticRecorder: DiagnosticRecorder = .fileRecorder
+        diagnosticRecorder: any DeviceDiagnosticsRecording
     ) {
         self.registry = registry
         self.inventory = inventory
@@ -139,7 +138,8 @@ final class DeviceLifecycleWorkspaceModel: ObservableObject {
                 deviceID: deviceID,
                 wantedBundleIdentifiers: apps.compactMap { $0.identifier }.filter {
                     DeviceApplicationInventory.isBundleIdentifier($0)
-                }
+                },
+                reconciliationPurpose: "device-inventory-refresh"
             )
             self.reconciliation = reconciliation
             try await self.loadDeviceDetail()
@@ -160,7 +160,8 @@ final class DeviceLifecycleWorkspaceModel: ObservableObject {
                 deviceID: deviceID,
                 wantedBundleIdentifiers: apps.compactMap { $0.identifier }.filter {
                     DeviceApplicationInventory.isBundleIdentifier($0)
-                }
+                },
+                reconciliationPurpose: "device-inventory-refresh"
             )
             try await self.reloadDevices()
             let comparison = self.libraryComparison?.summary ?? .localized("No library comparison was available.")

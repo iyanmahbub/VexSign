@@ -1,12 +1,12 @@
-// MARK: - CertificateStatusView
-/// UI for certificate revocation status (OCSP/CRL) checking and consent management.
+//  CertificateStatusView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews
 import NimbleExtensions
 
 struct CertificateStatusView: View {
-    @EnvironmentObject private var manager: AppleAccountWorkspaceModel
+    @Environment(AppleAccountWorkspaceModel.self) private var manager
     @State private var consentIdentities: [AppleAccountIdentity] = []
     @State private var showConsentSheet = false
     @State private var statusResults: [UUID: AppleAccountCertificateCheck] = [:]

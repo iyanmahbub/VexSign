@@ -1,9 +1,12 @@
+//  EmbeddedContainerControls.swift
+//  VexSign
+
 import SwiftUI
 import NimbleExtensions
 
 /// Shown only when the combined runtime is loaded in this process.
 struct EmbeddedContainerControls: View {
-    @EnvironmentObject private var tasks: TaskWorkspaceModel
+    @Environment(TaskWorkspaceModel.self) private var tasks
     @State private var openSideStore = false
     @State private var confirm = false
     @State private var failed = false
@@ -45,7 +48,7 @@ struct EmbeddedContainerImportButton: View {
     @State private var stagingTask: Task<Void, Never>?
     @State private var generation: UUID?
     @State private var isVisible = false
-    @EnvironmentObject private var tasks: TaskWorkspaceModel
+    @Environment(TaskWorkspaceModel.self) private var tasks
     @State private var confirm = false
     @Binding var staging: Bool
     @State private var error: String?

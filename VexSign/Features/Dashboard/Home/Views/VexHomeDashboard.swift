@@ -1,11 +1,5 @@
-//
 //  VexHomeDashboard.swift
 //  VexSign
-//
-//  The default Home surface: a compact, content-first dashboard built from the
-//  shared design tokens. It deliberately uses system text styles, adaptive
-//  surfaces and 44pt controls so it remains usable at every Dynamic Type size.
-//
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -28,7 +22,7 @@ struct VexHomeDashboard: View {
     let onAddRepository: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @EnvironmentObject private var tasks: TaskWorkspaceModel
+    @Environment(TaskWorkspaceModel.self) private var tasks
     @ObservedObject private var downloadManager = DownloadManager.shared
     @EnvironmentObject private var certificateStatus: CertificateWorkspaceModel
 

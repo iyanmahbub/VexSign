@@ -1,7 +1,5 @@
-//
 //  FilesTabView.swift
-//  VexSign — Storage overview, quick access folders, and file browser.
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews
@@ -14,7 +12,7 @@ struct FilesTabView: View {
     var ownsNavigationStack: Bool = true
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var vm: FileBrowserViewModel
-    @EnvironmentObject private var files: FileWorkspaceModel
+    @Environment(FileWorkspaceModel.self) private var files
     @State private var query = ""
     @State private var showHidden = false
 

@@ -1,10 +1,5 @@
-//
 //  UpdatesView.swift
 //  VexSign
-//
-//  The Updatable Apps list: every app with a newer version in your sources, one "Update All"
-//  tap that downloads + re-signs + queues them in order, per-app update/skip, and ignore.
-//
 
 import SwiftUI
 import NimbleViews
@@ -81,6 +76,7 @@ struct UpdatesView: View {
 		}
 		.sheet(item: $_rulesApp) { update in
 			PerAppUpdateRulesView(
+				model: services.makeUpdateRulesViewModel(bundleID: update.app.id ?? update.installedAppIdentifier ?? ""),
 				appName: update.displayName,
 				bundleID: update.app.id ?? update.installedAppIdentifier ?? "",
 				currentVersion: update.sourceVersion

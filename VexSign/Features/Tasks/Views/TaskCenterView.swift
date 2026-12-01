@@ -1,13 +1,5 @@
-//
 //  TaskCenterView.swift
 //  VexSign
-//
-//  The unified task center: downloads, imports, signing jobs and
-//  installations in one list, with live progress, the exact failure stage,
-//  retry/cancel actions and a persistent history.
-//
-//  Surfaced from the Downloads tab toolbar and Home.
-//
 
 import SwiftUI
 import NimbleViews
@@ -17,7 +9,7 @@ struct TaskCenterView: View {
     @EnvironmentObject private var services: AppContainer
     /// False when embedded in a workspace or pushed from another navigation stack.
     var ownsNavigationStack: Bool = false
-	@EnvironmentObject private var center: TaskWorkspaceModel
+	@Environment(TaskWorkspaceModel.self) private var center
 	@State private var filter: TaskFilter = .active
     @State private var confirmClear = false
     /// The record a swipe just removed, kept so the removal can be undone for a few seconds.
@@ -207,7 +199,7 @@ struct TaskCenterView: View {
 // MARK: - Row
 
 private struct TaskRow: View {
-	@EnvironmentObject private var center: TaskWorkspaceModel
+	@Environment(TaskWorkspaceModel.self) private var center
 	let task: TaskRecord
     @State private var expanded = false
     @State private var confirmRetry = false
