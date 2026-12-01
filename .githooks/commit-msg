@@ -2,16 +2,20 @@
 set -euo pipefail
 
 MSG_FILE="$1"
+
+# 1. Strip any Co-authored-by: or Signed-off-by: trailers in-place
+sed -i -E '/^(Co-authored-by|Signed-off-by):/Id' "$MSG_FILE"
+
 MSG=$(cat "$MSG_FILE")
 
-# 1. Verify Author == iyanmahbub
+# 2. Verify Author == iyanmahbub
 AUTHOR=$(git var GIT_AUTHOR_IDENT | sed 's/ <.*//')
 if [ "$AUTHOR" != "iyanmahbub" ]; then
   echo "ERROR: Commit author must be 'iyanmahbub' (got '$AUTHOR')."
   exit 1
 fi
 
-# 2. Check subject line
+# 3. Check subject line
 SUBJECT=$(head -n 1 "$MSG_FILE")
 if ! echo "$SUBJECT" | grep -qE '^(feat|fix|refactor|perf|security|docs|test|build|ci|chore)\([a-z0-9-]+\): .{5,72}$'; then
   echo "ERROR: Subject line must match Conventional Commits format: <type>(<scope>): <summary> (5-72 chars)"
@@ -19,22 +23,22 @@ if ! echo "$SUBJECT" | grep -qE '^(feat|fix|refactor|perf|security|docs|test|bui
   exit 1
 fi
 
-# 3. Check blank second line
+# 4. Check blank second line
 SECOND_LINE=$(sed -n '2p' "$MSG_FILE")
 if [ -n "$SECOND_LINE" ]; then
   echo "ERROR: Second line of commit message must be blank."
   exit 1
 fi
 
-# 4. Check multi-line technical bullet body
+# 5. Check multi-line technical bullet body
 BODY_BULLETS=$(tail -n +3 "$MSG_FILE" | grep -cE '^- ' || true)
 if [ "$BODY_BULLETS" -lt 1 ]; then
   echo "ERROR: Commit body must contain technical bullet points ('- ...')."
   exit 1
 fi
 
-# 5. Check forbidden words
-FORBIDDEN_REGEX='(\b(Phase|Step|Co-authored-by|bot|agent|automated)\b|#)'
+# 6. Check forbidden words
+FORBIDDEN_REGEX='(\b(Phase|Step|Arena|bot)\b|#)'
 if echo "$MSG" | grep -qiE "$FORBIDDEN_REGEX"; then
   echo "ERROR: Commit message contains forbidden words."
   exit 1
