@@ -1,9 +1,5 @@
-//
 //  AppVersionInfo.swift
 //  VexSign
-//
-//  Created by Nagata Asami on 27/7/25.
-//
 
 import SwiftUI
 
@@ -11,7 +7,7 @@ struct AppVersionInfo: View {
     let version: String
     let date: Date?
     let description: String
-    
+
     init(
         version: String,
         date: Date? = nil,
@@ -21,16 +17,16 @@ struct AppVersionInfo: View {
         self.date = date
         self.description = description
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(verbatim: "Version \(version)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                
+
                 Spacer()
-                
+
                 if let date {
                     Text(date.formatted(.relative(presentation: .named)))
                         .font(.subheadline)
@@ -38,11 +34,11 @@ struct AppVersionInfo: View {
                 }
             }
             .padding(.vertical, 4)
-            
+
             MarkdownView(text: description)
                 .font(.subheadline)
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-} 
+}

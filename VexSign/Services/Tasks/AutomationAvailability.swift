@@ -1,22 +1,5 @@
-//
 //  AutomationAvailability.swift
 //  VexSign
-//
-//  Why an automation pass did not run, and what a finished pass may claim.
-//
-//  `BackgroundAutomation.run` returns nil for five different reasons — turned off, already
-//  running, Game Mode, Update All running, cancelled — and records each one in
-//  `AutomationHistoryStore`. The Shortcut did not read any of it: `UpdateAllIntent` treated
-//  nil as "found nothing" and told the user *"Everything is up to date."* That sentence is
-//  true of a pass that compared every source, and false for a pass that never started.
-//
-//  The same shape produced a second problem: a run that found updates but failed to sign
-//  some of them reported only the successes, so a shortcut log could not tell "signed 2"
-//  from "signed 2, failed 3".
-//
-//  Both answers are pure functions of values the caller already has, so they live here and
-//  are tested without a run, a source or a certificate.
-//
 
 import Foundation
 import NimbleExtensions

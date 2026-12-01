@@ -1,11 +1,5 @@
-//
 //  AppStyle.swift
 //  VexSign
-//
-//  Small, dependency-free presentation preferences shared by the app shell and
-//  settings. Keeping these here lets a font/theme choice apply consistently
-//  without coupling feature views to UIKit.
-//
 
 import SwiftUI
 import NimbleExtensions

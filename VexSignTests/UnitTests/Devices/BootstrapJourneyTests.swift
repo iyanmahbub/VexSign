@@ -1,5 +1,6 @@
-// Computer-free bootstrap journey tests. These exercise only the evidence rules;
-// no pairing, signing, installation or device access is simulated here.
+//  BootstrapJourneyTests.swift
+//  VexSign
+
 import Foundation
 import IDeviceSwift
 import XCTest

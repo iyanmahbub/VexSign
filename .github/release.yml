@@ -1,0 +1,24 @@
+changelog:
+  categories:
+    - title: "⚡ Smoothness & Performance"
+      labels:
+        - performance
+        - perf
+    - title: "🎨 Design & Interactions"
+      labels:
+        - ui
+        - design
+        - feat
+    - title: "🔐 Security & Privacy"
+      labels:
+        - security
+        - privacy
+    - title: "🔗 Connectivity & Transfers"
+      labels:
+        - networking
+        - connectivity
+    - title: "🛠 System Stability"
+      labels:
+        - fix
+        - refactor
+        - chore

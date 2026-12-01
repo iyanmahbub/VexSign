@@ -1,3 +1,6 @@
+//  WorkspaceResetUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Coordinates workspace cache, database, tweaks, certificates, and preference resets.

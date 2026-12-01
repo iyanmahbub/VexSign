@@ -1,11 +1,5 @@
-// MARK: - Unified device lifecycle records
-//
-// These models describe evidence VexSign can actually hold about a device. A pairing file is
-// not a connection, a remembered row is not a paired device, and an app-service response is
-// not proof of a full application list. The vocabulary keeps those states apart so neither the
-// UI nor a task can promote one into another.
-//
-// Nothing in this file contacts a device.
+//  DeviceLifecycleModels.swift
+//  VexSign
 
 import Foundation
 import CryptoKit

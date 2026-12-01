@@ -1,15 +1,5 @@
-//
 //  CertificateIdentity.swift
 //  VexSign
-//
-//  Turning a `CertificatePair` into the certificates iOS will accept from it.
-//
-//  A `.p12` holds a private key and its certificate, but the profile is what decides: the
-//  `DeveloperCertificates` array lists every certificate the profile authorizes, and iOS
-//  compares the signer against that list on install. So the profile is the honest answer to
-//  "which certificates is this identity?", it needs no password to read, and it is exactly
-//  what a bundle signed "with this certificate" must carry.
-//
 
 import Foundation
 import NimbleExtensions

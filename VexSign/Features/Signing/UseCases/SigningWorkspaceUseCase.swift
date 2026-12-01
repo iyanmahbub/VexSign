@@ -1,3 +1,6 @@
+//  SigningWorkspaceUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// App-facing preparation and execution over the existing signing owner. This is

@@ -1,10 +1,5 @@
-// MARK: - Pre/post checks around the native load-command injector
-//
-// VexSign deliberately keeps one mutation mechanism for user apps: the pinned
-// native signing engine. This module does not patch production binaries. It
-// proves before the engine runs that the proposed load command has a safe,
-// in-place layout in the verified thin/fat arm64 file, and reads the result
-// back afterwards. Unsupported layouts are refused before anything is placed.
+//  InjectionBinaryAdmission.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

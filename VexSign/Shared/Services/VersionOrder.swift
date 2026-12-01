@@ -1,24 +1,5 @@
-//
 //  VersionOrder.swift
 //  VexSign
-//
-//  Version precedence, decided in one place.
-//
-//  Three comparators answered "is this newer?" before. `AppUpdateChecker` had a SemVer-aware one,
-//  and `DownloadButtonView` had two copies of a dotted-integer one that dropped every component
-//  that was not an `Int`:
-//
-//      let newComponents = new.split(separator: ".").compactMap { Int($0) }
-//
-//  So `"1.1-beta"` compared as `[1]` and lost to `"1.0"`'s `[1, 0]`: the App Store detail screen
-//  said a beta of a newer version carried no update, while the Updates list (built on
-//  `AppUpdateChecker`) offered that same version as one. Two screens, one install, opposite
-//  answers.
-//
-//  Failing closed is deliberate and is the behaviour the update checker already documented: an
-//  unparseable string is not a version, and guessing an order from it turns a metadata mistake
-//  into an offered downgrade.
-//
 
 import Foundation
 

@@ -1,11 +1,5 @@
-//
 //  AppStoreTrackerTransportTests.swift
-//  VexSignTests
-//
-//  The lookup used to buffer whatever the endpoint returned and check the size
-//  afterwards. These tests go through `latest(for:session:)`, so the wire path — not
-//  just the decoder — is what is asserted.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

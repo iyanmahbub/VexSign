@@ -1,12 +1,5 @@
-//
 //  CertificateInspectorProfileTests.swift
-//  VexSignTests
-//
-//  `CertificateInspector.inspect` parses a `.mobileprovision` that the user picked
-//  from anywhere — Files, a shared link, another app. Everything it reads is
-//  untrusted, and the refusals below are what keeps a malformed profile from being
-//  reported as a healthy certificate. None of this had coverage.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

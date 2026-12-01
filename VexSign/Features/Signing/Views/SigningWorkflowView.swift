@@ -1,3 +1,6 @@
+//  SigningWorkflowView.swift
+//  VexSign
+
 import SwiftUI
 import NimbleExtensions
 

@@ -1,9 +1,5 @@
-//
 //  FullSignPipelineIntegrationTests.swift
-//  VexSignTests
-//
-//  Deterministic admission/ownership integration. No Apple credentials or device installation.
-//
+//  VexSign
 
 import Foundation
 import XCTest
@@ -88,36 +84,36 @@ final class FullSignPipelineIntegrationTests: XCTestCase {
     func testUnifiedTaskCenterPipelineTracking() async throws {
         let center = UnifiedTaskCenter.shared
         let subject = "model-only-pipeline-" + UUID().uuidString
-        
+
         // Start a download task
         let downloadTask = center.begin(kind: .download, title: "TestApp.ipa", phase: .downloading, subjectID: subject + "-download")
         XCTAssertEqual(downloadTask.phase, .downloading)
-        
+
         // Transition through pipeline
         center.transition(downloadTask, to: .importing)
         XCTAssertEqual(downloadTask.phase, .importing)
-        
+
         center.transition(downloadTask, to: .completed)
         XCTAssertEqual(downloadTask.phase, .completed)
-        
+
         // Start a sign task
         let signTask = center.begin(kind: .sign, title: "TestApp", subtitle: "Signing", phase: .signing, subjectID: subject)
         XCTAssertEqual(signTask.phase, .signing)
-        
+
         center.transition(signTask, to: .signed, progress: 1)
         center.transition(signTask, to: .completed, progress: 1)
         XCTAssertEqual(signTask.phase, .completed)
-        
+
         // Start an install task
         let installTask = center.begin(kind: .install, title: "TestApp", subtitle: "Installing", phase: .preparingInstallation, subjectID: subject)
         XCTAssertEqual(installTask.phase, .preparingInstallation)
-        
+
         center.transition(installTask, to: .waitingForIOS)
         center.transition(installTask, to: .installing)
         center.transition(installTask, to: .verifying)
         center.transition(installTask, to: .completed)
         XCTAssertEqual(installTask.phase, .completed)
-        
+
         // Verify history contains all stages
         let history = center.history
         for task in [downloadTask, signTask, installTask] {

@@ -1,3 +1,6 @@
+//  DiscoveryUseCase.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

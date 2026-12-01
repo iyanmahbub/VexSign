@@ -1,12 +1,5 @@
-//
 //  TweakPackageTests.swift
-//  VexSignTests
-//
-//  `DebianDataMember` and `TweakPlacement` decide what a tweak package may contribute to a signed
-//  app, and until now they could only be reached through `TweakHandler`'s live session: the
-//  refusals that matter — no payload, two payloads, an unknown compression, a name collision —
-//  were untested. They are pure, so they are tested here.
-//
+//  VexSign
 
 import Foundation
 import XCTest

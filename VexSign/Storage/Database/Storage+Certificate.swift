@@ -1,9 +1,5 @@
-//
 //  Storage+Certificate.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 16.04.2025.
-//
 
 import CoreData
 import OSLog

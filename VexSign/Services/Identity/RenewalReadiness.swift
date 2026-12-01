@@ -1,3 +1,6 @@
+//  RenewalReadiness.swift
+//  VexSign
+
 import Foundation
 
 /// Evidence about retained inputs, not a claim of native signing or unattended renewal support.

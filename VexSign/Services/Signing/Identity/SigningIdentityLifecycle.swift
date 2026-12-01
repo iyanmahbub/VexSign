@@ -1,8 +1,5 @@
-// MARK: - Signing identity lifecycle
-//
-// Deterministic policy for expiry, refresh, replacement and cleanup. Storage
-// mutations themselves stay in the existing vault / Core Data owners; this
-// service only decides what is safe to do and reports orphaned Keychain tags.
+//  SigningIdentityLifecycle.swift
+//  VexSign
 
 import Foundation
 

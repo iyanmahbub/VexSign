@@ -1,12 +1,5 @@
-//
 //  AutomationDomainEvents.swift
 //  VexSign
-//
-//  Automation listens to the process-wide `NotificationCenter` that the app
-//  already uses. It does not introduce a second event bus. The payload is a
-//  small allow-list of values; no key, password, token or raw device UDID ever
-//  goes through it.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  AnalyticsBucket.swift
+//  VexSign
+
 import Foundation
 
 enum AnalyticsMetric: String, Codable, CaseIterable, Identifiable, Sendable {

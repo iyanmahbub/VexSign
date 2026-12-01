@@ -1,3 +1,6 @@
+//  CloudConfigurationAdapter.swift
+//  VexSign
+
 import Foundation
 import Combine
 

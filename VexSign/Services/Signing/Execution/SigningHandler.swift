@@ -1,9 +1,5 @@
-//
 //  SigningHandler.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 17.04.2025.
-//
 
 import CoreData
 import CoreGraphics
@@ -70,7 +66,7 @@ final class SigningHandler: NSObject {
 	/// Receives the verifier's bounded result after the final check. Nil for a
 	/// modify-only run, which has no signature to verify.
 	var onVerificationReport: ((SigningVerificationReport) -> Void)?
-	
+
 	init(app: SigningAppSnapshot, options: Options, executionGate: SigningExecutionGate) throws {
         self.executionGate = executionGate
 		self._app = app
@@ -81,7 +77,7 @@ final class SigningHandler: NSObject {
 		self._outputClaim = try AppOperationRegistry.shared.claimProduction(of: _uuid)
 		super.init()
 	}
-	
+
 	func copy() async throws {
         try Task.checkCancellation()
         onStage?(.copying)
@@ -123,7 +119,7 @@ final class SigningHandler: NSObject {
 
 		Logger.misc.info("[\(self._uuid)] Moved Payload to: \(movedAppURL.path)")
 	}
-	
+
 	func modify() async throws {
 		onStage?(.modifying)
 
@@ -132,7 +128,7 @@ final class SigningHandler: NSObject {
 		}
 
 		try Task.checkCancellation()
-		
+
 		let infoPlistURL = movedAppPath.appendingPathComponent("Info.plist")
 		guard
 			let infoData = try? Data(contentsOf: infoPlistURL),
@@ -141,7 +137,7 @@ final class SigningHandler: NSObject {
 		else {
 			throw SigningFileHandlerError.infoPlistNotFound
 		}
-		
+
 		SigningLog.shared.info(.localized("Applying modifications"))
 
 		if
@@ -203,7 +199,7 @@ final class SigningHandler: NSObject {
 				try Task.checkCancellation()
 			}
 		}
-		
+
 		// iOS "26" (19) needs special treatment
 		try await _locateMachosAndFixupArm64eSlice(for: movedAppPath)
 
@@ -246,7 +242,7 @@ final class SigningHandler: NSObject {
 		} else {
 			throw SigningFileHandlerError.missingCertifcate
 		}
-		
+
         try Task.checkCancellation()
         if let error = handler.hadError {
 			throw error
@@ -281,12 +277,12 @@ final class SigningHandler: NSObject {
 		try Task.checkCancellation()
 
 		try await self.addToDatabase()
-		
+
         if _options.signingOption == .default { await AnalyticsStore.shared.record(.appsSigned) }
         let injectedCount = _options.injectionFiles.count + (_options.tweakInjections ?? []).filter { $0.enabled }.count
         if injectedCount > 0 { await AnalyticsStore.shared.record(.tweaksInjected, count: injectedCount) }
     }
-	
+
     /// Resolve only at the point of use; a managed certificate never lives in worker state.
     @MainActor
     private func _certificateDisplayName() -> String? {
@@ -338,7 +334,7 @@ final class SigningHandler: NSObject {
 		guard let movedAppPath = _movedAppPath else {
 			throw SigningFileHandlerError.appNotFound
 		}
-		
+
         let signedRoot = _fileManager.signed
         try _fileManager.createDirectory(at: signedRoot, withIntermediateDirectories: true)
         guard CleanupRemovalPolicy.isSafeDirectory(signedRoot, beneath: URL.documentsDirectory) else {
@@ -358,7 +354,7 @@ final class SigningHandler: NSObject {
 
         // `clean()` owns the work directory removal so a failure can be surfaced and retried.
 	}
-	
+
 	/// Runs on the main actor: it ends by handing a managed object to the caller and
 	/// `NSManagedObject` is not `Sendable`. The write itself hops to the private
 	/// queue; only the row lookup comes back here.
@@ -415,12 +411,12 @@ final class SigningHandler: NSObject {
         }
         signedArtifact = try LibraryAppReference(app: registered)
 	}
-	
+
 	private func _directory() async throws -> URL {
 		// Documents/VexSign/App/iOS/VexSign/Signed/\(UUID)
 		_fileManager.signed(_uuid)
 	}
-	
+
 	func clean() async throws {
         var failures: [Error] = []
         if _ownsUniqueWorkDir {
@@ -457,7 +453,7 @@ extension SigningHandler {
 
 		try infoDictionary.write(to: app.appendingPathComponent("Info.plist"))
 	}
-	
+
 	private func _modifyDict(using infoDictionary: NSMutableDictionary, forImageData imageData: Data, to app: URL) throws {
 		let imageSizes = [
 			(width: 120, height: 120, name: "FRIcon60x60@2x.png"),
@@ -497,47 +493,47 @@ extension SigningHandler {
 			guard CGImageDestinationFinalize(destination) else { throw SigningFileHandlerError.signFailed }
 			try (encoded as Data).write(to: app.appendingPathComponent(imageSize.name))
 		}
-		
+
 		let cfBundleIcons: [String: Any] = [
 			"CFBundlePrimaryIcon": [
 				"CFBundleIconFiles": ["FRIcon60x60"],
 				"CFBundleIconName": "FRIcon"
 			]
 		]
-		
+
 		let cfBundleIconsIpad: [String: Any] = [
 			"CFBundlePrimaryIcon": [
 				"CFBundleIconFiles": ["FRIcon60x60", "FRIcon76x76"],
 				"CFBundleIconName": "FRIcon"
 			]
 		]
-		
+
 		infoDictionary["CFBundleIcons"] = cfBundleIcons
 		infoDictionary["CFBundleIcons~ipad"] = cfBundleIconsIpad
-		
+
 		try infoDictionary.write(to: app.appendingPathComponent("Info.plist"))
 	}
-	
+
 	private func _modifyLocalesForName(_ name: String, for app: URL) async throws {
 		let localizationBundles = try _fileManager
 			.contentsOfDirectory(at: app, includingPropertiesForKeys: nil)
 			.filter { $0.pathExtension == "lproj" }
-		
+
 		localizationBundles.forEach { bundleURL in
 			let plistURL = bundleURL.appendingPathComponent("InfoPlist.strings")
-			
+
 			guard
 				_fileManager.fileExists(atPath: plistURL.path),
 				let dictionary = NSMutableDictionary(contentsOf: plistURL)
 			else {
 				return
 			}
-			
+
 			dictionary["CFBundleDisplayName"] = name
 			dictionary.write(toFile: plistURL.path, atomically: true)
 		}
 	}
-	
+
 	private func _modifyPluginIdentifiers(
 		old oldIdentifier: String,
 		new newIdentifier: String,
@@ -548,16 +544,16 @@ extension SigningHandler {
 		let pluginBundles = _enumerateFiles(at: app) {
 			$0.hasSuffix(".app") || $0.hasSuffix(".appex")
 		}
-		
+
 		for bundleURL in pluginBundles {
 			let infoPlistURL = bundleURL.appendingPathComponent("Info.plist")
-			
+
 			guard let infoDict = NSDictionary(contentsOf: infoPlistURL)?.mutableCopy() as? NSMutableDictionary else {
 				continue
 			}
-			
+
 			var didChange = false
-			
+
 			// CFBundleIdentifier
 			if let oldValue = infoDict["CFBundleIdentifier"] as? String {
 				let newValue = NestedBundleAudit.rewrittenIdentifier(oldValue, from: oldIdentifier, to: newIdentifier)
@@ -566,7 +562,7 @@ extension SigningHandler {
 					didChange = true
 				}
 			}
-			
+
 			// WKCompanionAppBundleIdentifier
 			if let oldValue = infoDict["WKCompanionAppBundleIdentifier"] as? String {
 				let newValue = NestedBundleAudit.rewrittenIdentifier(oldValue, from: oldIdentifier, to: newIdentifier)
@@ -575,7 +571,7 @@ extension SigningHandler {
 					didChange = true
 				}
 			}
-			
+
 			if let extensionDict = (infoDict["NSExtension"] as? NSDictionary)?.mutableCopy() as? NSMutableDictionary {
 				// NSExtension → NSExtensionAttributes → WKAppBundleIdentifier
 				if
@@ -600,13 +596,13 @@ extension SigningHandler {
 
                 infoDict["NSExtension"] = extensionDict
 			}
-			
+
 			if didChange {
 				infoDict.write(to: infoPlistURL, atomically: true)
 			}
 		}
 	}
-	
+
 	private func _removePresetFiles(for app: URL) async throws {
 		var files = [
 			"_CodeSignature", // Fallback for some reason the locate doesnt work
@@ -616,14 +612,14 @@ extension SigningHandler {
 		].map {
 			app.appendingPathComponent($0)
 		}
-		
+
 		await files += try _locateCodeSignatureDirectories(for: app)
-		
+
 		for file in files {
 			try _fileManager.removeFileIfNeeded(at: file)
 		}
 	}
-	
+
 	// Removes every .appex from PlugIns/ and Extensions/ — only when opted in via `removeAppExtensions`.
 	// Default (false) keeps them so widget/share/action extensions survive signing and stay installable.
 	private func _removeAppExtensionsIfNeeded(for app: URL) async throws {
@@ -662,12 +658,12 @@ extension SigningHandler {
         }
         for url in filesToRemove { try _fileManager.removeFileIfNeeded(at: url) }
 	}
-	
+
 	private func _inject(for app: URL, with options: Options) async throws {
 		let handler = TweakHandler(app: app, options: options)
 		try await handler.getInputFiles()
 	}
-	
+
 	private func _locateMachosAndChangeToSDK26(for app: URL) async throws {
 		if let url = Bundle(url: app)?.executableURL {
 			LCPatchMachOForSDK26(app.appendingPathComponent(url.relativePath).relativePath)
@@ -699,16 +695,16 @@ extension SigningHandler {
 			_ = LCThinMachOToARM64(mainExec.path)
 		}
 	}
-	
+
 	private func _locateCodeSignatureDirectories(for app: URL) async throws -> [URL] {
 		_enumerateFiles(at: app) { $0.hasSuffix("_CodeSignature") }
 	}
-	
+
 	private func _locateMachosAndFixupArm64eSlice(for app: URL) async throws {
 		let machoFiles = _enumerateFiles(at: app) {
 			$0.hasSuffix(".dylib") || $0.hasSuffix(".framework")
 		}
-		
+
 		for fileURL in machoFiles {
 			switch fileURL.pathExtension {
 			case "dylib":
@@ -724,20 +720,20 @@ extension SigningHandler {
 			}
 		}
 	}
-	
+
 	private func _enumerateFiles(at base: URL, where predicate: (String) -> Bool) -> [URL] {
 		guard let fileEnum = _fileManager.enumerator(atPath: base.path) else {
 			return []
 		}
-		
+
 		var results: [URL] = []
-		
+
 		while let file = fileEnum.nextObject() as? String {
 			if predicate(file) {
 				results.append(base.appendingPathComponent(file))
 			}
 		}
-		
+
 		return results
 	}
 }

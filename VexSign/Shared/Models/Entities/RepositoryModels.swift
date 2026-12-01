@@ -1,3 +1,6 @@
+//  RepositoryModels.swift
+//  VexSign
+
 import Foundation
 
 /// The common interchange subset. Unknown JSON fields survive editing/conversion.

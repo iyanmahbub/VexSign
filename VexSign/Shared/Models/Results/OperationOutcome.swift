@@ -1,14 +1,5 @@
-//
 //  OperationOutcome.swift
 //  VexSign
-//
-//  One recorded outcome of one stage of one operation.
-//
-//  A success at stage N says only that stage N finished. It is not a claim about
-//  later stages, and it is not device evidence. Reasons are sanitized before they
-//  reach this value: an exportable diagnostic must never carry an account name,
-//  a private path, a UUID or a credential.
-//
 
 import Foundation
 

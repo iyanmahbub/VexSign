@@ -1,13 +1,5 @@
-//
 //  InstallPreflight.swift
 //  VexSign
-//
-//  one place that names the prerequisite for each way VexSign can put an app on a device,
-//  and says which one is missing *before* the install fails later with a sentence about sockets.
-//
-//  The evaluation is pure — inputs in, rows out — so it can be tested without a device, a pairing
-//  file or TrollStore. The view layer is the only part that knows how to look for those things.
-//
 
 import Foundation
 import IDeviceSwift

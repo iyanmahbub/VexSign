@@ -1,10 +1,5 @@
-//
 //  TabBarPreferences.swift
 //  VexSign
-//
-//  Navigation preferences: users can reorder and hide any destination except
-//  Home and Settings, which remain available for navigation and recovery.
-//
 
 import Foundation
 import SwiftUI

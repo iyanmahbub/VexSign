@@ -1,3 +1,6 @@
+//  RoutingDiagnosticsAdapter.swift
+//  VexSign
+
 import Foundation
 
 @MainActor

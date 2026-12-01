@@ -1,24 +1,5 @@
-//
 //  UnifiedTaskPolicies.swift
 //  VexSign
-//
-//  Three rules that were implicit in `UnifiedTaskCenter` and therefore unenforceable.
-//
-//  The center already had one transition authority — `UnifiedTask.move(to:)` consults
-//  `canTransition(to:kind:)` and refuses to leave a terminal phase. Progress, retry and
-//  submission had no such rule:
-//
-//    * `update(_:progress:)` wrote whatever a caller passed, so a late callback from an
-//      abandoned stage could drag the bar backwards or past 100%;
-//    * `registerRetry`'s guard was a tautology (`!isTerminal || failed || cancelled || …`
-//      is always true), so handlers were registered for running tasks and never released
-//      when those tasks finished normally;
-//    * `begin` inserted a record unconditionally, so a double tap produced two tasks for
-//      one operation.
-//
-//  They live here as pure functions so the rules can be asserted without a center, a
-//  main actor or a persisted journal.
-//
 
 import Foundation
 

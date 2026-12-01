@@ -1,17 +1,5 @@
-//
 //  ProvisioningConsentState.swift
 //  VexSign
-//
-//  The approvals the provisioning flow collects, as one value instead of six
-//  `@State` booleans split across two view files.
-//
-//  The rule that decided whether "Start Provisioning" may run lived inside a
-//  `.disabled(…)` expression the tests could not reach, and the screen offered no
-//  explanation when it was disabled: a user who had not signed in saw a wizard of
-//  greyed-out buttons and concluded the feature was broken. As a value the table
-//  is testable, the reset after an account change is one call, and the sentence
-//  that explains a disabled button comes from the same type.
-//
 
 import Foundation
 import NimbleExtensions

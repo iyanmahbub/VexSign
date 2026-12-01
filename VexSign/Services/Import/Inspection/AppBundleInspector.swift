@@ -1,10 +1,5 @@
-// Read-only application bundle inspection.
-//
-// The importer already validates archive safety and finds the one top-level app
-// before it reaches the library. This inspector runs on that validated bundle
-// and produces a bounded, typed record of the metadata, nested bundles,
-// executables and existing signing assets. It never executes imported code,
-// modifies the bundle, or claims cryptographic signature verification.
+//  AppBundleInspector.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

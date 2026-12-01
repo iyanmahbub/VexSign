@@ -1,16 +1,5 @@
-//
 //  CertificateSecrets.swift
 //  VexSign
-//
-//  The Core Data bridge for certificate passwords: reads the Keychain, migrates a
-//  legacy plaintext column into it, and clears that column without saving the
-//  caller's whole context.
-//
-//  Storage owns persistence, so this extension lives here rather than next to the
-//  policy it uses. `Security/Credentials/CertificatePasswordMigration` decides the
-//  ordering (secure write first, plaintext cleared only afterwards); this file only
-//  supplies the managed-object side of that order.
-//
 
 import Foundation
 import CoreData

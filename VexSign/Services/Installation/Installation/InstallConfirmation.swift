@@ -1,18 +1,5 @@
-//
 //  InstallConfirmation.swift
 //  VexSign
-//
-//  Decides when an install is really finished, and on what evidence.
-//
-//  The rule this replaces: "progress went back to zero, therefore installed". installd's counter
-//  reaching zero means installd stopped — it does not mean the app is on the device. iOS rolls
-//  the install back when it rejects a signature or a profile, and a user who declines the prompt
-//  produces the same silence.
-//
-//  The engine here is pure: it is fed progress samples and probe readings with explicit dates and
-//  answers with a phase. `InstallWatcher` is the small loop that supplies them. Neither one
-//  guesses: with no evidence the verdict is a timeout, never a success.
-//
 
 import Foundation
 import IDeviceSwift

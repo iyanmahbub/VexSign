@@ -1,23 +1,5 @@
-//
 //  LibraryStatusStore.swift
 //  VexSign
-//
-//  What the library is allowed to claim about an app.
-//
-//  Two facts per library entry, both of which used to be guesses:
-//
-//    * whether the app is on the device, and in which version — only from supported
-//      installed-app evidence, never `canOpenURL` or a private LaunchServices guess.
-//      The production default is UnavailableInstallationProbe until the native
-//      inventory ABI and exact artifact/device evidence are accepted;
-//    * which certificate the stored bundle carries, and when it expires — from the bundle's own
-//      CMS signature, not from the `CertificatePair` row it happens to point at.
-//
-//  Both are relatively expensive (private LaunchServices lookups per identifier, a mapped read
-//  of an executable per bundle), so reads are coalesced, throttled per app, and published through
-//  one observable dictionary the list can diff against. A read that cannot answer leaves
-//  `.unknown`; the Library says "Unknown" rather than guessing installed or not installed.
-//
 
 import Foundation
 import SwiftUI

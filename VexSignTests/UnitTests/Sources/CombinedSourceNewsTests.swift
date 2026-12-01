@@ -1,3 +1,6 @@
+//  CombinedSourceNewsTests.swift
+//  VexSign
+
 import XCTest
 import AltSourceKit
 @testable import VexSign

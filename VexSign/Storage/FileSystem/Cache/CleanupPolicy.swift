@@ -1,14 +1,5 @@
-//
 //  CleanupPolicy.swift
 //  VexSign
-//
-//  What a cleanup pass may remove: which storage areas it clears while an operation is still
-//  running, and which signed copies the "Keep only the newest signed copy" rule gives up.
-//
-//  Both are decisions about files the user may still want, so they are kept here as plain rules
-//  that can be tested without the storage layer. `CleanupManager` and `StorageRules` carry them
-//  out.
-//
 
 import Foundation
 

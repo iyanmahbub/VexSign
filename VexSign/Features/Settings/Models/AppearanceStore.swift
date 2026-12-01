@@ -1,20 +1,5 @@
-//
 //  AppearanceStore.swift
 //  VexSign
-//
-//  The single observable source of truth for presentation preferences:
-//  visual theme, font family, font scale and Flare touch animations.
-//
-//  Previously every consumer read `UserDefaults` (or `@AppStorage`) directly,
-//  so several views could hold stale values and theme switches lagged behind.
-//  The store is injected through the SwiftUI environment; mutations publish
-//  immediately to every observer while still persisting under the same keys,
-//  so existing user preferences and backups keep working.
-//
-//  `snapshot()` is a lock-free, thread-safe read for non-reactive call sites
-//  (e.g. `Theme`'s static tokens) — it reads UserDefaults exactly like the
-//  previous implementation did.
-//
 
 import SwiftUI
 

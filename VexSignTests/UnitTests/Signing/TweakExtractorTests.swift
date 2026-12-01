@@ -1,12 +1,5 @@
-//
 //  TweakExtractorTests.swift
-//  VexSignTests
-//
-//  The tweak pipeline had no test coverage beyond the injection defaults, and
-//  `TweakExtractor` is the step every uploaded tweak passes through. `candidates(inDirectory:)`
-//  is a pure filesystem walk, so the decisions that matter — which artifacts count, what is
-//  skipped, how folders are named — can be pinned without building a `.deb` or a real IPA.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

@@ -1,3 +1,6 @@
+//  DirectPackageInstallUseCase.swift
+//  VexSign
+
 import Foundation
 
 /// Validates and orchestrates a direct import/installation request through Domain

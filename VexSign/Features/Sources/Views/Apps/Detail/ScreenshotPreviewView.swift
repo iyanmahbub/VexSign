@@ -1,9 +1,5 @@
-//
 //  ScreenshotPreviewView.swift
 //  VexSign
-//
-//  Created by Nagata Asami on 2/8/25.
-//
 
 import SwiftUI
 import NukeUI
@@ -12,9 +8,9 @@ import NimbleExtensions
 struct ScreenshotPreviewView: View {
     @Environment(\.dismiss) var dismiss
     @State private var currentIndex: Int
-    
+
     let screenshotURLs: [URL]
-    
+
     init(
         screenshotURLs: [URL],
         initialIndex: Int = 0
@@ -22,14 +18,14 @@ struct ScreenshotPreviewView: View {
         self.screenshotURLs = screenshotURLs
         self._currentIndex = State(initialValue: initialIndex)
     }
-    
+
     var body: some View {
         ZStack {
             VStack {
                 _headerView()
-                
+
                 Spacer()
-                
+
                 _imageScrollView()
             }
         }
@@ -42,9 +38,9 @@ extension ScreenshotPreviewView {
     private func _headerView() -> some View {
         HStack {
             Button(.localized("Close"), role: .cancel) { dismiss() }
-            
+
             Spacer()
-            
+
             Text(verbatim: "\(currentIndex + 1) / \(screenshotURLs.count)")
                 .font(.subheadline)
                 .padding(.horizontal, 12)
@@ -56,7 +52,7 @@ extension ScreenshotPreviewView {
         }
         .padding(.horizontal, 20)
     }
-    
+
     @ViewBuilder
     private func _imageScrollView() -> some View {
         TabView(selection: $currentIndex) {

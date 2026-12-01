@@ -1,8 +1,5 @@
-// MARK: - Community NexCerts provider adapter
-//
-// A provider-specific adapter over the already-verified public catalogue
-// workflow. It does not invent endpoints, does not ask for an Apple Account
-// password and does not claim that shared certificates are private or trusted.
+//  NexCertsProviderAdapter.swift
+//  VexSign
 
 import Foundation
 

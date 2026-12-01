@@ -1,3 +1,6 @@
+//  MachOInspection.swift
+//  VexSign
+
 import Foundation
 
 enum MachOInspector {

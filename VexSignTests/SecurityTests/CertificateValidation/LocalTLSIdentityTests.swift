@@ -1,14 +1,5 @@
-//
 //  LocalTLSIdentityTests.swift
-//  VexSignTests
-//
-//  Covers the local install server's identity: the digest
-//  rule the build pins, the marker file it writes, and the checks a downloaded
-//  identity has to pass before it replaces the one on disk.
-//
-//  No certificates are checked in here — the parsing paths that need real X.509
-//  material are exercised by the checks themselves (junk in, refusal out).
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign
@@ -100,7 +91,7 @@ final class LocalTLSIdentityTests: XCTestCase {
 	func testParseMarkerIgnoresCommentsBlankLinesAndUnknownKeys() {
 		let marker = LocalTLSIdentity.parseMarker("""
 		# written by make deps
-		
+
 		mode=release
 		fetched=2026-01-01T00:00:00Z
 		cn=127.0.0.1

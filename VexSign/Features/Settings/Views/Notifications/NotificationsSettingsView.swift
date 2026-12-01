@@ -1,7 +1,5 @@
-//
 //  NotificationsSettingsView.swift
-//  VexSign — Notifications & Live Activities Settings
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

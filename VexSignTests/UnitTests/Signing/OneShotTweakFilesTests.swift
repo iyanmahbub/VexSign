@@ -1,15 +1,5 @@
-//
 //  OneShotTweakFilesTests.swift
-//  VexSignTests
-//
-//  Regression tests for "Re-sign with last settings" stopping in the Customize step.
-//
-//  A tweak file added "just for this sign" used to be moved out of its staging directory by the
-//  first run that used it. Its URL was then saved with the app's signing settings, so every later
-//  run that reused them - a retry in the same sheet, a re-sign, Update All - stopped with "no such
-//  file" before signing started. These tests pin the rules that replaced that: a run consumes a
-//  copy, a missing file is named, and replayed settings report what they could not reuse.
-//
+//  VexSign
 
 import Foundation
 import XCTest

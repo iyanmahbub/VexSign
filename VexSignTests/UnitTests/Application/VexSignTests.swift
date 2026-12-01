@@ -1,9 +1,5 @@
-//
 //  VexSignTests.swift
-//  VexSignTests
-//
-//  Created by Lakhan Lothiyi on 19/04/2025.
-//
+//  VexSign
 
 import XCTest
 import AltSourceKit

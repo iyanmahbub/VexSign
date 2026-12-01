@@ -1,11 +1,5 @@
-//
 //  ArchiveFormatTests.swift
-//  VexSignTests
-//
-//  The `.deb` member list and the compression detector used to be two hand-maintained lists of
-//  one fact. These tests are what keeps them one: a member the selector accepts must resolve to a
-//  format the detector decodes, and every format must be reachable by magic.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

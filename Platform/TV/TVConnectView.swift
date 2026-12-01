@@ -1,11 +1,5 @@
-//
 //  TVConnectView.swift
-//  VexSignTV
-//
-//  One-time pairing: type the address the iPhone's Web Manager prints. Nothing is
-//  discovered automatically — Bonjour would need a service the Web Manager does
-//  not advertise, and guessing an address is worse than asking for one.
-//
+//  VexSign
 
 import SwiftUI
 

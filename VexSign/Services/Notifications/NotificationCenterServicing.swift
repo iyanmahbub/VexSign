@@ -1,12 +1,5 @@
-//
 //  NotificationCenterServicing.swift
 //  VexSign
-//
-//  A narrow interface around `UNUserNotificationCenter`. Production uses the
-//  real center; deterministic tests use a recorder. This is a seam, not a
-//  second notification manager — all posting decisions stay in
-//  `VexSignNotificationService`.
-//
 
 import Foundation
 import UserNotifications

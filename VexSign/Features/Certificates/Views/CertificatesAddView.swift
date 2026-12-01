@@ -1,9 +1,5 @@
-//
 //  CertificatesAddView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 15.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -14,7 +10,7 @@ import NimbleExtensions
 struct CertificatesAddView: View {
     @EnvironmentObject var services: AppContainer
 	@Environment(\.dismiss) private var dismiss
-	
+
 	@State private var _p12URL: URL?
 	@State private var _provisionURL: URL?
 	/// A single selection that may hold both files: a `.zip`, or a folder.
@@ -23,12 +19,12 @@ struct CertificatesAddView: View {
 	@State private var _certificateName: String = ""
 	@State private var _isSaving = false
 	@State private var _showCracker: Bool = false
-	
+
 	var saveButtonDisabled: Bool {
 		_isSaving || (_bundleURL == nil && (_p12URL == nil || _provisionURL == nil))
 	}
 
-	
+
 	// MARK: Body
 	var body: some View {
 		NBNavigationView(.localized("New Certificate"), displayMode: .inline) {
@@ -82,7 +78,7 @@ struct CertificatesAddView: View {
 				} footer: {
 					Text(.localized("Enter the password associated with the private key. Leave it blank if theres no password required."))
 				}
-				
+
 				Section {
 					TextField(.localized("Nickname (Optional)"), text: $_certificateName)
 				}
@@ -103,7 +99,7 @@ struct CertificatesAddView: View {
 					.localized("Cancel"), systemImage: "xmark",
 					placement: .cancellationAction, isDisabled: _isSaving
 				) { dismiss() }
-				
+
 				NBToolbarButton(
 					.localized("Save"),
 					style: .text,

@@ -1,3 +1,6 @@
+//  ArchiveWorkspaceRecord.swift
+//  VexSign
+
 import Foundation
 
 struct IPAWorkspaceRecord: Identifiable, Hashable {

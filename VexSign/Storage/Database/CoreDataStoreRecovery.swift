@@ -1,9 +1,5 @@
-//
 //  CoreDataStoreRecovery.swift
 //  VexSign
-//
-//  Non-destructive quarantine recovery for unreadable SQLite Core Data stores.
-//
 
 import Foundation
 import OSLog

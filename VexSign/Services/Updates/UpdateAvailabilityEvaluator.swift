@@ -1,15 +1,5 @@
-//
 //  UpdateAvailabilityEvaluator.swift
 //  VexSign
-//
-//  One answer to "is this catalogue entry an update for this installed app?".
-//  Identity is the bundle identifier, never a display name. Version and build
-//  comparisons go through `VersionOrder`, the app's single comparator, so the
-//  notification, the Updates list and the download button cannot disagree.
-//
-//  A decision never installs anything. It only says what a notification or
-//  the authenticated Updates screen may report.
-//
 
 import Foundation
 import CryptoKit

@@ -1,9 +1,5 @@
-// Structured, read-only description of an imported application bundle.
-//
-// This model is produced without executing the imported app, modifying its
-// bundle, or claiming cryptographic signature validity. It is stored beside the
-// library entry so signing, installation and customization can share one
-// inspection result instead of reparsing the IPA.
+//  AppBundleInspection.swift
+//  VexSign
 
 import Foundation
 

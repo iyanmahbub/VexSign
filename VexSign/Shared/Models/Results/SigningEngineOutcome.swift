@@ -1,3 +1,6 @@
+//  SigningEngineOutcome.swift
+//  VexSign
+
 import Foundation
 
 struct SigningEngineOutcome: Equatable {

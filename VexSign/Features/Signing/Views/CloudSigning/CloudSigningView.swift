@@ -1,9 +1,5 @@
-//
 //  CloudSigningView.swift
 //  VexSign
-//
-//  Settings and configuration view for the Cloud Signing microservice bridge.
-//
 
 import SwiftUI
 import NimbleViews

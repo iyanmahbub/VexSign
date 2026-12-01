@@ -1,5 +1,6 @@
-/// The review must authorize the same options, identity and issues that reach
-/// the signer. This is not a fingerprint of source files or certificate bytes.
+//  SigningPreflightSnapshot.swift
+//  VexSign
+
 struct SigningPreflightSnapshot {
     let options: Options
     let certificateUUID: String?

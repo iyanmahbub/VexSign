@@ -1,3 +1,6 @@
+//  WorkspaceSupportContracts.swift
+//  VexSign
+
 import Foundation
 
 /// Non-secret facts used to build a GitHub issue template.

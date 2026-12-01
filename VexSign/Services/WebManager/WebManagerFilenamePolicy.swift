@@ -1,3 +1,6 @@
+//  WebManagerFilenamePolicy.swift
+//  VexSign
+
 import Foundation
 
 /// Reduce a client-supplied upload/download name to one safe inbox component.

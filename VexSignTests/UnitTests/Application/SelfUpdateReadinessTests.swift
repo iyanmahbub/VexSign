@@ -1,11 +1,5 @@
-//
 //  SelfUpdateReadinessTests.swift
-//  VexSignTests
-//
-//  Tapping "Reinstall" used to be allowed in every configuration and then failed with a single
-//  sentence that named no cause: the selected method simply was not usable in that build. The plan
-//  is pure, so the cases that used to dead-end are pinned here.
-//
+//  VexSign
 
 import Foundation
 import XCTest

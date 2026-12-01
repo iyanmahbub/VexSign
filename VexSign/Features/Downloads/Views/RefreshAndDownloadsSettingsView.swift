@@ -1,7 +1,5 @@
-//
 //  RefreshAndDownloadsSettingsView.swift
-//  VexSign — Refresh & Downloads Settings
-//
+//  VexSign
 
 import SwiftUI
 import UIKit

@@ -1,16 +1,5 @@
-//
 //  RepositorySnapshotCache.swift
 //  VexSign
-//
-//  Offline repository cache: keeps the raw JSON of every successfully
-//  loaded repository on disk so the App Store can be browsed with no
-//  network at all. A snapshot is only ever replaced by a *successful*
-//  refresh, so a failing source keeps its last-known-good catalog
-//  instead of blanking out.
-//
-//  Snapshots are plain catalog JSON (already fetched over HTTPS) — they
-//  contain no credentials, cookies or headers.
-//
 
 import Foundation
 import CryptoKit

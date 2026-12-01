@@ -1,14 +1,5 @@
-//
 //  LibraryRecoveryBanner.swift
 //  VexSign
-//
-//  Shown once, in the session where an unreadable library store was quarantined.
-//
-//  Quarantine is the right behaviour — it keeps the app usable and preserves the
-//  bundles and certificates on disk — but on its own it looks exactly like the
-//  app lost everything. This banner is the difference between "the library was
-//  rebuilt" and "this app ate my apps".
-//
 
 import SwiftUI
 import NimbleExtensions

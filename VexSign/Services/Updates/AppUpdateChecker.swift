@@ -1,7 +1,5 @@
-//
 //  AppUpdateChecker.swift
-//  VexSign — Configurable update tracking with name matching, developer filters, and beta exclusion.
-//
+//  VexSign
 
 import SwiftUI
 import Combine

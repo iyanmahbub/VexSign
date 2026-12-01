@@ -1,9 +1,5 @@
-// MARK: - Saved tweak modification profiles
-//
-// Profiles reference imported tweaks by stable identifier and validated version.
-// They never store file paths, passwords, key material or copied binaries. A
-// profile with a broken reference is reported and cannot be applied until the
-// user removes or replaces that entry.
+//  ModificationProfileStore.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

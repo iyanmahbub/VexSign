@@ -1,9 +1,5 @@
-// MARK: - Bounded source refresh
-//
-// Fetches one source, validates it with a versioned parser, and publishes only
-// a fully validated snapshot. The last known good catalog is never replaced by
-// a failed or malformed response. Refresh progress is reported to the existing
-// task center under its own task kind.
+//  CatalogRefreshService.swift
+//  VexSign
 
 import Foundation
 import OSLog

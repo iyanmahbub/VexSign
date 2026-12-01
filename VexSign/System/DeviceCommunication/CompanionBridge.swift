@@ -1,16 +1,5 @@
-//
 //  CompanionBridge.swift
 //  VexSign
-//
-//  The iPhone half of the Apple Watch companion. It pushes a `CompanionSnapshot`
-//  to the watch over WatchConnectivity and runs the commands the watch sends
-//  back — each one routed to the same manager the matching App Intent uses, so
-//  there is a single implementation of "refresh", "check certificates",
-//  "update all" and "clean now".
-//
-//  The watch is a mirror: it can trigger work on the phone, but signing,
-//  installing and storage all stay here.
-//
 
 import Foundation
 import SwiftUI

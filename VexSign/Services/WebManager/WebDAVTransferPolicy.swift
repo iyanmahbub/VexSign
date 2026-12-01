@@ -1,3 +1,6 @@
+//  WebDAVTransferPolicy.swift
+//  VexSign
+
 import Foundation
 
 /// Prevent an overwrite from deleting the source or the WebDAV inbox itself.

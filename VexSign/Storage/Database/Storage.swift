@@ -1,10 +1,5 @@
-//
-//  Persistence.swift
+//  Storage.swift
 //  VexSign
-//
-//  Created by VexSign Team on 10.04.2025.
-//  Created by VexSign Team
-//
 
 import CoreData
 import Foundation
@@ -103,7 +98,7 @@ private var _writeContext: NSManagedObjectContext {
 		container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
 		_migrateSortIndexIfNeeded()
 	}
-	
+
 	// MARK: - Concurrency contract
 	//
 	// There are exactly two ways to touch the store:
@@ -228,7 +223,7 @@ private var _writeContext: NSManagedObjectContext {
 		guard !id.isTemporaryID else { return nil }
 		return (try? context.existingObject(with: id)) as? T // try? ok: optional object lookup; nil when the row is gone
 	}
-	
+
 	func saveContext() {
 		StorageConcurrency.requireMainQueue()
 		// Save sync if already on main to avoid a deadlock
@@ -252,7 +247,7 @@ private var _writeContext: NSManagedObjectContext {
 			}
 		}
 	}
-	
+
 	/// Deletes every row of one entity.
 	///
 	/// A batch delete goes straight to the store and never touches the view context's
@@ -288,7 +283,7 @@ private var _writeContext: NSManagedObjectContext {
 		}
 		NSManagedObjectContext.mergeChanges(fromRemoteContextSave: [NSDeletedObjectsKey: ids], into: [context])
 	}
-	
+
 	func countContent<T: NSManagedObject>(for type: T.Type) -> String {
 		StorageConcurrency.requireMainQueue()
 		let request = T.fetchRequest()
@@ -371,10 +366,10 @@ private var _writeContext: NSManagedObjectContext {
 		guard let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
 		let legacyBase = appSupport.appendingPathComponent("Feather.sqlite")
 		let newBase = appSupport.appendingPathComponent("VexSign.sqlite")
-		
+
 		if fm.fileExists(atPath: newBase.path) { return nil }
 		if !fm.fileExists(atPath: legacyBase.path) { return nil }
-		
+
 		let legacyFiles = [
 			legacyBase,
 			legacyBase.deletingPathExtension().appendingPathExtension("sqlite-wal"),
@@ -385,7 +380,7 @@ private var _writeContext: NSManagedObjectContext {
 			newBase.deletingPathExtension().appendingPathExtension("sqlite-wal"),
 			newBase.deletingPathExtension().appendingPathExtension("sqlite-shm")
 		]
-		
+
 		// A pointer to the legacy store is only worth following if the store actually moves.
 		//
 		// This used to swallow every failure. When the move failed, `loadPersistentStores`

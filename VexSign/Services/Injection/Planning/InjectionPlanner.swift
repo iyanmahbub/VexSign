@@ -1,8 +1,5 @@
-// MARK: - Modification plan assembly
-//
-// Combines package inspection, dependency analysis, filter decisions and Mach-O
-// validation into one auditable plan. It never mutates a bundle. The plan is
-// what the preview screen shows and what the signing step is required to obey.
+//  InjectionPlanner.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

@@ -1,17 +1,5 @@
-//
 //  AutomationVisibility.swift
 //  VexSign
-//
-//  One rule, asked from three places that are not the app's UI: the Web Manager
-//  (HTTP), Shortcuts (App Intents) and anything else that reports or acts on the
-//  library without a screen in front of the device owner.
-//
-//  The Hidden Apps Vault is opened with the owner's biometrics *inside* the app.
-//  A Shortcut, a Home Screen tile or an HTTP client has no equivalent prompt, so
-//  naming a vaulted app there would leak exactly what hiding it was for. The rule
-//  lives here, with no UIKit, Vapor or storage dependency, so each surface can ask
-//  it and the answer cannot drift between them.
-//
 
 import Foundation
 

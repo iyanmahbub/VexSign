@@ -1,9 +1,5 @@
-//
 //  iconPoc.m
-//  nmsl
-//
-//  Created by s s on 2026/1/15.
-//
+//  VexSign
 
 #include "iconPoc.h"
 #include <dlfcn.h>
@@ -167,7 +163,7 @@
     // to make IconServices generate an app icon, we need ISRecordResourceProvider instead of ISBundleResourceProvider, but it requires a LSApplicationRecord, so we create a fake LSApplicationRecordFake with necessary methods to make it initialize correctly
     LSApplicationRecordFake* record = [[LSApplicationRecordFake alloc] initWithBundle:bundle];
     ISRecordResourceProvider* provider = [[PrivClass(ISRecordResourceProvider) alloc] initWithRecord:record options:0];
-    
+
     // set suggestedRecipe so -[ISRecipeFactory _recipe] skips all checks and directly use ISiOSAppRecipe
 	if (@available(iOS 17.0, *)) {
 		[provider setSuggestedRecipe:[[PrivClass(ISiOSAppRecipe) alloc] init]];

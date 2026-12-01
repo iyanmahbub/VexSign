@@ -1,21 +1,5 @@
-//
 //  InstallDeadlineBudget.swift
 //  VexSign
-//
-//  How long an install deadline has left, counted only while the app is running.
-//
-//  The installer keeps deadlines of its own beside the watcher's, for a watcher whose loop is not
-//  making progress. Timed as one long sleep, such a deadline also runs out while iOS has the app
-//  suspended, and so does the watcher's. Both are overdue the moment the app runs again. The
-//  deadline needs one hop to act; the watcher has to ask the device first. The deadline therefore
-//  won: an install that finished while the user was on the Home Screen was closed as "not
-//  confirmed" a moment before the check that would have confirmed it.
-//
-//  The budget is spent in short waits instead. A wait that took far longer than planned means the
-//  app was not running, and what is left is then at least a grace period, so a watcher that works
-//  is always the one that answers. The grace can only be granted a fixed number of times: a
-//  deadline has to end, whatever else happens.
-//
 
 import Foundation
 

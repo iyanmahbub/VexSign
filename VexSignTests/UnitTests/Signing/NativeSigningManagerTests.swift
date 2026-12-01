@@ -1,5 +1,5 @@
-// MARK: - NativeSigningManagerTests
-/// Unit tests for the NativeSigningManager functionality.
+//  NativeSigningManagerTests.swift
+//  VexSign
 
 import Foundation
 import Testing

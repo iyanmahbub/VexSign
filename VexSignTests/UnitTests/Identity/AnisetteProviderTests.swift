@@ -1,9 +1,5 @@
-// MARK: - AnisetteProviderTests
-/// Unit tests for the AnisetteProvider functionality.
-///
-/// The descriptor, its consent errors and the HTTPS provider all live in `NativeSigning`;
-/// the factory and the local provider are the app's. Both modules are named here, so the
-/// import list is longer than a pure app-level test file.
+//  AnisetteProviderTests.swift
+//  VexSign
 
 import Foundation
 import Testing

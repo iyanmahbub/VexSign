@@ -1,5 +1,6 @@
-// Host-only tests of the unmodified production storage owner. Synthetic bytes
-// and private temporary roots only; no device, account or native FFI is loaded.
+//  PairingFileStorageTests.swift
+//  VexSign
+
 #if canImport(DeviceFoundation)
 import Foundation
 import Darwin

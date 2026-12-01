@@ -1,21 +1,5 @@
-//
 //  TaskReceiptOutcomeTests.swift
-//  VexSignTests
-//
-//  What a task receipt says about an attempt that left nothing behind, and about an install
-//  that waited on the device.
-//
-//  Two things a receipt used to leave out:
-//
-//    * A re-sign that failed ended with the general sentence about task outcomes, under a
-//      heading that read "Sign · Failed". Nothing said that a run which fails registers no copy
-//      and never touches the copy it was started from, so the receipt read as a verdict on a
-//      library copy that was still valid.
-//    * An install that waited on verification gave no sign of having been checked at all.
-//
-//  The sentences are localized, so these tests compare receipts with each other rather than
-//  with English text. The lines that are not localized are matched literally.
-//
+//  VexSign
 
 import Foundation
 import XCTest

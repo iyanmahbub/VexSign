@@ -1,11 +1,5 @@
-//
 //  WebManagerAccess.swift
 //  VexSign
-//
-//  Who can reach the Web Manager, on which interface, and what they may do once
-//  they are there. Deliberately free of Vapor and UIKit so the rules can be unit
-//  tested without starting a server.
-//
 
 import Foundation
 import Security

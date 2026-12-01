@@ -1,7 +1,5 @@
-//
 //  SpecificAppLockSettingsView.swift
-//  VexSign — Specific App Biometric Lock Rules
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

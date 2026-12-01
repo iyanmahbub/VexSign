@@ -1,8 +1,5 @@
-// IPAExportNaming.swift
-// Adapted from KorSign, Utilities/Handlers/ArchiveHandler.swift.
-// Original file: Created by samara on 22.04.2025; KorSign contributors.
-// Modified for VexSign; see LICENSE.
-// Licensed under GNU GPL version 3; see the repository LICENSE.
+//  IPAExportNaming.swift
+//  VexSign
 
 import Foundation
 

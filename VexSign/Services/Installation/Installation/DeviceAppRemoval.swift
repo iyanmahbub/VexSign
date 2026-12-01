@@ -1,17 +1,5 @@
-//
 //  DeviceAppRemoval.swift
 //  VexSign
-//
-//  Removing an app from the paired device, as a checked sequence rather than a call:
-//
-//      refuse what must not be removed → ask the device → read the device back
-//
-//  The result says what is known. A device that accepted the request and can no longer
-//  be read is "requested", not "removed": the same rule the install path follows.
-//
-//  The transport is injected, so everything here except the one line that reaches the
-//  device is tested without one.
-//
 
 import Foundation
 import IDeviceSwift

@@ -1,14 +1,5 @@
-//
 //  FileManagerActions.swift
 //  VexSign
-//
-//  Every write the File Manager can make inside Documents — create, import, rename, duplicate,
-//  move, delete, share. They live in one place because two things have to stay in step: the
-//  files on disk, and the Library / Certificates rows in Core Data that point at them.
-//
-//  Deleting `Signed/<uuid>` here deletes the Library entry too; deleting something *inside* it
-//  warns first, because the app in the Library then points at a bundle that no longer works.
-//
 
 import Foundation
 import UIKit

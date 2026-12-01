@@ -9,21 +9,22 @@ fi
 # 2. Strip trailing whitespace on staged text files & run swiftformat if installed
 STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
 if [ -n "$STAGED_FILES" ]; then
-  for file in $STAGED_FILES; do
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
     if [ -f "$file" ] && grep -Iq . "$file" 2>/dev/null; then
       sed -i 's/[[:space:]]*$//' "$file"
     fi
-  done
+  done <<< "$STAGED_FILES"
 
   if command -v swiftformat >/dev/null 2>&1; then
     SWIFT_FILES=$(echo "$STAGED_FILES" | grep -E '\.swift$' || true)
     if [ -n "$SWIFT_FILES" ]; then
-      echo "$SWIFT_FILES" | xargs swiftformat --quiet || true
+      echo "$SWIFT_FILES" | xargs -d '\n' swiftformat --quiet || true
     fi
   fi
 
   # Re-stage auto-fixed files
-  echo "$STAGED_FILES" | xargs git add
+  echo "$STAGED_FILES" | xargs -d '\n' git add
 fi
 
 # 3. Check for whitespace errors

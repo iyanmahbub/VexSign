@@ -1,9 +1,5 @@
-//
 //  CertificatesInfoEntitlementCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 27.04.2025.
-//
 
 import SwiftUI
 
@@ -12,7 +8,7 @@ struct CertificatesInfoEntitlementCellView: View {
 	let key: String
 	let value: Any
 	@State private var _isExpanded = false
-	
+
 	// MARK: Body
 	var body: some View {
 		if let dict = value as? [String: Any] {
@@ -29,7 +25,7 @@ struct CertificatesInfoEntitlementCellView: View {
 			}
 		}
 	}
-	
+
 	private func _makeDisclosureGroup(items: [(String, Any)]) -> some View {
 		DisclosureGroup(isExpanded: $_isExpanded) {
 			ForEach(items, id: \.0) { item in
@@ -39,7 +35,7 @@ struct CertificatesInfoEntitlementCellView: View {
 			Text(key)
 		}
 	}
-	
+
 	private func _formatted(_ value: Any) -> String {
 		switch value {
 		case let bool as Bool: return bool ? "✓" : "✗"

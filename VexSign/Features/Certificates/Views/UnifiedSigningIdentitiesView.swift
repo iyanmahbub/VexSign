@@ -1,7 +1,5 @@
-// MARK: - Unified signing identities screen
-//
-// Reads the real certificate store and the real Keychain vault. Providers and
-// networking are touched only through the adapter, never from a view body.
+//  UnifiedSigningIdentitiesView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews

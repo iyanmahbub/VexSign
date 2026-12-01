@@ -1,9 +1,5 @@
-//
 //  SourceNewsView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
 
 import SwiftUI
 import AltSourceKit
@@ -13,13 +9,13 @@ import NimbleViews
 struct SourceNewsView: View {
 	@State var isLoading = true
 	@State var hasLoadedInitialData = false
-	
+
 	@State private var _selectedNewsPresenting: ASRepository.News?
-	
+
 	@Namespace private var _namespace
-	
+
 	var news: [ASRepository.News]?
-	
+
 	// MARK: Body
 	var body: some View {
 		VStack {
@@ -57,7 +53,7 @@ struct SourceNewsView: View {
 				.compatNavigationTransition(id: new.id, ns: _namespace)
 		}
 	}
-	
+
 	private func _load() {
 		withAppAnimation(.easeIn(duration: 0.3)) {
 			isLoading = false

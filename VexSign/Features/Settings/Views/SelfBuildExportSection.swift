@@ -1,16 +1,5 @@
-//
 //  SelfBuildExportSection.swift
 //  VexSign
-//
-//  "Save this build as an IPA", for the devices that reinstall VexSign without a
-//  certificate in the middle: a TrollStore copy, or a move to another device.
-//
-//  Nothing else in the app can produce this file. The in-place update path needs a
-//  *signed* copy in the library (correctly — it replaces the bundle that is
-//  running), but a TrollStore device replaces an app without any signature at all,
-//  so those users were told to sign a release of VexSign in order to update
-//  VexSign. This is the missing first step, not a shortcut past signing.
-//
 
 import SwiftUI
 import NimbleExtensions

@@ -1,9 +1,5 @@
-// MARK: - DevicePickerView
-/// Device selection UI.
-///
-/// The picker describes the pairing record it holds and the capabilities that actually follow
-/// from it. It does not claim a live connection it cannot observe, and it does not claim trust
-/// because a file could be read — see `DeviceConnectivity.swift` for the states.
+//  DevicePickerView.swift
+//  VexSign
 
 import SwiftUI
 import NimbleViews

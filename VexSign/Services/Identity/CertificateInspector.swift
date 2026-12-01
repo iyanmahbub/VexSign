@@ -1,3 +1,6 @@
+//  CertificateInspector.swift
+//  VexSign
+
 import Foundation
 import Security
 import NimbleExtensions

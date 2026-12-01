@@ -1,16 +1,12 @@
-//
-//  SwiftAR.swift
-//  SwiftAR
-//
-//  Created by nekohaxx on 8/18/24.
-//
+//  AR.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions
 
 class AR: NSObject {
 	private var _data: Data
-	
+
 	init(with url: URL) throws {
 		// A `.deb` is untrusted input and can be large. Mapping keeps the archive
 		// out of the heap: only the pages this parser actually touches are read,
@@ -18,7 +14,7 @@ class AR: NSObject {
 		self._data = try Data(contentsOf: url, options: .mappedIfSafe)
 		super.init()
 	}
-	
+
 	func extract() async throws -> [ARFileModel] {
 		guard _data.count >= 8 else {
 			throw ARError.badArchive("Archive too small")
@@ -26,7 +22,7 @@ class AR: NSObject {
 		if [UInt8](_data.subdata(in: Range(0...7))) != [0x21, 0x3c, 0x61, 0x72, 0x63, 0x68, 0x3e, 0x0a] {
 			throw ARError.badArchive("Invalid magic")
 		}
-		
+
 		// A slice, not `subdata(in:)`: slicing a `Data` shares its storage, while `subdata`
 		// copies. Copying here meant the whole `.deb` — up to the file-size cap — was read
 		// into the heap before a single member had been bounds-checked, which is exactly the
@@ -56,7 +52,7 @@ class AR: NSObject {
 		}
 		return files
 	}
-	
+
 	private func _getFileInfo(_ data: Data, _ offset: Int) throws -> ARFileModel {
 		guard offset + 60 <= data.count else {
 			throw ARError.badArchive("Header truncated")
@@ -77,7 +73,7 @@ class AR: NSObject {
 		guard size <= data.count - (offset + 60) else {
 			throw ARError.badArchive("File data truncated")
 		}
-		
+
 		let rawName = String(data: data[(base + offset)..<(base + offset + 16)], encoding: .ascii) ?? ""
 		var name = _removePadding(rawName)
 		// Some ar writers terminate a short filename with a slash. The deb
@@ -98,7 +94,7 @@ class AR: NSObject {
 		let groupId = Int(_removePadding(groupStr)) ?? 0
 		let modeStr = String(data: data[(base + offset + 40)..<(base + offset + 48)], encoding: .ascii) ?? "0"
 		let mode = Int(_removePadding(modeStr)) ?? 0
-		
+
 		return ARFileModel(
 			name: name,
 			modificationDate: Date(timeIntervalSince1970: modTimestamp),
@@ -111,7 +107,7 @@ class AR: NSObject {
 			content: data[(base + offset + 60)..<(base + offset + 60 + size)]
 		)
 	}
-	
+
 	private func _removePadding(_ paddedString: String) -> String {
 		paddedString.trimmingCharacters(in: .whitespacesAndNewlines)
 	}

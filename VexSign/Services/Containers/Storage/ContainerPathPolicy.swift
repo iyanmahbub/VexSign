@@ -1,7 +1,5 @@
-// MARK: - Container path policy
-//
-// Every path in this subsystem is built from a generated identifier and one or
-// more validated components. User strings never become paths directly.
+//  ContainerPathPolicy.swift
+//  VexSign
 
 import Foundation
 

@@ -1,28 +1,5 @@
-//
-//  SigningCapability.swift
+//  SigningCapabilityValues.swift
 //  VexSign
-//
-//  What a signing run can actually do with the identity, profile and bundle it was
-//  handed — as one answer instead of several.
-//
-//  Before this, the same question was answered in three places with three shapes:
-//  `PreflightChecks` produced `PreflightIssue` values for one screen, `SigningIdentityPolicy`
-//  produced a rejection for the pipeline, and `SigningMethodAvailability` produced a Bool for
-//  the method picker. Batch, Update All, Shortcuts and self-update never rendered the preflight
-//  list, so their only evidence was the identity rejection — a profile that did not cover an
-//  extension, or a device that was not provisioned, reached the engine and failed an install
-//  later with a message that named the signature.
-//
-//  This type does not add a fourth rule set. It gives the existing answers a common shape:
-//  a stable code, a severity, the status that code implies, and — where one exists — the
-//  action that resolves it. `SigningCapabilityResolver` collects them once, and every entry
-//  point reads the same report.
-//
-//  Statuses are deliberately more than a Bool. "Expired" tells the user to renew, "unsupported"
-//  tells them the bundle cannot work here at all, and "requires action" tells them the run is
-//  possible once they do something. A Boolean cannot say which of those it is, and the screen
-//  the user is looking at needs to.
-//
 
 import Foundation
 

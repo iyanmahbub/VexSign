@@ -1,15 +1,5 @@
-//
 //  SignedCopyRetentionTests.swift
-//  VexSignTests
-//
-//  The "Keep only the newest signed copy" rule.
-//
-//  The rule compared versions and nothing else. A re-sign produces a copy with the version of the
-//  copy it was started from, so the two tied, and which one survived depended on the order the
-//  rows were fetched in: the rule could delete the copy that had just been signed and keep the
-//  one it replaced. These tests pin the order the rule now uses - version, then the date the
-//  copy was added - and that the answer no longer depends on the order of the rows.
-//
+//  VexSign
 
 import Foundation
 import XCTest

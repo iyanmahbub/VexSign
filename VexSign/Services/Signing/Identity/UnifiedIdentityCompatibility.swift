@@ -1,9 +1,5 @@
-// MARK: - Unified identity compatibility
-//
-// Reuses the vault's deterministic certificate/profile evaluator. This file
-// adds only the decisions the vault does not own: engine readiness, provider
-// limitations, and explicit distribution-type restrictions read from the
-// profile. It never signs and it never overstates an unknown field.
+//  UnifiedIdentityCompatibility.swift
+//  VexSign
 
 import Foundation
 

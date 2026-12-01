@@ -1,11 +1,5 @@
-//
 //  VaultPKCS12Opener.swift
 //  VexSign
-//
-//  Opens a PKCS#12 entirely in memory. The identity is handed to the vault's
-//  Keychain store; the imported bytes and the password are discarded at the
-//  end of the call. Nothing here writes a temporary copy of the private key.
-//
 
 import Foundation
 import Security

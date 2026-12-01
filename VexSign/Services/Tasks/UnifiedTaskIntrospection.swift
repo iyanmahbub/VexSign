@@ -1,9 +1,5 @@
-//
 //  UnifiedTaskIntrospection.swift
 //  VexSign
-//
-//  UI introspection helpers for the unified task center.
-//
 
 import Foundation
 import NimbleExtensions

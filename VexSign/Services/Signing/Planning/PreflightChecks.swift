@@ -1,13 +1,5 @@
-//
 //  PreflightChecks.swift
 //  VexSign
-//
-//  One validation pass before signing starts, so a two-minute sign-and-install cycle
-//  fails on the boring data problems first: bundle id / version sanity, missing Info.plist
-//  keys, dylib architecture mismatches, duplicate dylib names and an expired certificate.
-//
-//  Each check returns `PreflightIssue`s; `issues(for:using:)` runs them all.
-//
 
 import Foundation
 import UIKit

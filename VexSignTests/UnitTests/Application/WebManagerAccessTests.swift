@@ -1,13 +1,5 @@
-//
 //  WebManagerAccessTests.swift
-//  VexSignTests
-//
-//  Covers the Web Manager access rules: which endpoints
-//  require credentials, how the token is compared, when the server is allowed to
-//  listen on the network, and the one-time switch to authenticated-by-default.
-//
-//  Pure policy only - no server is started, so these run on any host.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

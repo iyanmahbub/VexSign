@@ -1,16 +1,5 @@
-//
 //  ExpiryReminderScheduler.swift
 //  VexSign
-//
-//  Calendar-day expiry reminders for signing certificates and provisioning
-//  profiles. Dates come from inspected metadata, never from a guess: when a
-//  date is absent the status is `unknown` and no reminder is scheduled.
-//
-//  A milestone is scheduled once at the exact calendar date that is N days
-//  before expiry. If VexSign first opens after that date, only the single most
-//  urgent missed milestone is posted immediately — opening the app late must
-//  not produce a stack of overdue warnings.
-//
 
 import Foundation
 import UserNotifications

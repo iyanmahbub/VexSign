@@ -1,9 +1,5 @@
-//
 //  UnifiedTaskIcons.swift
 //  VexSign
-//
-//  Icon handling for the unified task center.
-//
 
 import Foundation
 import OSLog

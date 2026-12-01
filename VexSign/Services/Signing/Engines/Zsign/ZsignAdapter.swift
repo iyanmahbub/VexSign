@@ -1,3 +1,6 @@
+//  ZsignAdapter.swift
+//  VexSign
+
 import Foundation
 
 /// The only production implementation of the engine port; no second pipeline or

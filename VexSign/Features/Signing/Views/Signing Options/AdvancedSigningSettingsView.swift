@@ -1,10 +1,5 @@
-//
 //  AdvancedSigningSettingsView.swift
-//  VexSign — Advanced Signing & Binary Patches
-//
-//  These controls are bound to the same Options object consumed by SigningHandler.
-//  They are not a second, settings-only preference store.
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

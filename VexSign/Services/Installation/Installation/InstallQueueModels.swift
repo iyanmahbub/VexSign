@@ -1,9 +1,5 @@
-//
 //  InstallQueueModels.swift
 //  VexSign
-//
-//  Shared model types for the installation queue.
-//
 
 import Foundation
 import NimbleExtensions

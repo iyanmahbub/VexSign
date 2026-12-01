@@ -1,3 +1,6 @@
+//  AnisetteServerCatalog.swift
+//  VexSign
+
 import Foundation
 
 /// Reference data only: catalogue membership is neither trust nor protocol compatibility.

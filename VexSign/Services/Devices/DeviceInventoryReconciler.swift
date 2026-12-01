@@ -1,8 +1,5 @@
-// MARK: - Inventory reconciliation
-//
-// A device inventory is a series of positive observations, not a database of truth. The
-// reconciler never invents an app from a library record and never treats an omitted bundle as
-// an uninstall. A "removed" row means only that a *complete* snapshot no longer reports it.
+//  DeviceInventoryReconciler.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

@@ -1,13 +1,5 @@
-//
 //  SigningIdentityResolutionTests.swift
-//  VexSignTests
-//
-//  A saved signing profile names the identity it was captured with. Certificates get deleted and
-//  replaced, so that reference can outlive the row — and the store used to answer such a profile
-//  with whatever happened to be selected, without saying anything. These tests pin down the one
-//  rule that keeps automatic re-signing honest: a captured identity that is gone is reported as
-//  orphaned, never as the same identity.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

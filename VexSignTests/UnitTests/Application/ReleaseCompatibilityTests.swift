@@ -1,15 +1,5 @@
-//
 //  ReleaseCompatibilityTests.swift
-//  VexSignTests
-//
-//  A source's `versions` array is newest-first — that is the contract AltStore's own
-//  `setVersions` relies on — and `minOSVersion` narrows which of those releases this device can
-//  actually install. These tests pin both halves: the order is never re-derived from version
-//  strings, and a release that declares a newer minimum is skipped in favour of one that runs.
-//
-//  The source JSON is the real schema, decoded through `JSONDecoder` rather than through a
-//  memberwise initialiser, so a change to the decoder fails here too.
-//
+//  VexSign
 
 import XCTest
 import AltSourceKit

@@ -1,11 +1,5 @@
-//
 //  VexSignAPIClient.swift
 //  VexSign
-//
-//  Typed client for the VexSign premium API. Requests are built with
-//  `AuthenticatedRequestBuilder` and executed through
-//  `VexSignAPI.performDataRequest`, which bounds the body and sanitizes
-//  redirects, so this client never touches a bare URLSession.
 
 import Foundation
 

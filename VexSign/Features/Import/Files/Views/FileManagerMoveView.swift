@@ -1,11 +1,5 @@
-//
 //  FileManagerMoveView.swift
 //  VexSign
-//
-//  Destination picker for "Move" in the File Manager. Documents only — moving a file into a
-//  `Signed/<uuid>` or `Unsigned/<uuid>` folder would splice it into an app bundle the Library
-//  points at, so those levels are shown but refused.
-//
 
 import SwiftUI
 import NimbleViews

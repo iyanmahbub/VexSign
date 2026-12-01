@@ -1,3 +1,6 @@
+//  SigningExecutionGate.swift
+//  VexSign
+
 import Foundation
 
 /// Bundle preparation may overlap, but native signing owns process-wide stdout capture

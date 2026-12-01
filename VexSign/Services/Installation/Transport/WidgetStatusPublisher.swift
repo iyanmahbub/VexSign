@@ -1,12 +1,5 @@
-//
 //  WidgetStatusPublisher.swift
 //  VexSign
-//
-//  Writes the widget payload into the app group and asks WidgetKit to reload.
-//  Called after anything the widget shows changes — certificate import/refresh,
-//  an install, a sign, a cleanup — plus on launch, so the Home Screen never
-//  renders a stale certificate countdown.
-//
 
 import Foundation
 import WidgetKit

@@ -1,3 +1,6 @@
+//  CertificateRemoval.swift
+//  VexSign
+
 import Foundation
 import CoreData
 import OSLog

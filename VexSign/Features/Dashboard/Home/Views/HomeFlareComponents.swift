@@ -1,9 +1,5 @@
-//
 //  HomeFlareComponents.swift
 //  VexSign
-//
-//  Grid presentation tokens and reusable tile/row components for HomeView.
-//
 
 import SwiftUI
 import NimbleExtensions

@@ -1,3 +1,6 @@
+//  CompatibleIdentityResolver.swift
+//  VexSign
+
 import Foundation
 
 /// One mandatory validator for candidate selection and execution admission.

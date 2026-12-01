@@ -1,13 +1,5 @@
-// MARK: - AnisetteProvider
-/// What the app adds around NativeSigning's anisette pieces.
-///
-/// The HTTPS transport is *not* re-declared here. `NativeSigning` already ships
-/// `SystemAnisetteHeaderTransport` — bounded streaming, no cookies or cache, redirects
-/// refused — and `HTTPSAnisetteProvider.init(descriptor:)` only exists for that exact
-/// transport (`extension HTTPSAnisetteProvider where Transport == SystemAnisetteHeaderTransport`).
-/// A same-named app type would shadow it inside this module and leave every
-/// `HTTPSAnisetteProvider<SystemAnisetteHeaderTransport>(descriptor:)` call without an
-/// initializer, so the dependency's transport is the only one.
+//  AnisetteProvider.swift
+//  VexSign
 
 import Foundation
 import NativeSigning

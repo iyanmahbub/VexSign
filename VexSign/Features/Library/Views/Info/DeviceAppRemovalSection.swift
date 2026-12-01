@@ -1,10 +1,5 @@
-//
 //  DeviceAppRemovalSection.swift
 //  VexSign
-//
-//  "Remove from Device" on an app's info screen: one destructive action, confirmed by
-//  name, with the outcome reported as what the device said afterwards.
-//
 
 import SwiftUI
 import NimbleExtensions

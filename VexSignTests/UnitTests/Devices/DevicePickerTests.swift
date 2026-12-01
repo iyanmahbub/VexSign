@@ -1,9 +1,5 @@
-// MARK: - DevicePickerTests
-/// Unit tests for the device picker's model.
-///
-/// The picker's job is narrower than it used to be: it reports what the pairing record says and
-/// refuses to invent the rest. These tests pin that down — the record's fields, the stable
-/// identity, and the fact that a readable file never becomes a trust claim.
+//  DevicePickerTests.swift
+//  VexSign
 
 import Foundation
 import Testing

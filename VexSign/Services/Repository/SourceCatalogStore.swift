@@ -1,9 +1,5 @@
-//
 //  SourceCatalogStore.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 30.04.2025.
-//
 
 import Foundation
 import AltSourceKit

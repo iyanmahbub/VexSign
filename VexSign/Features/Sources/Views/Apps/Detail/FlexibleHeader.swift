@@ -1,9 +1,5 @@
-//
 //  FlexibleHeader.swift
 //  VexSign
-//
-//  Created by samsam on 7/25/25.
-//
 
 import SwiftUI
 
@@ -70,7 +66,7 @@ extension View {
 			self
 		}
 	}
-	
+
 	@ViewBuilder
 	func shouldSetInset() -> some View {
 		if #available(iOS 18, *) {

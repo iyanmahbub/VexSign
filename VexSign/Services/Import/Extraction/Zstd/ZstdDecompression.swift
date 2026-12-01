@@ -1,15 +1,5 @@
-//
 //  ZstdDecompression.swift
 //  VexSign
-//
-//  Zstandard decoding for archive payloads, backed by `VexZstd.c`.
-//
-//  iOS has no zstd API — `Compression` covers LZMA, LZFSE, LZ4 and zlib, and SWCompression
-//  covers none of them for zstd — so a `.deb` whose payload is `data.tar.zst` had no path
-//  through VexSign at all and was refused as an unsupported format. Debian and the package
-//  repositories that matter have moved to zstd for `data.tar`, so this is the format a modern
-//  tweak arrives in.
-//
 
 import Foundation
 

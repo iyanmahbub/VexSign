@@ -1,9 +1,5 @@
-// MARK: - Durable device records
-//
-// Device rows and inventory snapshots use the existing disposable ecosystem SQLite store.
-// WAL commits are atomic, so an interrupted write cannot leave a half-written record. This is
-// not a second database or a second device transport: it only persists what a supported
-// pairing query already established.
+//  DeviceLifecycleStore.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

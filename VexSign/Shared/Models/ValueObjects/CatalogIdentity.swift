@@ -1,20 +1,5 @@
-//
 //  CatalogIdentity.swift
 //  VexSign
-//
-//  What makes two catalog entries the same app, and two source addresses the same repository.
-//
-//  Neither question had an answer. Discovery grouped listings by the raw `CFBundleIdentifier`
-//  string, so `com.Example.App` and `com.example.app` were two applications; the primary listing
-//  for a bundle identifier was chosen with `max(by:)` over a dictionary's values, so two sources
-//  publishing the same date picked whichever the hash order produced; and a listing's id was
-//  `sourceURLString + "#" + bundleID`, which meant the same repository added with a trailing
-//  slash produced a second, independent set of applications.
-//
-//  A random identifier is the opposite of identity: it changes on every parse, so nothing can be
-//  grouped, deduplicated or compared across refreshes. Everything here is deterministic and
-//  path-free, so the same catalog produces the same keys on any device.
-//
 
 import Foundation
 

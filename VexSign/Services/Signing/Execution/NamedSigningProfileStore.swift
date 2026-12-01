@@ -1,10 +1,5 @@
-//
 //  NamedSigningProfileStore.swift
 //  VexSign
-//
-//  Named, shareable signing presets on top of the per-bundle SigningProfileStore.
-//  "Games + ElleKit" can be applied to a batch or exported as JSON.
-//
 
 import Foundation
 

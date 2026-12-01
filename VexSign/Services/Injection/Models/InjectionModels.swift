@@ -1,8 +1,5 @@
-// MARK: - Injection domain models
-//
-// Pure, value-only models shared by package inspection, configuration, planning
-// and the SwiftUI screens. Nothing here parses an archive, modifies a binary or
-// performs signing. Those operations live in dedicated services.
+//  InjectionModels.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

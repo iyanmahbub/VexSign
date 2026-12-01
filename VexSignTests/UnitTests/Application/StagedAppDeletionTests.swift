@@ -1,3 +1,6 @@
+//  StagedAppDeletionTests.swift
+//  VexSign
+
 import CoreData
 import XCTest
 @testable import VexSign

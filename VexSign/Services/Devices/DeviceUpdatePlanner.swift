@@ -1,9 +1,5 @@
-// MARK: - Device-aware catalog update planning
-//
-// The source catalog already compares versions and source identity. This layer adds the
-// constraints only the device can supply: OS version, an admitted installation route, a live
-// authorization, published integrity and measurable free space. A newer version is never
-// treated as compatible just because its number is larger.
+//  DeviceUpdatePlanner.swift
+//  VexSign
 
 import Foundation
 import IDeviceSwift

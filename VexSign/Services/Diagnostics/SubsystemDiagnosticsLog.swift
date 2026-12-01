@@ -1,3 +1,6 @@
+//  SubsystemDiagnosticsLog.swift
+//  VexSign
+
 import Foundation
 
 /// Structured diagnostic logging façade that routes redacted events through `FileLogger`

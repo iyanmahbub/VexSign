@@ -1,9 +1,5 @@
-//
-//  InstallQueueWindow.swift
+//  InstallQueueWindowPresenter.swift
 //  VexSign
-//
-//  Created by VexSign Team on 24.08.2026.
-//
 
 import SwiftUI
 import UIKit

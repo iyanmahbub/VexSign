@@ -1,26 +1,5 @@
-//
 //  PostSignArtifacts.swift
 //  VexSign
-//
-//  Which library copies remain after a signing run succeeds.
-//
-//  A run has two copies: the one it was started from (its source) and the one it produced (its
-//  output). Each flow used to settle them itself, and two of the rules could be combined into a
-//  run that succeeded and left nothing: "Re-sign with last settings" deleted the source as soon
-//  as the run succeeded, and Auto Cleanup's "Delete Signed App" then deleted the output because
-//  the saved settings did not install it.
-//
-//  The rule is now in one place:
-//
-//    * The output is never deleted here. `Decision` has no case that names it and `finish` has
-//      no way to remove it, so no setting and no flow can ask for that.
-//    * The source is removed only when a rule asks for it, and only after the output is confirmed
-//      to be in the library. If that cannot be confirmed, or the deletion does not go through,
-//      both copies stay.
-//
-//  It is kept away from the storage layer, the settings screen and the flows that call it so it
-//  can be tested without any of them.
-//
 
 import Foundation
 import NimbleExtensions

@@ -1,10 +1,5 @@
-//
 //  CommunityCertificatesView.swift
 //  VexSign
-//
-//  Community certificate catalogue (NexCerts, hosted by sideloading.net).
-//  Discloses the source, shared identity, and trust model before anything is downloaded.
-//
 
 import SwiftUI
 import NimbleViews

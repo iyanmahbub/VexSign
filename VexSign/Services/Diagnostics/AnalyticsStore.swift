@@ -1,3 +1,6 @@
+//  AnalyticsStore.swift
+//  VexSign
+
 import Foundation
 import OSLog
 import NimbleExtensions

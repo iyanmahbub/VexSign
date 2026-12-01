@@ -1,19 +1,5 @@
-//
 //  InstallEvidenceSummary.swift
 //  VexSign
-//
-//  What a finished or stopped install attempt is known to have reached, kept as separate
-//  facts so that delivering a package, handing it to iOS and the device confirming it are
-//  never read as one thing.
-//
-//  Derived only from what the task record already holds: the method, whether a handoff was
-//  recorded, and the reason code the installer wrote. Nothing here asks the device.
-//
-//  An over-the-air install has no completion callback. The installer asks the device
-//  whether the app appeared; when the device does not answer, the attempt ends as
-//  "not available", which is neither a success nor a rejection. Only the paired-device
-//  method returns the device's own acknowledgement.
-//
 
 import Foundation
 

@@ -1,3 +1,6 @@
+//  StoreRecoveryTests.swift
+//  VexSign
+
 import XCTest
 @testable import VexSign
 

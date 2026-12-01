@@ -1,18 +1,5 @@
-//
 //  StorageConcurrency.swift
 //  VexSign
-//
-//  The runtime half of the storage boundary: the legacy
-//  synchronous mutators on `Storage` belong to the main-queue context, and one of
-//  them being called from a detached task is the bug that surfaces later as a Core
-//  Data "simultaneous access" crash, far from the line that caused it.
-//
-//  This is a diagnostic, not a gate. It records the caller and the call site
-//  instead of trapping, because a trap would turn a background `saveContext()`
-//  — which already hops to the main queue and is therefore not wrong — into a
-//  crash. The compiler-enforced half of this boundary is a separate piece of work
-//  (the annotations are what needs an Xcode pass, not the log line).
-//
 
 import Foundation
 import OSLog

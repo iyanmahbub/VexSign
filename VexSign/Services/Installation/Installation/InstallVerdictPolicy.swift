@@ -1,14 +1,5 @@
-//
 //  InstallVerdictPolicy.swift
 //  VexSign
-//
-//  What a device verdict means for the attempt that produced it.
-//
-//  `AppInstaller._finishConfirmed` carried this mapping inline, next to the task cancellation, the
-//  progress reset and the log line — so the one rule a reviewer actually wants to check ("does
-//  another version count as installed?") was only readable by following a switch inside an
-//  installer. The rule is a pure function of the verdict; the side effects stay where they were.
-//
 
 import Foundation
 

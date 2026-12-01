@@ -1,9 +1,5 @@
-//
 //  DownloadItemViews.swift
 //  VexSign
-//
-//  Extracted from DownloadHeaderView.swift for maintainability.
-//
 
 import SwiftUI
 import Foundation
@@ -12,7 +8,7 @@ import NimbleExtensions
 struct DetailedMiniDownloadItemView: View {
     let download: Download
     @StateObject private var model = DownloadProgressModel()
-    
+
     var body: some View {
         HStack(spacing: 8) {
             DownloadPhaseRing(phase: model.phase, progress: model.phaseProgress, size: 20, lineWidth: 2)
@@ -33,7 +29,7 @@ struct DetailedMiniDownloadItemView: View {
                     .lineLimit(1)
                     .foregroundColor(.secondary)
             }
-            
+
             Spacer()
 
             Text(verbatim: "\(model.phase.title) \(Int(model.phaseProgress * 100))%")
@@ -87,7 +83,7 @@ struct DownloadItemView: View {
                             .lineLimit(1)
                             .foregroundColor(.primary)
                     }
-                    
+
                     HStack(spacing: 4) {
                         Image(systemName: model.phase.icon)
                             .font(.caption2)
@@ -114,7 +110,7 @@ struct DownloadItemView: View {
                     .vexsignMinimumTapTarget()
                 }
             }
-            
+
             DownloadPhaseBar(phase: model.phase, progress: model.phaseProgress)
 
             HStack {

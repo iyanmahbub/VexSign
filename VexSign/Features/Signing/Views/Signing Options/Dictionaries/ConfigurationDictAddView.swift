@@ -1,9 +1,5 @@
-//
 //  ConfigurationDictAddView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 20.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -13,7 +9,7 @@ import NimbleExtensions
 struct ConfigurationDictAddView: View {
     @EnvironmentObject var services: AppContainer
 	@Environment(\.dismiss) var dismiss
-	
+
 	@State private var _newKey = ""
 	@State private var _newValue = ""
 	@State private var _isLibraryPickerPresenting = false

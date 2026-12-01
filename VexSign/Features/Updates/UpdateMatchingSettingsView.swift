@@ -1,7 +1,5 @@
-//
 //  UpdateMatchingSettingsView.swift
-//  VexSign — App Update Tracking & Matching Settings
-//
+//  VexSign
 
 import SwiftUI
 import NimbleViews

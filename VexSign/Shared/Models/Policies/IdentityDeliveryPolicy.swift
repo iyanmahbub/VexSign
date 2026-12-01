@@ -1,16 +1,5 @@
-//
 //  IdentityDeliveryPolicy.swift
 //  VexSign
-//
-//  Who signs an app and where the signed app goes are two different decisions.
-//
-//  An Apple Account, an imported `.p12` pair and a managed certificate all produce
-//  installable output. None of them names a destination. In particular, a free Apple
-//  Account must not turn into a guest-container install merely because the host
-//  runtime is present on this device: the guest route is a separate, explicit choice.
-//
-//  Pure and Foundation-only so routing, presentation and tests share one rule.
-//
 
 import Foundation
 

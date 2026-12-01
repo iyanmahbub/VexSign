@@ -1,13 +1,5 @@
-//
 //  DocumentsBackupPolicyTests.swift
-//  VexSignTests
-//
-//  Documents is Files-visible (`UIFileSharingEnabled`), so everything the app writes
-//  there also rides into an iCloud/iTunes device backup unless it is flagged. The
-//  policy is: derived or diagnostic folders are excluded, user content is not. These
-//  tests pin both halves, because a one-line regression either bloats every backup
-//  with re-downloadable firmware or silently drops the user's own library.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

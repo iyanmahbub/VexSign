@@ -1,9 +1,5 @@
-//
 //  EmptyStateView.swift
 //  VexSign
-//
-//  One empty state, with the spacing, glyph size and announcement decided once.
-//
 
 import SwiftUI
 

@@ -1,12 +1,5 @@
-//
 //  NetworkReachabilityMonitor.swift
 //  VexSign
-//
-//  General reachability monitoring for callers that need to know whether the
-//  device is online, on an expensive path, or constrained. Download admission
-//  keeps its own monitor in DownloadPreferences; this is the injectable
-//  primitive for everything else. The caller owns the monitor and must call
-//  `stop()` when it is done.
 
 import Foundation
 import Network

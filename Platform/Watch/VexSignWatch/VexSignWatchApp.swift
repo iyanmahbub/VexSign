@@ -1,12 +1,5 @@
-//
 //  VexSignWatchApp.swift
-//  VexSignWatch
-//
-//  Apple Watch companion. It shows what the iPhone publishes over
-//  WatchConnectivity and can trigger four of the phone's own passes. It cannot
-//  sign or install anything — a watch has no certificate, no IPA storage and no
-//  `installd`, and this app does not pretend otherwise.
-//
+//  VexSign
 
 import SwiftUI
 import WatchKit

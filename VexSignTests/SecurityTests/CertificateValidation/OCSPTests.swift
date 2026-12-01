@@ -1,15 +1,5 @@
-//
 //  OCSPTests.swift
-//  VexSignTests
-//
-//  the revocation evidence VexSign can check itself.
-//
-//  The fixtures are built with the same DER writer the request uses, then parsed back. That proves
-//  the parser against the encoder — not against Apple's live responder, which no test here can
-//  reach. A parser tested only with a captured Apple response would break the day Apple adds a
-//  field; a parser tested against a structure this repo controls is at least held to the spec it
-//  claims to implement.
-//
+//  VexSign
 
 import Foundation
 import XCTest

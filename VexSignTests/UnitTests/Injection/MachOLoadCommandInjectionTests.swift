@@ -1,9 +1,5 @@
-//
 //  MachOLoadCommandInjectionTests.swift
-//  VexSignTests
-//
-//  Hand-built Mach-O fixtures. No imported executable is loaded or executed.
-//
+//  VexSign
 
 import Foundation
 import XCTest

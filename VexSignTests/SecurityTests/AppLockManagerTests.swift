@@ -1,13 +1,5 @@
-//
 //  AppLockManagerTests.swift
-//  VexSignTests
-//
-//  The vault decides what a locked or hidden app means. Its dependencies are all
-//  injected — `defaults`, the two-closure `VaultStorage`, and the `PolicyEvaluator`
-//  — so its state machine can be driven here without Keychain, biometrics or a
-//  running app. Until now nothing exercised it, and a regression in it either
-//  leaks a concealed app or locks the owner out.
-//
+//  VexSign
 
 import Security
 import XCTest

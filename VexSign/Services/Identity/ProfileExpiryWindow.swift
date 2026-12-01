@@ -1,3 +1,6 @@
+//  ProfileExpiryWindow.swift
+//  VexSign
+
 import Foundation
 
 /// Rolling 24-hour periods, independent of time zone and daylight-saving changes.

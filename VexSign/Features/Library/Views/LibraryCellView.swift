@@ -1,9 +1,5 @@
-//
 //  LibraryCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 11.04.2025.
-//
 
 import SwiftUI
 import NimbleExtensions
@@ -31,11 +27,11 @@ struct LibraryCellView: View {
 		let status = _status.status(for: app)
 		return (status.expiresAt ?? services.library.certificate(for: app)?.expiration)?.expirationInfo()
 	}
-	
+
 	var certRevoked: Bool {
 		services.library.certificate(for: app)?.revoked == true
 	}
-	
+
 	var app: AppInfoPresentable
 	/// Presented from the context menu; kept local so every cell owns its own explorer.
 	@State private var _explorerApp: AnyApp?
@@ -56,25 +52,25 @@ struct LibraryCellView: View {
     var isGridLayout = false
     @State private var confirmDelete = false
     @State private var _isReSigning = false
-	
+
 	// MARK: Selections
 	private var _isSelected: Bool {
         guard let id = app.workspaceIdentity else { return false }
         return selectedAppUUIDs.contains(id)
 	}
-	
+
 	private func _toggleSelection() {
         guard let id = app.workspaceIdentity else { return }
         NBHaptic.selection()
         if selectedAppUUIDs.contains(id) { selectedAppUUIDs.remove(id) }
         else { selectedAppUUIDs.insert(id) }
 	}
-	
+
 	// MARK: Body
 	var body: some View {
 		let isRegular = horizontalSizeClass != .compact
 		let isEditing = editMode?.wrappedValue == .active
-		
+
         Group {
             if isIconTile {
                 iconTile
@@ -97,15 +93,15 @@ struct LibraryCellView: View {
 				.accessibilityHint(Text(.localized("Adds this app to the current selection.")))
 				.accessibilityIdentifier(A11y.Library.selectionToggle)
 			}
-			
+
 			VexAppIconView(app: app, size: 48)
-			
+
 			NBTitleWithSubtitleView(
 				title: app.name ?? .localized("Unknown"),
 				subtitle: _desc,
 				linelimit: 2
 			)
-			
+
 			if !isEditing {
 				_appStoreBadge
 
@@ -271,7 +267,7 @@ struct LibraryCellView: View {
 			.fill(fill)
 			.appAnimation(.easeInOut(duration: 0.3), value: isHighlighted)
 	}
-	
+
 	/// What the device reports, when it reports anything.
 	///
 	/// Silent for `.unknown` *and* for a probe that could not answer, on purpose: the library
@@ -448,7 +444,7 @@ extension LibraryCellView {
             confirmDelete = true
         }
 	}
-	
+
 	@ViewBuilder
 	private func _contextActions(for app: AppInfoPresentable) -> some View {
 		Button(.localized("Get Info"), systemImage: "info.circle") {
@@ -488,7 +484,7 @@ extension LibraryCellView {
 			}
 		}
 	}
-	
+
 	@ViewBuilder
 	private func _contextActionsExtra(for app: AppInfoPresentable) -> some View {
         Button(.localized("SideStore & LiveContainer"), systemImage: "arrow.triangle.branch") {
@@ -568,7 +564,7 @@ extension LibraryCellView {
             }
 		}
 	}
-	
+
 	/// Installs a bundle that is already signed, after verifying it actually is.
 	private func _installWithoutSigning(_ app: AppInfoPresentable) {
 		do {

@@ -1,11 +1,5 @@
-//
 //  BoundedResponseFetchTests.swift
-//  VexSignTests
-//
-//  The helper exists for one property: a caller's cap is enforced while the body is
-//  arriving, not after it is all in memory. These tests are the only place that
-//  property is observed from outside — the seven call sites all sit on a network.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

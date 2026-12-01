@@ -1,10 +1,5 @@
-//
 //  LocalNetworkHost.swift
 //  VexSign
-//
-//  Kept in its own file because the tvOS and visionOS companion targets compile
-//  `CompanionClient` without the rest of the source-policy code.
-//
 
 import Foundation
 

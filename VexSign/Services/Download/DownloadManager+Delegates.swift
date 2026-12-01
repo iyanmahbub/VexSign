@@ -1,7 +1,5 @@
-//
 //  DownloadManager+Delegates.swift
 //  VexSign
-//
 
 import Foundation
 import Combine
@@ -28,7 +26,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 		}
 		completionHandler(safeRequest)
 	}
-	
+
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
 		guard let download = getDownloadTask(by: downloadTask) else { return }
 		defer { networkTransferFinished(download, task: downloadTask) }
@@ -58,7 +56,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			_cleanupFailedDownload(download)
 			return
 		}
-		
+
 		if isAppInBackground {
 			let activeDownloads = downloads.filter { $0.progress > 0 && $0.progress < 1.0 && $0.id != download.id }
 			if activeDownloads.isEmpty {
@@ -67,9 +65,9 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			}
 			}
 		}
-		
+
 		let customTempDir = FileManager.default.downloadStaging
-		
+
 		do {
 			try FileManager.default.createDirectoryIfNeeded(at: customTempDir)
 
@@ -107,7 +105,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
             _cleanupFailedDownload(download)
         }
 	}
-	
+
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
 		guard let download = getDownloadTask(by: downloadTask), download.importControl.isControllable else { return }
 		if TransferAcceptancePolicy.transferExceedsPackageLimit(
@@ -154,7 +152,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			}
 		}
 	}
-	
+
 	func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
 		guard
 			let error = error,
@@ -285,7 +283,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			}
 		}
 	}
-	
+
 	func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
 		DispatchQueue.main.async {
 			self.backgroundCompletionHandler?()
@@ -300,7 +298,7 @@ extension DownloadManager: UNUserNotificationCenterDelegate {
 	func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
 		completionHandler([.banner, .sound, .badge])
 	}
-	
+
 	func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
 		// The release banner belongs to the self-updater, not to a download; a tap opens the
 		// update sheet instead of doing nothing.

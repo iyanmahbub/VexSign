@@ -1,12 +1,5 @@
-//
 //  ShortcutsSettingsView.swift
 //  VexSign
-//
-//  Settings → Siri & Shortcuts. App Shortcuts register themselves with the
-//  system, so there is nothing to switch on here — this screen exists so the
-//  whole catalogue is discoverable in one place: what each action does, which
-//  ones answer to Siri, and where to build an automation.
-//
 
 import SwiftUI
 import NimbleViews

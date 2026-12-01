@@ -1,12 +1,5 @@
-//
 //  CertificateRevocationTests.swift
-//  VexSignTests
-//
-//  Covers the revocation cache that replaced the third-party certificate checker
-// : the OCSP-to-badge mapping, the freshness rule, the
-//  shape of what is persisted — which must never be key material — and the
-//  refusal to hand a p12 to the parked cloud-signing uploader.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign

@@ -1,9 +1,5 @@
-// MARK: - Explicit signing identity provenance
-//
-// Source is recorded at the exact point an integration obtains or imports an
-// identity. It is never guessed from a nickname, filename, folder, team name or
-// catalogue badge. Only public identifiers are persisted here; passwords,
-// tokens and key material never reach UserDefaults.
+//  SigningIdentityProvenance.swift
+//  VexSign
 
 import Foundation
 

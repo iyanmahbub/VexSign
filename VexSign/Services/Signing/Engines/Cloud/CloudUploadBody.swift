@@ -1,26 +1,5 @@
-//
 //  CloudUploadBody.swift
 //  VexSign
-//
-//  The request body `POST /api/upload` expects, built on disk instead of in memory.
-//
-//  Two things were wrong with the uploader that used this call site before:
-//
-//  1. It did not match the service it talks to. The contract
-//     (`Services/Cloud/openapi.json`) is
-//     `POST /api/upload?kind=ipa|p12|provision` with **exactly one** multipart file, and a
-//     `201 {id,kind,bytes,sha256}`. The app sent `kind` as a *form field* and decoded
-//     `{id,key,size}`, so a reachable cluster answered 400 to the request and the response would
-//     not have decoded even if it had not.
-//
-//  2. It read the whole archive into `Data` twice — once with `Data(contentsOf:)` and again into
-//     the concatenated body. The service accepts IPAs up to 2 GiB, so that was up to 4 GiB of
-//     resident memory for one upload.
-//
-//  The body is now written to a temporary file a chunk at a time and handed to
-//  `URLSession.upload(for:fromFile:)`, which streams it. Memory stays flat; the cost is one
-//  temporary copy of the archive on disk, removed as soon as the request ends.
-//
 
 import Foundation
 

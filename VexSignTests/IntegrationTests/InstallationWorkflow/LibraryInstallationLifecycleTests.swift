@@ -1,18 +1,5 @@
-//
 //  LibraryInstallationLifecycleTests.swift
-//  VexSignTests
-//
-//  Regression tests for a signed app reading "Not installed" while iOS was installing it.
-//
-//  The root cause was a missing state, not a wrong reading: `InstalledState` could only say
-//  installed / other version / not installed / unknown, so there was nothing to publish while an
-//  attempt was in flight. Every read that landed in that window published whatever the device
-//  happened to answer mid-install — and the window is exactly when the app returns to the
-//  foreground from iOS's install prompt, which forces a refresh of every visible row.
-//
-//  These tests drive `LibraryStatusStore` through the whole lifecycle with stubbed device
-//  evidence: no probe, no installer, no device.
-//
+//  VexSign
 
 import Foundation
 import NimbleExtensions

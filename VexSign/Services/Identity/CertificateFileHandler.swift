@@ -1,9 +1,5 @@
-//
 //  CertificateFileHandler.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 15.04.2025.
-//
 
 import Foundation
 import OSLog
@@ -16,13 +12,13 @@ final class CertificateFileHandler: NSObject {
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
     var certificateUUID: String { _uuid }
-	
+
 	private let _keyPassword: String?
 	private let _certNickname: String?
 	private let _isDefault: Bool
-	
+
 	private var _certPair: Certificate?
-	
+
 	init(
 		password: String? = nil,
 		nickname: String? = nil,
@@ -31,10 +27,10 @@ final class CertificateFileHandler: NSObject {
 		self._keyPassword = password
 		self._certNickname = nickname
 		self._isDefault = isDefault
-		
+
 		super.init()
 	}
-	
+
 	func stage(keyData: Data, provisionData: Data) async throws {
 		let destinationURL = try await _directory()
 
@@ -50,7 +46,7 @@ final class CertificateFileHandler: NSObject {
         try ProtectedCertificateFiles.protect(destinationURL)
         _certPair = CertificateReader(profileURL).decoded
 	}
-	
+
 	@MainActor
 	func addToDatabase() async throws {
 		guard let certificate = _certPair else { throw CertificateFileHandlerError.certNotValid }
@@ -89,7 +85,7 @@ final class CertificateFileHandler: NSObject {
 			)
 		}
 	}
-	
+
 	private func _directory() async throws -> URL {
 		_fileManager.certificates(_uuid)
 	}

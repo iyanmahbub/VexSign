@@ -1,9 +1,5 @@
-//
-//  DylibToggleView.swift
+//  SigningToggleCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 20.04.2025.
-//
 
 import SwiftUI
 import UIKit
@@ -71,7 +67,7 @@ struct SigningToggleCellView<T>: View {
 		opts[keyPath: arrayKeyPath].removeAll { $0 == title }
 		options = opts
 	}
-	
+
 	private func _addItem() {
 		guard var opts = options else { return }
 		if !opts[keyPath: arrayKeyPath].contains(title) {

@@ -1,9 +1,5 @@
-// MARK: - Debian tweak package inspection
-//
-// Reads the `ar` envelope, control metadata and data tree of a `.deb` without
-// executing scripts or binaries. Every parsed value is bounded and every
-// extracted path is checked before it reaches disk. The result is a report the
-// UI can show and the planner can consume; it never mutates an application.
+//  TweakPackageInspector.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

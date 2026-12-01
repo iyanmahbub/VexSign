@@ -1,9 +1,5 @@
-//
 //  BackgroundTaskManager.swift
 //  VexSign
-//
-//  Created by VexSign Team on 13.10.2025.
-//
 
 import Foundation
 import UIKit

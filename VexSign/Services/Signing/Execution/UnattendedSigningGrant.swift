@@ -1,24 +1,5 @@
-//
 //  UnattendedSigningGrant.swift
 //  VexSign
-//
-//  Permission for scheduled work to sign without the user present.
-//
-//  "Sign & queue" was a preference: set once, it let every later background pass sign with
-//  whatever certificate happened to be selected, forever. A grant is narrower on purpose:
-//
-//    * scope        — what the background may do (today: sign and queue found updates)
-//    * certificate  — the one certificate it may do it with
-//    * expiry       — at most `maximumLifetime`, after which it stops by itself
-//    * revocation   — the user can end it at any time; a revoked grant never revives
-//
-//  It holds no secret: an identifier, three dates and a scope. The certificate and its key
-//  stay where they were. Without an active grant a background pass still checks for updates
-//  and notifies; it does not sign.
-//
-//  This does not renew a free Apple ID profile. That is an account operation with its own
-//  approvals, and no scheduled task performs it.
-//
 
 import Foundation
 import NimbleExtensions

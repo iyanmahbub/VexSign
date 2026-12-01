@@ -1,13 +1,5 @@
-//
 //  VexSignIntents+Actions.swift
 //  VexSign
-//
-//  The parameterised half of the Shortcuts surface: everything in
-//  VexSignIntents.swift takes no arguments, these take an app, a repository or a
-//  destination. Same rule as the rest of the file — each intent is one call into
-//  a manager that already exists, so nothing here re-implements signing,
-//  downloading or refresh logic.
-//
 
 import Foundation
 import AppIntents

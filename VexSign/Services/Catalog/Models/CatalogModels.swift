@@ -1,8 +1,5 @@
-// MARK: - Unified application-source catalog models
-//
-// Value types only. They are persisted through `EcosystemDatabase` and are the
-// single representation used by the catalog parsers, cache, search, download
-// resolution and update detection. Nothing here performs I/O or networking.
+//  CatalogModels.swift
+//  VexSign
 
 import Foundation
 import NimbleExtensions

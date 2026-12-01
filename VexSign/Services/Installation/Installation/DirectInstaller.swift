@@ -1,17 +1,5 @@
-//
 //  DirectInstaller.swift
 //  VexSign
-//
-//  Installs a bundle that is already signed — an IPA from another tool, a
-//  distribution server, or a previous VexSign export — without running it through
-//  Zsign again. Re-signing an already-signed app with a different identity breaks
-//  its keychain access groups and app groups, so "install as-is" is the correct
-//  path for those.
-//
-//  The bundle is verified first: `_CodeSignature` plus a code signature load
-//  command on the main executable. installd makes the final call; this check only
-//  stops the obviously-unsigned cases before a two-minute OTA dance.
-//
 
 import Foundation
 import NimbleExtensions

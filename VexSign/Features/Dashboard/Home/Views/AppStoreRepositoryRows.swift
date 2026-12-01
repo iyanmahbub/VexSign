@@ -1,12 +1,5 @@
-//
 //  AppStoreRepositoryRows.swift
 //  VexSign
-//
-//  the repository row and its icons used to live at the bottom of `AppStoreView.swift`,
-//  a 1,567-line file. They are self-contained views — an `AltSource`, an optional `ASRepository`
-//  and nothing from the parent's state — so they moved here unchanged apart from visibility.
-//  Splitting is mechanical on purpose: the behaviour is identical, the diff is a move.
-//
 
 import SwiftUI
 import NimbleViews

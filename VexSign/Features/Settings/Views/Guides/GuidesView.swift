@@ -1,10 +1,5 @@
-//
 //  GuidesView.swift
 //  VexSign
-//
-//  Independent iOS/iPadOS step-by-step guides explaining VexSign's
-//  signing, installation, and troubleshooting workflows.
-//
 
 import SwiftUI
 import NimbleViews

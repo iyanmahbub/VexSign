@@ -1,7 +1,5 @@
-//
 //  Download.swift
 //  VexSign
-//
 
 import Foundation
 import Combine
@@ -65,7 +63,7 @@ class Download: Identifiable, @unchecked Sendable {
 	var task: URLSessionDownloadTask?
 	var resumeData: Data?
 	var pendingFileURL: URL?
-	
+
 	let id: String
 	let url: URL
 	let fileName: String

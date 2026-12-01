@@ -1,12 +1,5 @@
-//
 //  SigningProfileStore.swift
 //  VexSign
-//
-//  "Sign it again exactly like that": a persisted snapshot of the full signing
-//  options plus the chosen certificate, keyed by bundle identifier. Update All
-//  and "Re-sign with last settings" both read from here, so an app is updated
-//  with the identity it was first signed with instead of re-picking everything.
-//
 
 import Foundation
 import OSLog

@@ -1,9 +1,5 @@
-//
-//  CertificateCellView.swift
+//  CertificatesCellView.swift
 //  VexSign
-//
-//  Created by VexSign Contributors on 16.04.2025.
-//
 
 import SwiftUI
 import NimbleViews
@@ -29,19 +25,19 @@ struct CertificatesCellView: View {
 		VStack(spacing: 6) {
 			let title = {
 				var title = cert.nickname ?? data?.Name ?? .localized("Unknown")
-				
+
 				if let getTaskAllow = data?.Entitlements?["get-task-allow"]?.value as? Bool, getTaskAllow == true {
 					title = "🐞 \(title)"
 				}
-				
+
 				return title
 			}()
-			
+
 			NBTitleWithSubtitleView(
 				title: title,
 				subtitle: data?.AppIDName ?? .localized("Unknown")
 			)
-			
+
 			_certInfoPill(data: cert)
 		}
 		.frame(height: 80)
@@ -71,7 +67,7 @@ extension CertificatesCellView {
 			}
 		}
 	}
-	
+
 	private func _buildPills(from cert: CertificateRecord) -> [NBPillItem] {
 		var pills: [NBPillItem] = []
 		// Expiry, the revocation record and the age of the last check, weighed together: a
@@ -117,7 +113,7 @@ extension CertificatesCellView {
 				color: _compatibilityColor(for: verdict)
 			))
 		}
-		
+
 		return pills
 	}
 

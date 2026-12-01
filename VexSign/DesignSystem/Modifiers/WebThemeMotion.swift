@@ -1,15 +1,5 @@
-//
 //  WebThemeMotion.swift
 //  VexSign
-//
-//  Small native motion treatment for the optional Flare presentation.
-//  It uses no website JavaScript or assets and respects Reduce Motion plus the
-//  existing Flare Touch Animations preference.
-//
-//  The modifier observes the shared `AppearanceStore` (injected through the
-//  environment at the app root) so a theme switch updates it immediately
-//  without re-reading UserDefaults from every view.
-//
 
 import SwiftUI
 

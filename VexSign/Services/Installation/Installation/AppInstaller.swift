@@ -1,9 +1,5 @@
-//
 //  AppInstaller.swift
 //  VexSign
-//
-//  Created by VexSign Team
-//
 
 import Combine
 import Foundation

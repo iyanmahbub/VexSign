@@ -1,3 +1,6 @@
+//  SigningWorkspaceModel.swift
+//  VexSign
+
 import Foundation
 import UIKit
 import NimbleExtensions

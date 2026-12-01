@@ -1,9 +1,5 @@
-//
 //  VexIconCellView.swift
-//  NimbleKit
-//
-//  Created by VexSign Contributors on 3.05.2025.
-//
+//  VexSign
 
 import SwiftUI
 import NukeUI
@@ -16,7 +12,7 @@ struct VexIconCellView: View {
 	var iconUrl: URL?
 	var size: CGFloat = 56
 	var isCircle: Bool = false
-	
+
 	// MARK: Body
 	var body: some View {
 		HStack(spacing: 18) {
@@ -31,7 +27,7 @@ struct VexIconCellView: View {
 			} else {
 				standardIcon
 			}
-			
+
 			NBTitleWithSubtitleView(
 				title: title,
 				subtitle: subtitle,
@@ -39,7 +35,7 @@ struct VexIconCellView: View {
 			)
 		}
 	}
-	
+
 	var standardIcon: some View {
 		Image("App_Unknown")
 			.appIconStyle(size: size, isCircle: isCircle)

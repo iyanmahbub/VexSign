@@ -1,18 +1,5 @@
-//
 //  DownloadIntegrity.swift
 //  VexSign
-//
-//  Checks a downloaded package against what its source declared.
-//
-//  AltStore repositories publish a byte count per app (`ASRepository.App.size`) and, increasingly,
-//  a hash; VexSign downloaded whatever arrived, computed a SHA-256 for the log, and imported it.
-//  A truncated download then failed three steps later — inside the unarchiver — with a message that
-//  said nothing about the download.
-//
-//  This file is pure: it reads the file once, compares what the source promised, and says which
-//  promise was broken. Nothing here decides what to do about it; `DownloadManager` does that, and
-//  the user can override a mismatch explicitly, once.
-//
 
 import Foundation
 import AltSourceKit

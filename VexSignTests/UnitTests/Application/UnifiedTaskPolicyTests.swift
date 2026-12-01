@@ -1,13 +1,5 @@
-//
 //  UnifiedTaskPolicyTests.swift
-//  VexSignTests
-//
-//  The center's transition authority was already enforced by `UnifiedTask.move(to:)`. These
-//  tests cover the three rules that were implicit before: progress never rewinds inside a stage,
-//  a retry is only offered for a stopped task, and one operation does not become two tasks.
-//
-//  Everything here is a pure function or a value object — no center, no journal, no main actor.
-//
+//  VexSign
 
 import XCTest
 import NimbleExtensions

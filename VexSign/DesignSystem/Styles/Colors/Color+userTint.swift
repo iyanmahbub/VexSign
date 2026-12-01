@@ -1,8 +1,5 @@
-//
 //  Color+userTint.swift
-//  VexSign — single source of truth for tint & app palette
-//  Keeps light/dark contrast safe and all surfaces organized.
-//
+//  VexSign
 
 import SwiftUI
 import AltSourceKit

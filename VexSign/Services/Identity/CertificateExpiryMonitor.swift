@@ -1,12 +1,5 @@
-//
 //  CertificateExpiryMonitor.swift
 //  VexSign
-//
-//  Runs on launch while "Expiry Reminders" is enabled. Imported certificates are
-//  warned about at their actual expiry, or immediately on revocation; there is no
-//  weekly refresh job for them. A reminder is posted the first time a certificate
-//  reaches a warning level, and again only if it later becomes more urgent.
-//
 
 import Foundation
 import CoreData

@@ -1,11 +1,5 @@
-//
 //  DeviceTaskReservationTests.swift
-//  VexSignTests
-//
-//  Device operations serialize on a subject before a task is created. Without the
-//  reservation, two main-actor callers could both observe "no task yet", adopt the
-//  same queued task and each submit the same install to iOS.
-//
+//  VexSign
 
 import XCTest
 @testable import VexSign
