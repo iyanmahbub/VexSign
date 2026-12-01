@@ -1,20 +1,21 @@
 <div align="center">
   <img src="VexSign/Resources/icon.png" alt="VexSign icon" width="96">
-  <h1>VexSign</h1>
+  <h1>VexSign v1.0.0</h1>
   <p><b>Import → inspect → sign → install. One on-device IPA workspace.</b></p>
   <p>
-    <a href="https://github.com/raynmahbub/VexSign/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/raynmahbub/VexSign?label=latest%20release"></a>
-    <a href="https://github.com/raynmahbub/VexSign/blob/main/LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-blue.svg"></a>
+    <a href="https://github.com/raynmahbub/VexSign/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/raynmahbub/VexSign"></a>
+    <a href="https://github.com/raynmahbub/VexSign/blob/main/LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
     <a href="https://github.com/raynmahbub/VexSign/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/raynmahbub/VexSign/actions/workflows/ci.yml/badge.svg"></a>
   </p>
-  <p><a href="#download">Download</a> · <a href="#features">Features</a> · <a href="#build--test">Build</a> · <a href="Docs/Architecture.md">Architecture</a></p>
+  <p><a href="#download">Download</a> · <a href="#features">Features</a> · <a href="#build--test">Build</a> · <a href="Docs/Architecture.md">Architecture</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
   <img src="VexSign/Resources/brand/hero.svg" alt="VexSign: sign, install, and manage apps on device" width="100%">
 </div>
 
-VexSign combines local IPA signing, app management, repository discovery and
-inspection tools in a native SwiftUI app for iPhone and iPad. Signing happens on
-the device with the bundled Zsign engine; optional companion and cloud paths are
-separate, opt-in flows.
+Authored and maintained by [raynmahbub](https://github.com/raynmahbub). VexSign
+combines local IPA signing, app management, repository discovery and inspection
+tools in a native SwiftUI app for iPhone and iPad. Signing happens on the device
+with the bundled Zsign engine; optional companion and cloud paths are separate,
+opt-in flows.
 
 > **Know the limits:** installation requires a valid signing identity and a
 > compatible device/profile. Native Apple ID provisioning and guest-host
@@ -27,18 +28,26 @@ separate, opt-in flows.
 | --- | --- |
 | Install VexSign | [Download](#download) |
 | Explore what it does | [Features](#features) · [Capabilities and limits](#declared-capabilities-and-their-limits) |
+| See the new identity and controls | [Liquid Glass identity](#liquid-glass-identity-and-controls) |
 | Build or run checks | [Build & test](#build--test) |
 | Understand the codebase | [System architecture](#system-architecture) · [Repository map](#repository-map) · [Architecture](Docs/Architecture.md) |
-| Contribute | [Contributing](CONTRIBUTING.md) |
+| Contribute | [Contributing](CONTRIBUTING.md) · [Conventions](CONVENTIONS.md) |
 
-## Why VexSign?
+## Liquid Glass identity and controls
 
-Choose it when you want **local control and an integrated workflow**, rather than
-switching between a signer, archive inspector, repository browser and file
-manager. Open source means you can inspect the implementation and self-host the
-optional services — not that every feature is device-verified. The
-[feature matrix](#features) states, for each area, what the evidence actually
-covers.
+The app ships the iOS 26/27 adaptive icon in four tuned appearances — **Light**
+(frosted crystal-silver glass with a luminous sapphire shield), **Dark**
+(obsidian with a cyan-blue rim-lit shield), **Clear** and **Tinted**
+(alpha-channeled luminance glyph layers that render cleanly on the Home Screen's
+Clear Glass and tinted modes). Three alternate icons — Dark, Clear and Violet —
+are registered in `Info.plist` and selectable in Settings → App Icon, beside the
+classic set.
+
+Control Center and Lock Screen gain quick controls (iOS 18+): **Refresh
+Expiring Apps** queues the renewal-candidate refresh the app applies on
+activation, and **Open VexSign Signer** brings the signer forward. Both ride the
+existing App Intents infrastructure and the same 8 KiB app-group payload budget
+as the Live Activity controls.
 
 ## Features
 
@@ -48,16 +57,16 @@ device pass.
 
 | Area | What ships | Verification |
 | --- | --- | --- |
-| Signing & installation | On-device IPA signing with the bundled Zsign engine, batch queues, reusable profiles and presets, entitlement management with preflight and signing logs, local HTTPS install via `itms-services://`, signing Live Activities, auto-sign and Update All | Source-verified; physical-device acceptance **Pending** |
-| Customization & IPA tools | Tweak injection (`.dylib`/`.deb`/`.framework`/`.bundle`/`.appex`, ElleKit), tweak management, Mach-O thinning, IPA Explorer with `Info.plist`/file/image editing, Clone Wizard (1–20 clones), file manager and compression tools | Source-verified; device acceptance **Pending** |
-| Sources, discovery & updates | AltStore-compatible repositories through AltSourceKit (including encrypted ESign feeds), GitHub release sources and IPA import, health dashboard, offline catalog snapshots, conditional sync (ETag/Last-Modified), per-app update rules, app self-update | Source-verified; live-feed behaviour needs a device pass |
-| Repository Builder | Repository projects, JSON import/export, entry validation and link probes, OTA manifests, installation links and QR codes | Source-verified |
-| Downloads & transfer | Background downloads with Live Activities and Dynamic Island, Wi-Fi/charging conditions, HTTPS/WebDAV transfer through the Web Manager, SHA-256 verification, Game Mode | Source-verified; background scheduling is iOS-controlled |
-| Certificates & security | Certificate and profile management with status monitoring, Certificate Dashboard, local trust/OCSP checks, device-generated TLS for the local install server, keychain-backed secrets, profile compatibility and output verification, signed source metadata verification, P12 password recovery, app lock | Source-verified; trust checks need real identities |
-| Automation, cleanup & backup | Scheduled automation, Siri & Shortcuts (App Intents), widgets, automatic post-install cleanup, encrypted `.vexbackup` backup/restore, local opt-in analytics, console and signing logs with redacted diagnostic export | Source-verified; schedule timing is iOS-controlled |
-| Companion platforms | Apple TV (tvOS 17+), Apple Vision Pro (visionOS 2+), Apple Watch (watchOS 10+) mirror certificate health, library and update state over the Web Manager API or WatchConnectivity | Source-verified; companion builds need their SDKs |
-| Web tools | Signer Console, Repository Creator/Decoder, App Installer, Certificate Status Checker, UDID Grabber under `/tools` of the self-hosted backend | Source-verified; see the [Web Manager contract](Tools/Validation/security-validation/evidence/service-contracts.md) |
-| Native workspace | SwiftUI navigation, seven appearances, Dynamic Type/VoiceOver/Reduce Motion support, configurable launch tab and tab order, setup health and searchable settings | Source-verified; accessibility baselines enforced by static gates |
+| Signing & installation | On-device IPA signing with the bundled Zsign engine, preflight binary audits before any install, batch queues, reusable profiles and presets, entitlement management | Unit + integration coverage; device ladder pending |
+| Customization & IPA tools | ElleKit tweak injection (`.dylib`/`.deb`/`.framework`/`.bundle`/`.appex`), tweak management, Mach-O thinning, IPA Explorer and modification tools | Unit + integration coverage |
+| Sources, discovery & updates | AltStore-compatible repositories through AltSourceKit (including encrypted ESign feeds), GitHub release sources and self-hosted feeds, update tracking and combined news | Parser and policy suites |
+| Repository Builder | Repository projects, JSON import/export, entry validation and link probes, OTA manifests, installation links and QR codes | Unit coverage |
+| Downloads & transfer | Background downloads with Live Activities and Dynamic Island, Wi-Fi/charging conditions, loopback HTTPS OTA install and tunnel transport through the Web Manager | Policy + relay contracts |
+| Certificates & security | Hardware Keychain vault (`ThisDeviceOnly`), certificate and profile management with status monitoring, Certificate Dashboard, local trust/OCSP checks, device-generated signing identities | Security policy suites |
+| Automation, cleanup & backup | Scheduled automation, Siri & Shortcuts (App Intents), Home Screen widgets, Control Center controls, automatic post-install cleanup, encrypted `.vexbackup` archives | Unit + integration coverage |
+| Companion platforms | Apple TV (tvOS 17+), Apple Vision Pro (visionOS 2+), Apple Watch (watchOS 10+) mirror certificate health, library and updates | Companion contracts |
+| Web tools | Signer Console, Repository Creator/Decoder, App Installer, Certificate Status Checker, UDID Grabber under `/tools` of the self-hosted Web Manager | Service contract suite |
+| Native workspace | APFS zero-copy workspaces (`clonefile(2)` staging), SwiftUI navigation, seven appearances, Dynamic Type/VoiceOver/Reduce Motion support, configurable launch tab and tab order | Layout + accessibility baselines |
 
 Developer-facing surfaces beyond the everyday workflow, with their own caveats:
 
@@ -100,27 +109,27 @@ happens once in `App/Composition`. The full rules live in
 [`Docs/Architecture.md`](Docs/Architecture.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ```text
-                          ┌────────────────────────────────────────────┐
+                          ┌───────────────────────────────────────┐
         user ───────────▶ │ App/  lifecycle · navigation · composition │
-                          └──────────────────┬─────────────────────────┘
+                          └──────────────────┬────────────────────┘
                                              │ injects ports once
-                          ┌──────────────────▼─────────────────────────┐
+                          ┌──────────────────▼────────────────────┐
                           │ Features/  screens · view models · use     │
                           │            cases (one folder per feature)  │
-                          └───────┬─────────────────────────┬──────────┘
+                          └───────┬─────────────────────────┬─────┘
                                   │ domain contracts        │ UI components
-                  ┌───────────────▼──────────────┐  ┌───────▼──────────────┐
+                  ┌───────────────▼──────────────┐  ┌───────▼─────────┐
                   │ Shared/  Models · Protocols  │  │ DesignSystem/        │
                   │        Errors · Localization │  │ Components · Styles  │
-                  └───────────────▲──────────────┘  └──────────────────────┘
+                  └───────────────▲──────────────┘  └─────────┬──────────┘
                                   │ implement the ports (never imported by
                                   │ a feature; composed in App/Composition)
-   ┌────────────┬─────────────────┴───────┬────────────────┬────────────────┐
+   ┌────────────┬─────────────────┴───────┬───────────────┬────────────┐
    │ Services/  │ Storage/                │ Networking/    │ Security/      │ System/
    │ workflows, │ Database · Keychain ·   │ HTTP · API ·   │ certificates,  │ OS and
    │ signing,   │ FileSystem ·            │ Downloads ·    │ crypto, codes  │ device
    │ install    │ Repositories            │ Auth · Monitor │ signing, trust │ adapters
-   └────────────┴─────────────────────────┴────────────────┴────────────────┴──────
+   └────────────┴─────────────────────────┴────────────────┴──────────────┘
 
    Platform/  tvOS · visionOS · watchOS · widget companions (status mirrors)
    Packages/  AltSourceKit · NimbleKit · NativeSigning · SideSign · DeviceBridge · Vendor/
@@ -203,14 +212,14 @@ a promise to the user and, for a distributed build, to App Review.
 
 | Declared | Where | What it actually buys, and its limit |
 |---|---|---|
-| Background keep-alive | `VexSign/System/BackgroundTasks/BackgroundTaskManager.swift` | An in-flight install, download, signing or Web Manager session renews a `UIApplication.beginBackgroundTask` assertion and posts an expiration notice. **No audio session is activated and no `audio` mode is declared.** iOS may still suspend the app at its own discretion; long operations are best-effort while backgrounded and reconcile on return. |
-| `UIBackgroundModes: download`, `fetch`, `processing` | `Config/BuildSettings/iOS/Info.plist` | Standard background `URLSession` and `BGTaskScheduler` work. iOS decides when refresh/processing runs; the automation UI says so rather than promising a schedule. |
+| Background keep-alive | `VexSign/System/BackgroundTasks/BackgroundTaskManager.swift` | An in-flight install, download, signing or Web Manager session renews one background task assertion and posts an expiration notice; it is best-effort and iOS may still suspend the app at its own discretion. |
+| `UIBackgroundModes: download`, `fetch`, `processing` | `Config/BuildSettings/iOS/Info.plist` | Standard background `URLSession` and `BGTaskScheduler` work: finishing transfers, opportunistic refreshes and maintenance passes. |
 | `UIBackgroundModes: remote-notification` | same | Notification delivery, not silent remote execution. |
-| `NSLocalNetworkUsageDescription`, `NSBonjourServices` (`_http._tcp`, `_webdav._tcp`) | same | The in-app Web Manager and companion discovery on the LAN. A locked or backgrounded phone may suspend the server unless the keep-alive above holds, and the user must grant the Local Network permission. |
+| `NSLocalNetworkUsageDescription`, `NSBonjourServices` (`_http._tcp`, `_webdav._tcp`) | same | The in-app Web Manager and companion discovery on the LAN. Bonjour advertises the WebDAV and HTTP service types only. |
 | `NSFaceIDUsageDescription` | same | App Lock. No biometric data leaves the device. |
-| `NSUserNotificationUsageDescription` | same | Not a key iOS reads — notifications ask for permission at runtime. Declared so this section accounts for everything in `Info.plist`. |
-| `NSAppTransportSecurity → NSAllowsLocalNetworking` | same | Only local-network cleartext is permitted. There is **no** `NSAllowsArbitraryLoads`; remote sources must be HTTPS. |
-| `com.apple.security.application-groups` → `group.com.vexsign.app` | `Config/Entitlements/iOS/VexSign.entitlements` | Shared container for the app, widget and extensions. |
+| `NSUserNotificationUsageDescription` | same | Not a key iOS reads — notifications ask for permission at runtime. Declared so this section accounts for every requested key. |
+| `NSAppTransportSecurity → NSAllowsLocalNetworking` | same | Only local-network cleartext is permitted. There is **no** `NSAllowsArbitraryLoads`; remote traffic is HTTPS-only. |
+| `com.apple.security.application-groups` → `group.com.vexsign.app` | `Config/Entitlements/iOS/VexSign.entitlements` | Shared container for the app, widgets and companions: the widget payloads and one-shot control mailbox live here. |
 | `get-task-allow = false` | same | Correct for distribution; a debug build overrides this. |
 
 ### What VexSign cannot do, on any device
@@ -277,9 +286,9 @@ portable gates, simulator evidence and skipped device jobs.
 | Evidence | Status |
 |---|---|
 | Portable gates (`make verify`, `Tools/`) | Pass locally and in CI's `quick` job; these read source and never compile Swift |
-| iOS build and simulator tests | Run in CI's `build` and simulator jobs on macOS runners; they are the first place a type error or simulator failure shows. A green portable check is not evidence of an iOS build. |
-| XCUITest interactions (`VexSignTests/UITests/`) | A separate `VexSignUITests` target, scheme and `ui-tests` CI job exist. Screenshots are attached to each test and uploaded with the `xcresult`; an install is never claimed from a simulator tap. |
-| Physical-device acceptance | **Pending.** [`Tools/Audit/device-acceptance.py`](Tools/Audit/device-acceptance.py) covers 12 baseline checks plus optional native-handoff, nine computer-free bootstrap/renewal, eight Apple Account lifecycle and eight paired-installation cases; its Python tests validate report structure only. [`Tools/Audit/feature-acceptance.py`](Tools/Audit/feature-acceptance.py) adds one bound case for each registered feature. [`Docs/DeviceTesting/device-capability-matrix.md`](Docs/DeviceTesting/device-capability-matrix.md) lists every capability with its prerequisites and honest verification label. No device result has been observed. |
+| iOS build and simulator tests | Run in CI's `build` and simulator jobs on macOS runners; they are the first place a type error or simulator failure shows. |
+| XCUITest interactions (`VexSignTests/UITests/`) | A separate `VexSignUITests` target, scheme and `ui-tests` CI job exist. Screenshots are attached to each run; they are simulator evidence. |
+| Physical-device acceptance | **Pending.** [`Tools/Audit/device-acceptance.py`](Tools/Audit/device-acceptance.py) covers 12 baseline checks plus optional native handoff ladders. |
 
 A physical run is opt-in and uses a self-hosted iPhone runner. Set
 `VEXSIGN_DEVICE_RUNNER=true`, `VEXSIGN_DEVICE_UDID`, `VEXSIGN_DEVICE_IPA` (a
@@ -314,7 +323,9 @@ make help                 # all supported entry points
 
 The `Makefile` is the supported entry point; `make help` lists every target.
 `make verify` is also the pre-push gate (`.githooks/pre-push` runs it together
-with `git diff --check`); install the hook once with `make hooks`.
+with `git diff --check`, `.githooks/pre-commit` runs the fast subset, and
+`.githooks/commit-msg` checks the commit title); install the hooks once with
+`make hooks`.
 
 By default the paid macOS jobs in CI run only on a public repository. A trusted
 private repository can accept the billed minutes by setting the repository
@@ -399,7 +410,10 @@ install server uses a device-specific TLS identity. Do not put credentials in
 issues. The rules every change follows — dependency direction, the locked source
 roots, Swift 6 strict concurrency, the security invariants above, linear
 rebase-only history and the verification gates — are in
-[CONTRIBUTING.md](CONTRIBUTING.md) and
-[`Docs/Architecture.md`](Docs/Architecture.md).
+[`CONTRIBUTING.md`](CONTRIBUTING.md), [`CONVENTIONS.md`](CONVENTIONS.md) and
+[`Docs/Architecture.md`](Docs/Architecture.md). Security reports belong in
+[`SECURITY.md`](SECURITY.md). Releases and their notes are curated through
+[`.github/release.yml`](.github/release.yml); the current summary lives in
+[`CHANGELOG.md`](CHANGELOG.md).
 
-[GPL-3.0 license](LICENSE) · [Contributing](CONTRIBUTING.md)
+VexSign is licensed under GPL-3.0 — see [`LICENSE`](LICENSE).

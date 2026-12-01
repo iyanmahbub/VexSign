@@ -1,0 +1,23 @@
+#!/bin/sh
+# Commit gate: the fast subset of the portable checks, before anything enters
+# history. `pre-push` runs the full suite; this one stays quick enough to sit
+# in front of every commit.
+#
+# Checks:
+#   - `git diff --check` — whitespace errors and conflict markers in the change;
+#   - `quick_check.py --root .` — merge markers, resource parsing, duplicate
+#     types and file names, project sanity (seconds, no Xcode).
+#
+# Skip deliberately with `git commit --no-verify`.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+if ! command -v python3 >/dev/null 2>&1; then
+	echo "pre-commit: python3 not found; skipping the fast gates (pre-push runs the full gate)"
+	exit 0
+fi
+
+echo "pre-commit · git diff --check + quick_check"
+git diff --check
+python3 .github/scripts/quick_check.py --root . >/dev/null
+echo "pre-commit · clean"

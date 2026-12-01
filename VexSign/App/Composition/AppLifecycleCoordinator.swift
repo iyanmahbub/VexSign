@@ -17,8 +17,26 @@ enum AppLifecycleCoordinator {
             SourceCatalogStore.shared.resetLoadingState()
             LibraryStatusStore.shared.refreshKnown()
             InstallQueue.shared.reconcileOnForeground()
+            await applyWidgetControlCommands()
         }
         AppLockManager.shared.authenticateIfNeeded()
+    }
+
+    /// Applies one-shot commands written by the Control Center and Lock Screen
+    /// controls in the widget extension (`VexSignControlWidget`). The commands
+    /// route into the existing flows: the renewal-candidate refresh that
+    /// `ReviewAccountRefreshIntent` drives, and the tab selection behind
+    /// `OpenVexSignIntent`. Unknown commands are dropped, never logged.
+    private static func applyWidgetControlCommands() async {
+        guard let command = WidgetStatusPayload.consumeControl() else { return }
+        switch command {
+        case "refresh-expiring":
+            await NativeSigningManager.shared.refreshRenewalCandidates()
+        case "open-signer":
+            TabSelectionObserver.shared.selectedTab = .home
+        default:
+            break
+        }
     }
 
     static func launch() async {

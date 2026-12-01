@@ -1,0 +1,29 @@
+# Release notes configuration for GitHub-generated release notes.
+# Categories follow the update note structure used on ColorOS builds; the same
+# headings appear in CHANGELOG.md and on the product site.
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: ⚡ Smoothness & Performance
+      labels:
+        - performance
+    - title: 🎨 Design & Interactions
+      labels:
+        - design
+        - ui
+    - title: 🔐 Security & Privacy
+      labels:
+        - security
+    - title: 🔗 Connectivity & Transfers
+      labels:
+        - networking
+        - transfers
+    - title: 🛠 System Stability
+      labels:
+        - stability
+        - bug
+    - title: Other Changes
+      labels:
+        - "*"

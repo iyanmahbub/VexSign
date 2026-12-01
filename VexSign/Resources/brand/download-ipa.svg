@@ -1,15 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="54" viewBox="0 0 200 54" role="img" aria-label="Download IPA">
   <defs>
-    <linearGradient id="dlbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#312e81"/>
-      <stop offset="1" stop-color="#1e1b4b"/>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2A44"/>
+      <stop offset="1" stop-color="#101A2C"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5FE3FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#2E7BFF" stop-opacity="0.55"/>
     </linearGradient>
   </defs>
-  <rect width="200" height="54" rx="12" fill="url(#dlbg)" stroke="#22d3ee" stroke-opacity="0.45"/>
-  <g transform="translate(16 13)">
-    <path d="M0 8 11 2l11 6v12L11 26 0 20V8z" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M0 8l11 6 11-6M11 14v12" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M6 29h10" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="1" y="1" width="198" height="52" rx="14" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.6"/>
+  <g stroke="#8FD8FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M36 17 v13"/>
+    <path d="M29 25 l7 7 7 -7"/>
+    <path d="M27 37 h18"/>
   </g>
-  <text x="48" y="33" fill="#e2e8f0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="600">Download IPA</text>
+  <text x="66" y="34" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="18" font-weight="600" fill="#EAF2FF">Download IPA</text>
 </svg>

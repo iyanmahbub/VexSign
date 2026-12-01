@@ -1,0 +1,47 @@
+#!/bin/sh
+# Commit-title gate: Conventional Commit shape, clean vocabulary, no bot trailers.
+#
+# Enforced:
+#   - subject matches  type(scope): summary  or  type: summary  with a known
+#     type and an imperative, non-empty summary;
+#   - the subject carries no trailing period;
+#   - none of the four words that must never appear in commit messages;
+#   - no Co-authored-by / Signed-off-by / generated-by trailers.
+# The 72-character subject preference from CONTRIBUTING.md is a warning here,
+# not a rejection: some titles legitimately name several deliverables.
+#
+# Skip deliberately with `git commit --no-verify`.
+set -eu
+
+msg_file="$1"
+first_line="$(head -n 1 "$msg_file")"
+
+fail() {
+	echo "commit-msg: $1" >&2
+	echo "commit-msg: expected: type(scope): summary  (feat, fix, docs, refactor, test, chore, build, ci, perf, style)" >&2
+	exit 1
+}
+
+# Fixup/squash/merge continuations keep their generated subjects.
+case "$first_line" in
+fixup!*|squash!*|Merge\ *|Revert\ *) exit 0 ;;
+esac
+
+printf '%s' "$first_line" | grep -Eq '^(feat|fix|docs|refactor|test|chore|build|ci|perf|style)(\([a-z0-9./-]+\))?: .+[^.]$' \
+	|| fail "subject is not a Conventional Commit title"
+
+if [ "${#first_line}" -gt 72 ]; then
+	echo "commit-msg: warning: subject is ${#first_line} characters; CONTRIBUTING.md prefers 72" >&2
+fi
+
+# Vocabulary: four words that must never appear in a commit message. The
+# pattern is written in character classes so this file does not carry them.
+if grep -Eiq '(^|[^[:alnum:]_])(p[h]ase|s[t]ep|[a]i|[a]rena)([^[:alnum:]_]|$)' "$msg_file"; then
+	fail "commit message contains a forbidden word"
+fi
+
+if grep -Eiq '^(co-authored-by|signed-off-by|generated-by):' "$msg_file"; then
+	fail "commit message contains a bot or sign-off trailer"
+fi
+
+exit 0

@@ -11,7 +11,7 @@ git clone https://github.com/raynmahbub/VexSign.git
 cd VexSign
 make bootstrap   # validate environment, resolve packages
 make verify      # portable checks; no Xcode required
-make hooks       # opt in to the pre-push gate
+make hooks       # install the commit-msg, pre-commit and pre-push hooks
 ```
 
 `Makefile` is the supported entry point; `make help` lists every target. Use
@@ -27,8 +27,10 @@ Nothing is committed while a gate is red.
    `Tools/Validation/repository-validation/check_project_wiring.py`, the
    architecture-boundary suites and the security-policy suites. It also runs
    `git diff --check`-clean expectations for whitespace; run
-   `git diff --check` before every push. The `.githooks/pre-push` hook runs both
-   when installed via `make hooks`.
+   `git diff --check` before every push. The installed hooks enforce the loop:
+   `.githooks/pre-commit` runs the fast gates, `.githooks/commit-msg` checks the
+   commit title, and `.githooks/pre-push` runs `make verify` together with
+   `git diff --check` (`make hooks` installs them all).
 3. `swiftformat --lint .` when installed; `swiftlint --strict` when installed.
    An absent tool is skipped, never bypassed by editing its configuration.
 4. `make test` when Xcode and a simulator are available. On a host without
@@ -166,3 +168,14 @@ Before replacing an existing file, read it end to end and account for:
 
 A rewrite that silently drops an availability floor or a target membership is a
 regression even when the new code is better.
+
+## Related documents
+
+- [`CONVENTIONS.md`](CONVENTIONS.md) — the distilled day-to-day rules.
+- [`Docs/Architecture.md`](Docs/Architecture.md) — dependency rules, invariants
+  and the verification gates in detail.
+- [`SECURITY.md`](SECURITY.md) — vulnerability reporting and disclosure.
+- [`CHANGELOG.md`](CHANGELOG.md) — release notes, in the shared update-note
+  categories configured in [`.github/release.yml`](.github/release.yml).
+- [`.github/copilot-instructions.md`](.github/copilot-instructions.md) — the
+  short form automation reads when working in this tree.

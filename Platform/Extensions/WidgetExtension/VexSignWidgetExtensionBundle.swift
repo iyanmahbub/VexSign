@@ -11,5 +11,8 @@ struct VexSignWidgetExtensionBundle: WidgetBundle {
         SigningLiveActivity()
         VexSignStatusWidget()
         VexSignRepoAppsWidget()
+        if #available(iOS 18.0, *) {
+            VexSignControlWidget()
+        }
     }
 }

@@ -44,7 +44,7 @@ help:
 hooks:
 	@git config core.hooksPath .githooks
 	@chmod +x .githooks/*
-	@printf '%s\n' "pre-push hook installed: git diff --check + make verify"
+	@printf '%s\n' "hooks installed: commit-msg (title), pre-commit (fast gates), pre-push (git diff --check + make verify)"
 	@printf '%s\n' "undo with: git config --unset core.hooksPath"
 
 docs-check:
@@ -72,7 +72,7 @@ bootstrap:
 # licence list while the app builds. Xcode asks a human to approve a plugin the
 # first time it sees one, and that approval lives in a user's DerivedData, not in a
 # shared project, so every non-interactive build — CI and `make` alike — must skip
-# the prompt. The plugin still runs; only the validation step is skipped. It is not
+# the prompt. The plugin still runs; only the validation pass is skipped. It is not
 # a blanket trust: the package is pinned to an exact version (3.27.1) in
 # `project.pbxproj` and to a revision in the checked-in `Package.resolved`, and
 # `check-package-graph.py` fails if those disagree.
@@ -306,7 +306,7 @@ release-check:
 	@python3 Tools/Release/test_release_assets.py
 
 # Type-check the app target. This is the one thing `make verify` cannot do: its Swift
-# step parses syntax when a `swiftc` is installed and reports a skip when none is, and
+# pass parses syntax when a `swiftc` is installed and reports a skip when none is, and
 # every other gate reads text. Without this, CI's build job is the first place a type
 # error shows - minutes after the edit that caused it.
 #   make typecheck

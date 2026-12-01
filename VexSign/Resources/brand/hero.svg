@@ -1,107 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title desc">
-  <title id="title">VexSign</title>
-  <desc id="desc">VexSign — sign, install, and manage apps on your iPhone, entirely on device.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="VexSign — Liquid Glass identity: a cyan rim-lit shield with a package mark on dark slate">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b1220"/>
-      <stop offset="0.55" stop-color="#111a2e"/>
-      <stop offset="1" stop-color="#1b2440"/>
+      <stop offset="0" stop-color="#101725"/>
+      <stop offset="0.55" stop-color="#0B111E"/>
+      <stop offset="1" stop-color="#090B10"/>
     </linearGradient>
-    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#6366f1"/>
-    </linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.025"/>
-    </linearGradient>
-    <radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.30"/>
-      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    <radialGradient id="glow" cx="0.18" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#2E7BFF" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#2E7BFF" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowIndigo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#6366f1" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#94a3b8" stroke-opacity="0.07" stroke-width="1"/>
-    </pattern>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#96ECFF"/>
+      <stop offset="1" stop-color="#2E7BFF"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A263A"/>
+      <stop offset="1" stop-color="#0C1422"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141C2C"/>
+      <stop offset="1" stop-color="#0D1420"/>
+    </linearGradient>
   </defs>
 
-  <rect width="1200" height="420" fill="url(#bg)"/>
-  <rect width="1200" height="420" fill="url(#grid)"/>
-  <circle cx="1020" cy="80" r="280" fill="url(#glowIndigo)"/>
-  <circle cx="160" cy="380" r="240" fill="url(#glowCyan)"/>
+  <rect width="1200" height="420" rx="28" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="28" fill="url(#glow)"/>
 
-  <!-- Geometric accent rails -->
-  <rect x="0" y="0" width="1200" height="6" fill="url(#shield)"/>
-  <g stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2">
-    <path d="M64 64h56" stroke-linecap="round"/>
-    <path d="M64 64v56" stroke-linecap="round"/>
-    <path d="M1136 356h-56" stroke-linecap="round"/>
-    <path d="M1136 356v-56" stroke-linecap="round"/>
+  <!-- shield + package mark -->
+  <g transform="translate(150 118)">
+    <path d="M62 8 h84 a26 26 0 0 1 26 26 v78 c0 32 -24 58 -68 82 C60 170 36 144 36 112 V34 A26 26 0 0 1 62 8 Z"
+          fill="url(#glass)" stroke="url(#rim)" stroke-width="7"/>
+    <path d="M104 52 l40 22 v34 l-40 22 -40 -22 V74 Z" fill="none" stroke="#5FE3FF" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M64 74 l40 22 40 -22 M104 96 v34" fill="none" stroke="#BFF3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M74 40 v18 M134 40 v18" stroke="#5FE3FF" stroke-width="5" stroke-linecap="round"/>
   </g>
 
-  <!-- Mark: shield + package -->
-  <g transform="translate(72 96)">
-    <path d="M56 0 8 18v34c0 26 20 46 48 58 28-12 48-32 48-58V18L56 0z" fill="url(#shield)"/>
-    <path d="M56 10 17 24v28c0 21 16 37 39 47 23-10 39-26 39-47V24L56 10z" fill="#0b1220" fill-opacity="0.55"/>
-    <path d="M34 42 56 32l22 10v20L56 72 34 62V42z" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M34 42l22 10 22-10M56 52v20" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="92" cy="30" r="12" fill="#22d3ee"/>
-    <path d="M86 30l4 4 8-8" fill="none" stroke="#0b1220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- title block -->
+  <text x="330" y="182" font-family="-apple-system, 'SF Pro Display', 'Segoe UI', sans-serif" font-size="72" font-weight="700" fill="#F2F6FC">VexSign</text>
+  <text x="332" y="232" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="27" fill="#96A8C8">On-device signing, install &amp; library — iOS 26/27 Liquid Glass</text>
+
+  <!-- chips -->
+  <g font-family="-apple-system, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="19">
+    <rect x="332" y="268" width="176" height="44" rx="22" fill="#12203A" stroke="#2E7BFF" stroke-opacity="0.55"/>
+    <text x="420" y="296" fill="#8FD8FF" text-anchor="middle">Liquid Glass</text>
+    <rect x="524" y="268" width="196" height="44" rx="22" fill="#12203A" stroke="#2E7BFF" stroke-opacity="0.55"/>
+    <text x="622" y="296" fill="#8FD8FF" text-anchor="middle">Control Center</text>
+    <rect x="736" y="268" width="184" height="44" rx="22" fill="#12203A" stroke="#2E7BFF" stroke-opacity="0.55"/>
+    <text x="828" y="296" fill="#8FD8FF" text-anchor="middle">Hardware vault</text>
   </g>
 
-  <!-- Wordmark and tagline -->
-  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
-    <text x="72" y="262" fill="#f8fafc" font-size="76" font-weight="800" letter-spacing="-2.5">VexSign</text>
-    <text x="76" y="302" fill="#94a3b8" font-size="23" font-weight="500">Sign, install, and manage apps — entirely on your iPhone.</text>
-
-    <!-- Chips -->
-    <g transform="translate(76 336)">
-      <rect width="146" height="42" rx="21" fill="#ffffff" fill-opacity="0.06" stroke="#334155"/>
-      <circle cx="24" cy="21" r="5" fill="#22d3ee"/>
-      <text x="40" y="27" fill="#e2e8f0" font-size="14" font-weight="600">iOS 17+</text>
-    </g>
-    <g transform="translate(238 336)">
-      <rect width="184" height="42" rx="21" fill="#ffffff" fill-opacity="0.06" stroke="#334155"/>
-      <circle cx="24" cy="21" r="5" fill="#6366f1"/>
-      <text x="40" y="27" fill="#e2e8f0" font-size="14" font-weight="600">Open source</text>
-      <text x="140" y="27" fill="#64748b" font-size="12" font-weight="500">GPL-3.0</text>
-    </g>
-    <g transform="translate(438 336)">
-      <rect width="180" height="42" rx="21" fill="#ffffff" fill-opacity="0.06" stroke="#334155"/>
-      <circle cx="24" cy="21" r="5" fill="#4ade80"/>
-      <text x="40" y="27" fill="#e2e8f0" font-size="14" font-weight="600">On device</text>
-    </g>
-
-    <!-- Product surface: abstract signing workspace -->
-    <g transform="translate(806 66)">
-      <rect x="0" y="0" width="322" height="288" rx="30" fill="url(#card)" stroke="#334155"/>
-      <rect x="16" y="16" width="290" height="256" rx="22" fill="#0f172a" stroke="#1e293b"/>
-
-      <!-- Status row -->
-      <rect x="38" y="40" width="120" height="12" rx="6" fill="#334155"/>
-      <circle cx="278" cy="46" r="7" fill="#22d3ee"/>
-
-      <!-- Package tile -->
-      <rect x="38" y="72" width="246" height="86" rx="18" fill="#111a2e" stroke="#223354"/>
-      <g transform="translate(58 92)">
-        <path d="M0 12 23 0l23 12v22L23 46 0 34V12z" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M0 12l23 12 23-12M23 24v22" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linejoin="round"/>
-      </g>
-      <rect x="120" y="98" width="110" height="10" rx="5" fill="#e2e8f0" fill-opacity="0.8"/>
-      <rect x="120" y="116" width="76" height="8" rx="4" fill="#475569"/>
-
-      <!-- Two stat tiles -->
-      <rect x="38" y="174" width="118" height="76" rx="16" fill="#111a2e" stroke="#223354"/>
-      <path d="M62 200h12l6 16 6-16h12l-12 30h-12z" fill="none" stroke="#6366f1" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="58" y="226" width="60" height="8" rx="4" fill="#475569"/>
-
-      <rect x="166" y="174" width="118" height="76" rx="16" fill="#111a2e" stroke="#223354"/>
-      <circle cx="196" cy="202" r="13" fill="none" stroke="#4ade80" stroke-width="3"/>
-      <path d="M190 202l4 4 8-8" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="186" y="226" width="60" height="8" rx="4" fill="#475569"/>
-    </g>
+  <!-- product panel -->
+  <g transform="translate(930 84)">
+    <rect x="0" y="0" width="200" height="252" rx="18" fill="url(#panel)" stroke="#22314E"/>
+    <rect x="18" y="18" width="164" height="12" rx="6" fill="#22314E"/>
+    <rect x="18" y="52" width="164" height="46" rx="10" fill="#111B2C" stroke="#1D2B45"/>
+    <rect x="30" y="66" width="88" height="8" rx="4" fill="#2E7BFF"/>
+    <rect x="30" y="80" width="128" height="6" rx="3" fill="#22314E"/>
+    <rect x="18" y="112" width="164" height="46" rx="10" fill="#111B2C" stroke="#1D2B45"/>
+    <rect x="30" y="126" width="72" height="8" rx="4" fill="#5FE3FF"/>
+    <rect x="30" y="140" width="128" height="6" rx="3" fill="#22314E"/>
+    <rect x="18" y="172" width="164" height="46" rx="10" fill="#111B2C" stroke="#1D2B45"/>
+    <rect x="30" y="186" width="96" height="8" rx="4" fill="#3D6BF5"/>
+    <rect x="30" y="200" width="128" height="6" rx="3" fill="#22314E"/>
+    <rect x="56" y="232" width="88" height="6" rx="3" fill="#1D2B45"/>
   </g>
 </svg>

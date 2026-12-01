@@ -27,6 +27,7 @@ struct WidgetStatusPayload: Codable, Equatable, Sendable {
 	private static let maximumPayloadBytes = 8 * 1024
 	static let defaultsKey = "VexSign.widgetStatusPayload"
 	static let downloadControlKey = "VexSign.downloadControlCommand"
+    static let controlKey = "VexSign.widgetControlCommand"
 
 	static var sharedDefaults: UserDefaults? {
 		UserDefaults(suiteName: appGroupIdentifier)
@@ -69,6 +70,23 @@ struct WidgetStatusPayload: Codable, Equatable, Sendable {
 		defaults.removeObject(forKey: downloadControlKey)
 		return command
 	}
+
+    /// One-shot command mailbox for the Control Center and Lock Screen controls
+    /// (`VexSignControlWidget`). The control performs in the widget extension
+    /// process, so the request is handed to the app through the shared app
+    /// group; `AppLifecycleCoordinator` applies it on activation.
+    static func requestControl(_ command: String) {
+        sharedDefaults?.set(command, forKey: controlKey)
+        sharedDefaults?.synchronize()
+    }
+
+    static func consumeControl() -> String? {
+        guard let defaults = sharedDefaults,
+              let command = defaults.string(forKey: controlKey)
+        else { return nil }
+        defaults.removeObject(forKey: controlKey)
+        return command
+    }
 
 	/// Shown in the gallery and in previews before the app has written anything.
 	static var placeholder: WidgetStatusPayload {

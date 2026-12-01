@@ -37,7 +37,10 @@ struct AppIconView: View {
 	// time SwiftUI reconstructs the settings view.
 	private static let sections: [String: [AltIcon]] = [
 		"Main": [
-			AltIcon(displayName: "Liquid Glass", author: "VexSign", key: nil),
+            AltIcon(displayName: "Liquid Glass", author: "VexSign", key: nil),
+            AltIcon(displayName: "VexSign Dark", author: "raynmahbub", key: "AppIcon-Dark"),
+            AltIcon(displayName: "VexSign Clear", author: "raynmahbub", key: "AppIcon-Clear"),
+            AltIcon(displayName: "VexSign Violet", author: "raynmahbub", key: "AppIcon-Violet"),
 			AltIcon(displayName: "VexSign (macOS)", author: "raynmahbub", key: "V2Mac"),
 			AltIcon(displayName: "VexSign v1", author: "raynmahbub", key: "V1"),
 			AltIcon(displayName: "VexSign v1 (macOS)", author: "raynmahbub", key: "V1Mac"),
