@@ -10,6 +10,8 @@ final class DeepLinkRouterUseCase {
     private let securityPolicy: SecurityPolicyValidating
     private let platform: PlatformSystemAdapting
     private let incomingFiles: IncomingFilesProviding
+    private let liveContainer: any LiveContainerBridging
+    private let guestPreferences: () -> (preferGuest: Bool, target: String)
     private let diagnostics: RoutingDiagnosticsProviding
     private let decodeBase64File: (String, String) -> URL?
     private let validateCertificatePassword: (URL, String, URL) -> Bool
@@ -49,11 +51,15 @@ final class DeepLinkRouterUseCase {
         importStagedPackage: @escaping (URL, @escaping (Error?) -> Void) -> Void,
         extractTweakArchive: @escaping (URL) async throws -> (workDir: URL, candidateURLs: [URL]),
         addTweakFile: @escaping (String, URL) -> Bool,
-        stageBackupFile: @escaping (URL) -> Void = { _ in }
+        stageBackupFile: @escaping (URL) -> Void = { _ in },
+        liveContainer: any LiveContainerBridging = UnavailableLiveContainerBridge(),
+        guestPreferences: @escaping () -> (preferGuest: Bool, target: String) = { (false, "") }
     ) {
         self.securityPolicy = securityPolicy
         self.platform = platform
         self.incomingFiles = incomingFiles
+        self.liveContainer = liveContainer
+        self.guestPreferences = guestPreferences
         self.diagnostics = diagnostics
         self.decodeBase64File = decodeBase64File
         self.validateCertificatePassword = validateCertificatePassword
@@ -270,22 +276,37 @@ final class DeepLinkRouterUseCase {
 
         switch incomingFiles.copyCoordinatedFile(from: url, to: destinationURL, tempDirectory: tempDir) {
         case .failure(let reason):
+            incomingFiles.removeTemporaryDirectory(tempDir)
             platform.presentErrorWithCopy(title: NSLocalizedString("Import Failed", comment: ""), message: reason.localizedDescription)
             return
         case .success:
             break
         }
 
-        importStagedPackage(destinationURL) { [weak self] error in
-            defer { withExtendedLifetime(workLease) {} }
-            guard let self else { return }
-            if error is CancellationError { return }
-            if let error {
-                self.platform.presentErrorWithCopy(title: NSLocalizedString("Import Failed", comment: ""), message: error.localizedDescription)
-            } else {
-                self.platform.notifySuccess(NSLocalizedString("Imported successfully", comment: ""), systemImage: "square.and.arrow.down.fill")
+        let stagedFile = IncomingIPAFileLease(directory: tempDir, files: incomingFiles, workLease: workLease)
+        let cleanup: @MainActor @Sendable () -> Void = { stagedFile.discard() }
+        let importToLibrary = { [self] in
+            importStagedPackage(destinationURL) { error in
+                defer { cleanup() }
+                if error is CancellationError { return }
+                if let error {
+                    platform.presentErrorWithCopy(title: NSLocalizedString("Import Failed", comment: ""), message: error.localizedDescription)
+                } else {
+                    platform.notifySuccess(NSLocalizedString("Imported successfully", comment: ""), systemImage: "square.and.arrow.down.fill")
+                }
             }
         }
+        let preferences = guestPreferences()
+        let targets = LiveContainerPreferences.ordered(liveContainer.availableTargets(), defaultTarget: preferences.target)
+        guard !targets.isEmpty else { importToLibrary(); return }
+        platform.presentIncomingIPAReview(filename: destinationURL.lastPathComponent, targets: targets, preferGuest: preferences.preferGuest,
+            onImport: importToLibrary, onHandoff: { [self] target in
+                Task { @MainActor in
+                    defer { cleanup() }
+                    do { try await liveContainer.handoff(localArchive: destinationURL, to: target) }
+                    catch { platform.notifyError(error.localizedDescription, sticky: false) }
+                }
+            }, onCancel: cleanup)
     }
 
     /// Stage a handed-over backup into the app's own temporary directory, then let
@@ -358,4 +379,24 @@ final class DeepLinkRouterUseCase {
         }
     }
 
+}
+
+
+@MainActor
+private final class IncomingIPAFileLease {
+    private let directory: URL
+    private let files: IncomingFilesProviding
+    private var workLease: AnyObject?
+
+    init(directory: URL, files: IncomingFilesProviding, workLease: AnyObject) {
+        self.directory = directory
+        self.files = files
+        self.workLease = workLease
+    }
+
+    func discard() {
+        guard workLease != nil else { return }
+        files.removeTemporaryDirectory(directory)
+        workLease = nil
+    }
 }

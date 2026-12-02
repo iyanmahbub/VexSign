@@ -173,10 +173,10 @@ extension ProvisioningFlowView {
 
             if refreshReview {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(.localized("This runs six attended stages: provision, import the exact identity, re-sign the retained copy, hand it to your chosen delivery route, then verify. Each approval below still applies; nothing starts without it."))
+                    Text(.localized("This renews the existing Apple profile and re-signs with the same certificate and bundle ID. No private key is exported. VexSign submits the new copy for installation; it does not uninstall the old app."))
                         .font(.caption).foregroundStyle(.secondary)
                     Toggle(.localized("Request one regeneration of the app’s existing Apple profile"), isOn: $consent.regeneration)
-                    Toggle(.localized("I consent to exporting the renewed private key once for this refresh"), isOn: $consent.keyExport)
+                    Toggle(.localized("I approve reusing the existing signing identity for this refresh"), isOn: $consent.keyExport)
                 }
             }
 
@@ -317,7 +317,7 @@ extension ProvisioningFlowView {
                 .font(.title.bold())
 
             Text(refreshReview
-                 ? .localized("The attended refresh finished. A signed copy was handed to the delivery route you chose; verification below says what the device actually reported.")
+                 ? .localized("Check the installation report before the previous profile expires.")
                  : (certificateImported
                     ? .localized("The Apple ID identity and profile are now available in Certificates. Select them in the existing signing flow; this step did not sign or install an app.")
                     : .localized("Only the provisioning profile was recorded. No app has been signed or installed. Native Apple-account signing is experimental and not device-accepted. Import requires a separate key-export approval.")))

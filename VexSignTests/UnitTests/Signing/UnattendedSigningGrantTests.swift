@@ -9,15 +9,16 @@ final class UnattendedSigningGrantTests: XCTestCase {
 
 	private let now = Date(timeIntervalSince1970: 1_800_000_000)
 	private let certificate = "cert-a"
+    private let leaf = String(repeating: "a", count: 64)
 
 	private func grant(_ lifetime: Grant.Lifetime = .oneWeek, issuedAt: Date? = nil) throws -> Grant {
 		try XCTUnwrap(Grant.issue(
-			scope: .signAndQueueUpdates, certificateUUID: certificate, lifetime: lifetime, now: issuedAt ?? now
+			scope: .signAndQueueUpdates, certificateUUID: certificate, certificateFingerprint: leaf, lifetime: lifetime, now: issuedAt ?? now
 		))
 	}
 
 	private func decision(_ grant: Grant?, certificate: String? = "cert-a", at date: Date? = nil) -> Grant.Decision {
-		Grant.decision(grant: grant, scope: .signAndQueueUpdates, certificateUUID: certificate, now: date ?? now)
+		Grant.decision(grant: grant, scope: .signAndQueueUpdates, certificateUUID: certificate, certificateFingerprint: leaf, now: date ?? now)
 	}
 
 	private func defaults() throws -> UserDefaults {
@@ -40,8 +41,8 @@ final class UnattendedSigningGrantTests: XCTestCase {
 	}
 
 	func testAGrantCannotBeIssuedForNoCertificate() {
-		XCTAssertNil(Grant.issue(scope: .signAndQueueUpdates, certificateUUID: "", lifetime: .oneDay, now: now))
-		XCTAssertNil(Grant.issue(scope: .signAndQueueUpdates, certificateUUID: "  ", lifetime: .oneDay, now: now))
+		XCTAssertNil(Grant.issue(scope: .signAndQueueUpdates, certificateUUID: "", certificateFingerprint: leaf, lifetime: .oneDay, now: now))
+		XCTAssertNil(Grant.issue(scope: .signAndQueueUpdates, certificateUUID: "  ", certificateFingerprint: leaf, lifetime: .oneDay, now: now))
 	}
 
 	// MARK: - Deciding
@@ -57,6 +58,16 @@ final class UnattendedSigningGrantTests: XCTestCase {
 		XCTAssertEqual(decision(issued, certificate: nil), .differentCertificate)
 		XCTAssertEqual(decision(issued, certificate: ""), .differentCertificate)
 	}
+
+    func testALeafChangeOrLegacyRowOnlyGrantDoesNotAuthorizeSigning() throws {
+        let issued = try grant()
+        XCTAssertEqual(Grant.decision(grant: issued, scope: .signAndQueueUpdates, certificateUUID: certificate,
+            certificateFingerprint: String(repeating: "b", count: 64), now: now), .differentCertificate)
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(issued)) as? [String: Any])
+        legacy.removeValue(forKey: "certificateFingerprint")
+        let decoded = try JSONDecoder().decode(Grant.self, from: JSONSerialization.data(withJSONObject: legacy))
+        XCTAssertEqual(decision(decoded), .invalid)
+    }
 
 	func testAGrantStopsAtItsExpiry() throws {
 		let issued = try grant(.oneDay)
@@ -76,7 +87,7 @@ final class UnattendedSigningGrantTests: XCTestCase {
 	func testStoredDatesAnIssuedGrantCouldNotHaveAreRejected() throws {
 		let template = try grant()
 		func tampered(issuedAt: Date, expiresAt: Date) -> Grant {
-			Grant(id: template.id, scope: template.scope, certificateUUID: certificate,
+			Grant(id: template.id, scope: template.scope, certificateUUID: certificate, certificateFingerprint: leaf,
 			      issuedAt: issuedAt, expiresAt: expiresAt, revokedAt: nil)
 		}
 
@@ -110,7 +121,7 @@ final class UnattendedSigningGrantTests: XCTestCase {
 		XCTAssertEqual(UnattendedSigningGrantStore.current(defaults: defaults), issued)
 		XCTAssertEqual(
 			UnattendedSigningGrantStore.decision(
-				scope: .signAndQueueUpdates, certificateUUID: certificate, now: now, defaults: defaults
+				scope: .signAndQueueUpdates, certificateUUID: certificate, certificateFingerprint: leaf, now: now, defaults: defaults
 			),
 			.authorized
 		)
@@ -125,7 +136,7 @@ final class UnattendedSigningGrantTests: XCTestCase {
 		XCTAssertEqual(UnattendedSigningGrantStore.current(defaults: defaults)?.revokedAt, now.addingTimeInterval(10))
 		XCTAssertEqual(
 			UnattendedSigningGrantStore.decision(
-				scope: .signAndQueueUpdates, certificateUUID: certificate, now: now.addingTimeInterval(20), defaults: defaults
+				scope: .signAndQueueUpdates, certificateUUID: certificate, certificateFingerprint: leaf, now: now.addingTimeInterval(20), defaults: defaults
 			),
 			.revoked
 		)
@@ -139,7 +150,7 @@ final class UnattendedSigningGrantTests: XCTestCase {
 		defaults.set(Data("{}".utf8), forKey: UnattendedSigningGrantStore.key)
 		XCTAssertNil(UnattendedSigningGrantStore.current(defaults: defaults))
 		XCTAssertEqual(
-			UnattendedSigningGrantStore.decision(scope: .signAndQueueUpdates, certificateUUID: certificate, defaults: defaults),
+			UnattendedSigningGrantStore.decision(scope: .signAndQueueUpdates, certificateUUID: certificate, certificateFingerprint: leaf, defaults: defaults),
 			.noGrant
 		)
 	}
@@ -147,7 +158,7 @@ final class UnattendedSigningGrantTests: XCTestCase {
 	func testTheStoredGrantHoldsNoSecret() throws {
 		let data = try JSONEncoder().encode(try grant())
 		let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-		XCTAssertEqual(Set(object.keys), ["id", "scope", "certificateUUID", "issuedAt", "expiresAt"])
+		XCTAssertEqual(Set(object.keys), ["id", "scope", "certificateUUID", "certificateFingerprint", "issuedAt", "expiresAt"])
 	}
 
 	// MARK: - The gate

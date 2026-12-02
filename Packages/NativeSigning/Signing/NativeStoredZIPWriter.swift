@@ -19,7 +19,7 @@ struct NativeStoredZIPWriter {
         var budget = 22
         for entry in entries {
             let count = entry.path.utf8.count
-            guard count > 0, count <= 1024, entry.path.utf8.allSatisfy({ $0 >= 32 && $0 < 127 }),
+            guard count > 0, count <= 1024,
                   !entry.path.hasSuffix("/") || (entry.bytes.isEmpty && !entry.executable) else { throw NativeIPAArchiveError.unsafePath }
             let overhead = 76 + 2 * count
             guard overhead <= limit - budget, entry.bytes.count <= limit - budget - overhead else { throw NativeIPAArchiveError.resourceLimit }
@@ -33,14 +33,15 @@ struct NativeStoredZIPWriter {
         for entry in ordered {
             try Task.checkCancellation()
             let name = Data(entry.path.utf8); let offset = output.count
+            let flags = name.allSatisfy { $0 < 128 } ? 0 : 0x0800
             let crc = Int(try NativeIPAEntryDecoder.crc32(entry.bytes))
             // Constant DOS timestamp 1980-01-01; no wall clock/extra fields.
-            output += le(0x04034b50) + le(20, 2) + le(0, 2) + le(0, 2) + le(0, 2) + le(33, 2)
+            output += le(0x04034b50) + le(20, 2) + le(flags, 2) + le(0, 2) + le(0, 2) + le(33, 2)
             output += le(crc) + le(entry.bytes.count) + le(entry.bytes.count) + le(name.count, 2) + le(0, 2)
             output += name; output += entry.bytes
             let directory = entry.path.hasSuffix("/")
             let mode = directory ? 0x41ed : (entry.executable ? 0x81ed : 0x81a4)
-            central += le(0x02014b50) + le(0x0314, 2) + le(20, 2) + le(0, 2) + le(0, 2) + le(0, 2) + le(33, 2)
+            central += le(0x02014b50) + le(0x0314, 2) + le(20, 2) + le(flags, 2) + le(0, 2) + le(0, 2) + le(33, 2)
             central += le(crc) + le(entry.bytes.count) + le(entry.bytes.count) + le(name.count, 2)
             central += le(0, 2) + le(0, 2) + le(0, 2) + le(0, 2) + le((mode << 16) | (directory ? 16 : 0)) + le(offset) + name
         }

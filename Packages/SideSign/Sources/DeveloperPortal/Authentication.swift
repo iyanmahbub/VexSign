@@ -21,7 +21,6 @@ public extension DeveloperPortal {
     {
         let sanitizedAppleID = unsanitizedAppleID.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         debugLog("[SideSign] Starting authenticate...")
-        verboseLog("[SideSign] Authenticating Apple ID: \(sanitizedAppleID)")
 
         let clientDictionary: [String: any Sendable] = [
             "bootstrap": true,
@@ -48,8 +47,6 @@ public extension DeveloperPortal {
             throw DeveloperPortalError.authenticationHandshakeFailed(cause: "Failed to start SRPClient / generate public key A")
         }
 
-        verboseLog("[SideSign] SRPClient started. Generated public key A: \(publicKey.hexEncodedString())")
-
         // 1. Send authentication 'init' request
         let initParameters: [String: any Sendable] = [
             "A2k": publicKey,
@@ -67,19 +64,9 @@ public extension DeveloperPortal {
               let iterations = initResponse["i"] as? Int,
               let serverPublicKey = initResponse["B"] as? Data
         else {
-            let payload = prettyJSONString(from: initResponse)
             debugLog("[SideSign] Failed to parse authentication init response dictionary: missing c/s/i/B parameters")
-            throw ServerError.badServerResponse(reason: "Auth init response missing c/s/i/B parameters", jsonPayload: payload)
+            throw ServerError.badServerResponse(reason: "Auth init response missing c/s/i/B parameters", jsonPayload: "[redacted]")
         }
-
-        verboseLog("""
-        [SideSign] Received init response:
-          • c: \(c)
-          • sp: \(initResponse["sp"] as? String ?? "nil")
-          • salt: \(salt.hexEncodedString())
-          • iterations: \(iterations)
-          • B: \(serverPublicKey.hexEncodedString())
-        """)
 
         let sp = initResponse["sp"] as? String
         let isHexadecimal = (sp == "s2k_fo")
@@ -112,7 +99,6 @@ public extension DeveloperPortal {
         }
 
         debugLog("[SideSign] Initiating SRP authentication step 2 (complete)...")
-        verboseLog("[SideSign] Generated verification message M1: \(verificationMessage.hexEncodedString())")
 
         // 2. Send authentication 'complete' request
         let completeParameters: [String: any Sendable] = [
@@ -127,22 +113,14 @@ public extension DeveloperPortal {
         debugLog("[SideSign] SRP complete step finished.")
 
         guard let encryptedData = completeResponseDictionary["spd"] as? Data else {
-            let payload = prettyJSONString(from: completeResponseDictionary)
-            debugLog("[SideSign] Missing encrypted data 'spd' in auth complete response: \(payload)")
-            throw ServerError.missingKey(key: "spd", jsonPayload: payload)
+            debugLog("[SideSign] Missing encrypted data 'spd' in auth complete response")
+            throw ServerError.missingKey(key: "spd", jsonPayload: "[redacted]")
         }
 
         guard let serverVerificationMessage = completeResponseDictionary["M2"] as? Data else {
-            let payload = prettyJSONString(from: completeResponseDictionary)
-            debugLog("[SideSign] Missing server verification message 'M2' in auth complete response: \(payload)")
-            throw ServerError.missingKey(key: "M2", jsonPayload: payload)
+            debugLog("[SideSign] Missing server verification message 'M2' in auth complete response")
+            throw ServerError.missingKey(key: "M2", jsonPayload: "[redacted]")
         }
-
-        verboseLog("""
-        [SideSign] Received SPD payload:
-          • Encrypted SPD bytes: \(encryptedData.count)
-          • M2: \(serverVerificationMessage.hexEncodedString())
-        """)
 
         guard srpClient.verifyServerProof(serverVerificationMessage) else {
             debugLog("[SideSign] Server M2 verification message validation failed")
@@ -162,40 +140,35 @@ public extension DeveloperPortal {
             throw DeveloperPortalError.authenticationHandshakeFailed(cause: "Failed to AES-CBC decrypt SPD payload")
         }
 
-        guard let decryptedDictionary = parsePlistOrJSON(decryptedData) else {
-            let rawDecrypted = prettyJSONString(from: decryptedData)
+        guard let decryptedDictionary = Self.parsePlistOrJSON(decryptedData) else {
             debugLog("[SideSign] Decrypted payload format is invalid (neither Plist nor JSON)")
-            throw ServerError.invalidResponseFormat(rawPayload: rawDecrypted)
+            throw ServerError.invalidResponseFormat(rawPayload: "[redacted]")
         }
 
         let adsid = decryptedDictionary["adsid"] as? String
         let dsidString = (decryptedDictionary["dsid"] as? CustomStringConvertible)?.description
         guard let dsid = adsid ?? dsidString else {
-            let jsonStr = prettyJSONString(from: decryptedDictionary)
             debugLog("[SideSign] Decrypted dictionary missing adsid/dsid")
-            throw ServerError.missingKey(key: "adsid", jsonPayload: jsonStr)
+            throw ServerError.missingKey(key: "adsid", jsonPayload: "[redacted]")
         }
 
         let gsIdmsToken = decryptedDictionary["GsIdmsToken"] as? String
         let rawIdmsToken = decryptedDictionary["idmsToken"] as? String
         guard let idmsToken = gsIdmsToken ?? rawIdmsToken else {
-            let jsonStr = prettyJSONString(from: decryptedDictionary)
             debugLog("[SideSign] Decrypted dictionary missing GsIdmsToken/idmsToken")
-            throw ServerError.missingKey(key: "GsIdmsToken", jsonPayload: jsonStr)
+            throw ServerError.missingKey(key: "GsIdmsToken", jsonPayload: "[redacted]")
         }
 
-        verboseLog("[SideSign] Parse complete. dsid: \(dsid), token: \(idmsToken)")
-        
+
         // 2FA auth type
         let statusDictionary = completeResponseDictionary["Status"] as? [String: any Sendable]
         let authType = (statusDictionary?["au"] as? String)
            ?? (completeResponseDictionary["au"] as? String)
-        verboseLog("[SideSign] Authentication status type: \(authType ?? "nil")")
 
         let twoFactorAuthContext = TwoFactorAuthContext(
-            dsid: dsid, 
-            idmsToken: idmsToken, 
-            anisetteData: anisetteData, 
+            dsid: dsid,
+            idmsToken: idmsToken,
+            anisetteData: anisetteData,
             xcodeVersion: xcodeVersion
         )
 
@@ -211,12 +184,12 @@ public extension DeveloperPortal {
                 )
                 // recur coz we just solved 2FA above and this invocation shouldn't come to this case
                 return try await authenticate(
-                    appleID: unsanitizedAppleID, 
-                    password: password, 
-                    anisetteData: anisetteData, 
-                    xcodeVersion: xcodeVersion, 
-                    machinePassword: machinePassword, 
-                    accountRepairHandler: accountRepairHandler, 
+                    appleID: unsanitizedAppleID,
+                    password: password,
+                    anisetteData: anisetteData,
+                    xcodeVersion: xcodeVersion,
+                    machinePassword: machinePassword,
+                    accountRepairHandler: accountRepairHandler,
                     verificationHandler: verificationHandler
                 )
 
@@ -236,7 +209,7 @@ public extension DeveloperPortal {
                     message = Constants.defaultAccountRepairMessage
                 }
 
-                debugLog("[SideSign] Account repair required: \(message) (url: \(repairURL.absoluteString)). Prompting accountRepairHandler...")
+                debugLog("[SideSign] Account repair required.")
                 let decision = try await accountRepairHandler(repairURL, message)
 
                 if decision == .cancel {
@@ -252,12 +225,12 @@ public extension DeveloperPortal {
 
         guard let sessionKey = decryptedDictionary["sk"] as? Data else {
             debugLog("[SideSign] Decrypted dictionary missing 'sk' key for apptokens")
-            throw ServerError.missingKey(key: "sk", jsonPayload: prettyJSONString(from: decryptedDictionary))
+            throw ServerError.missingKey(key: "sk", jsonPayload: "[redacted]")
         }
 
         guard let c = decryptedDictionary["c"] as? Data else {
             debugLog("[SideSign] Decrypted dictionary missing 'c' key for apptokens")
-            throw ServerError.missingKey(key: "c", jsonPayload: prettyJSONString(from: decryptedDictionary))
+            throw ServerError.missingKey(key: "c", jsonPayload: "[redacted]")
         }
 
         let app = customHeaders.grandSlam.authApp
@@ -315,53 +288,41 @@ public extension DeveloperPortal {
         ]
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
 
-        if let allHeaders = request.allHTTPHeaderFields {
-            verboseLog("[SideSign] sendAuthenticationRequest HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
-        }
-
-        let (data, response): (Data, URLResponse)
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch {
-            debugLog("[SideSign] sendAuthenticationRequest network error: \(error)")
-            throw error
-        }
+        let (data, response) = try await session.data(for: request)
 
         let httpResponse = response as? HTTPURLResponse
         let statusCode = httpResponse?.statusCode ?? 0
 
-        guard !data.isEmpty else {
-            debugLog("[SideSign] Auth endpoint returned 0 bytes (HTTP \(statusCode))")
-            throw ServerError.badServerResponse(reason: "Auth endpoint returned empty response (0 bytes)", jsonPayload: "0 bytes")
+        if statusCode == HTTPStatusCodes.tooManyRequests { throw Self.verificationRateLimit }
+        guard !data.isEmpty, data.count <= 1_048_576 else {
+            throw ServerError.badServerResponse(reason: "Invalid authentication response size", jsonPayload: "[redacted]")
         }
 
-        guard let responseDictionary = parsePlistOrJSON(data) else {
-            let rawStr = String(data: data, encoding: .utf8) ?? data.hexEncodedString()
-            debugLog("[SideSign] Auth endpoint returned invalid response format: \(rawStr)")
-            throw ServerError.invalidResponseFormat(rawPayload: rawStr)
+        guard let responseDictionary = Self.parsePlistOrJSON(data) else {
+            debugLog("[SideSign] Auth endpoint returned invalid response format")
+            throw ServerError.invalidResponseFormat(rawPayload: "[redacted]")
         }
 
         let dictionary = (responseDictionary["Response"] as? [String: any Sendable]) ?? responseDictionary
         guard let status = dictionary["Status"] as? [String: any Sendable] else {
-            let rawStr = prettyJSONString(from: responseDictionary)
-            debugLog("[SideSign] Auth endpoint response missing 'Status': \(rawStr)")
-            throw ServerError.missingKey(key: "Status", jsonPayload: rawStr)
+            debugLog("[SideSign] Auth endpoint response missing 'Status'")
+            throw ServerError.missingKey(key: "Status", jsonPayload: "[redacted]")
         }
 
         let errorCode = status["ec"] as? Int ?? 0
+        if Self.rateLimited(code: errorCode, status: statusCode) { throw Self.verificationRateLimit }
         if errorCode != 0 {
-            let errorDesc = status["em"] as? String
-            debugLog("[SideSign] Auth endpoint returned error code \(errorCode): \(errorDesc ?? "No error message")")
+            debugLog("[SideSign] Auth endpoint returned error code \(errorCode)")
             switch errorCode {
             case GrandSlamAuthErrorCodes.incorrectCredentials:
-                throw DeveloperPortalError.incorrectCredentials(cause: errorDesc)
+                throw DeveloperPortalError.incorrectCredentials()
             case GrandSlamAuthErrorCodes.appSpecificPasswordRequired,
                  GrandSlamAuthErrorCodes.appSpecificPasswordRequiredFallback:
-                throw DeveloperPortalError.appSpecificPasswordRequired(cause: errorDesc)
+                throw DeveloperPortalError.appSpecificPasswordRequired()
             case GrandSlamAuthErrorCodes.incorrectVerificationCode:
-                throw DeveloperPortalError.incorrectVerificationCode(cause: errorDesc)
+                throw DeveloperPortalError.incorrectVerificationCode()
             default:
-                throw ServerError.underlyingError(code: errorCode, message: errorDesc ?? "Authentication failed")
+                throw ServerError.underlyingError(code: errorCode, message: "Authentication failed")
             }
         }
 
@@ -379,9 +340,8 @@ public extension DeveloperPortal {
         let responseDictionary = try await sendAuthenticationRequest(parameters: parameters, anisetteData: anisetteData)
 
         guard let encryptedToken = responseDictionary["et"] as? Data else {
-            let payload = prettyJSONString(from: responseDictionary)
             debugLog("[SideSign] fetchAuthToken missing 'et' key in response")
-            throw ServerError.missingKey(key: "et", jsonPayload: payload)
+            throw ServerError.missingKey(key: "et", jsonPayload: "[redacted]")
         }
 
         guard encryptedToken.count > 35 else {
@@ -399,22 +359,18 @@ public extension DeveloperPortal {
             throw DeveloperPortalError.authenticationHandshakeFailed(cause: "Failed to AES-GCM decrypt auth token")
         }
 
-        guard let tokensDictionary = parsePlistOrJSON(token) else {
-            let rawStr = prettyJSONString(from: token)
+        guard let tokensDictionary = Self.parsePlistOrJSON(token) else {
             debugLog("[SideSign] Failed to parse decrypted token dictionary")
-            throw ServerError.invalidResponseFormat(rawPayload: rawStr)
+            throw ServerError.invalidResponseFormat(rawPayload: "[redacted]")
         }
 
         guard let appTokens = tokensDictionary["t"] as? [String: any Sendable],
               let tokens = appTokens[app] as? [String: any Sendable],
               let authToken = tokens["token"] as? String
         else {
-            let payload = prettyJSONString(from: tokensDictionary)
             debugLog("[SideSign] Decrypted tokens missing t/\(app)/token")
-            throw ServerError.missingKey(key: "t/\(app)/token", jsonPayload: payload)
+            throw ServerError.missingKey(key: "t/\(app)/token", jsonPayload: "[redacted]")
         }
-
-        verboseLog("[SideSign] Decrypted GrandSlam response: \(prettyJSONString(from: sanitizeTokens(tokensDictionary)))")
 
         let now = Date()
         var expirationDate: Date? = nil
@@ -451,32 +407,30 @@ public extension DeveloperPortal {
         return FetchedAuthToken(token: authToken, creationDate: now, expirationDate: expirationDate, timeToLive: timeToLive)
     }
 
-    private func parseTrustedPhoneNumbers(from dict: [String: any Sendable]?) -> [TrustedPhoneNumber] {
-        var results: [TrustedPhoneNumber] = []
+    private static func parseTrustedPhoneNumbers(from dict: [String: any Sendable]?) -> [TrustedPhoneNumber] {
         let list = (dict?["trustedPhoneNumbers"] as? [[String: any Sendable]])
                 ?? (dict?["phoneNumbers"] as? [[String: any Sendable]])
+                ?? (dict?["phoneNumber"] as? [String: any Sendable]).map { [$0] }
                 ?? []
-        for item in list {
-            if let id = (item["id"] as? CustomStringConvertible)?.description.trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty {
-                let num = (item["numberWithDialCode"] as? String)
-                        ?? (item["obfuscatedNumber"] as? String)
-                        ?? (item["lastTwoDigits"] as? String).map { "••\($0)" }
-                        ?? "Phone \(id)"
-                results.append(TrustedPhoneNumber(id: id, number: num))
-            }
+        guard list.count <= 20 else { return [] }
+        var used = Set<String>()
+        return list.compactMap { item in
+            guard let id = Self.trustedPhoneID(item["id"]), used.insert(id).inserted else { return nil }
+            let number = (item["lastTwoDigits"] as? String) ?? (item["obfuscatedNumber"] as? String)
+                ?? (item["numberWithDialCode"] as? String) ?? ""
+            let suffix = Array(number.utf8.reversed().lazy.filter { (48...57).contains($0) }.prefix(2).reversed())
+            return TrustedPhoneNumber(id: id, number: suffix.isEmpty ? "" : "••" + String(decoding: suffix, as: UTF8.self))
         }
-        if results.isEmpty, let single = dict?["phoneNumber"] as? [String: any Sendable],
-           let id = (single["id"] as? CustomStringConvertible)?.description.trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty {
-            let num = (single["numberWithDialCode"] as? String)
-                    ?? (single["obfuscatedNumber"] as? String)
-                    ?? (single["lastTwoDigits"] as? String).map { "••\($0)" }
-                    ?? "Phone \(id)"
-            results.append(TrustedPhoneNumber(id: id, number: num))
-        }
-        return results
     }
 
-    private func parseXMLUIAlertMessage(from data: Data) -> (title: String?, message: String?) {
+    private static func trustedPhoneID(_ value: Any?) -> String? {
+        guard let raw = (value as? CustomStringConvertible)?.description,
+              raw.utf8.count <= 10, raw.utf8.allSatisfy({ (48...57).contains($0) }),
+              let id = UInt32(raw), id > 0 else { return nil }
+        return String(id)
+    }
+
+    private static func parseXMLUIAlertMessage(from data: Data) -> (title: String?, message: String?) {
         guard let str = String(data: data, encoding: .utf8) else { return (nil, nil) }
         if str.contains("<pinView") {
             return (nil, nil)
@@ -496,51 +450,11 @@ public extension DeveloperPortal {
         return (title, message)
     }
 
-    private func parseXMLUIServerInfo(from data: Data) -> (phoneID: String?, mode: String?) {
-        guard let str = String(data: data, encoding: .utf8) else { return (nil, nil) }
-        guard let range = str.range(of: #"<serverInfo[^>]*>"#, options: .regularExpression) else { return (nil, nil) }
-        let tag = String(str[range])
-        var phoneID: String?
-        var mode: String?
-        if let idRange = tag.range(of: #"(?<=phoneNumber\.id=")[^"]+"#, options: .regularExpression) {
-            phoneID = String(tag[idRange])
+    private static func throwIfXMLUIErrorAlert(in data: Data) throws {
+        let (title, message) = parseXMLUIAlertMessage(from: data)
+        if title != nil || message != nil {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Apple refused the verification request.")
         }
-        if let modeRange = tag.range(of: #"(?<=mode=")[^"]+"#, options: .regularExpression) {
-            mode = String(tag[modeRange])
-        }
-        return (phoneID, mode)
-    }
-
-    private func throwIfXMLUIErrorAlert(in data: Data, statusCode: Int, actionName: String) throws {
-        let (xmluiTitle, xmluiMessage) = parseXMLUIAlertMessage(from: data)
-        if xmluiTitle != nil || xmluiMessage != nil {
-            let alertMsg = [xmluiTitle, xmluiMessage]
-                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
-                .joined(separator: ": ")
-            debugLog("[SideSign] \(actionName) alert from Apple (HTTP \(statusCode)): \(alertMsg)")
-            throw DeveloperPortalError.invalid2FAResponse(cause: xmluiMessage ?? alertMsg)
-        }
-    }
-
-    private func parseXMLUIObfuscatedNumber(from data: Data) -> String? {
-        guard let str = String(data: data, encoding: .utf8) else { return nil }
-        let patterns = [
-            #"(?:to|at)\s+([+•\d\s\(\)-]{4,25})[.\s<]"#,
-            #"([+•\d\s\(\)-]*[•]+[+•\d\s\(\)-]*)"#
-        ]
-        for pattern in patterns {
-            if let matchRange = str.range(of: pattern, options: .regularExpression) {
-                let matched = String(str[matchRange])
-                    .replacingOccurrences(of: "to ", with: "")
-                    .replacingOccurrences(of: "at ", with: "")
-                    .trimmingCharacters(in: CharacterSet(charactersIn: ". <\n\r\t"))
-                if matched.contains("•") && matched.count >= 3 {
-                    return matched
-                }
-            }
-        }
-        return nil
     }
 
     private struct TwoFactorAuthContext {
@@ -550,20 +464,13 @@ public extension DeveloperPortal {
         let xcodeVersion: String
     }
 
-    private struct TwoFactorAuthPhoneCodeResponse {
-        let phoneID: String
-        let activeMode: String
-        let phoneNumbers: [TrustedPhoneNumber]
-        let statusCode: Int
-    }
-
     private enum TwoFactorAuthChannel {
         case trustedDevice
         case sms(phoneID: String)
         case voice(phoneID: String)
     }
 
-    private enum TwoFactorAuthValidationResult {
+    internal enum TwoFactorAuthValidationResult: Equatable {
         case success
         case retry(message: String)
     }
@@ -572,16 +479,27 @@ public extension DeveloperPortal {
                             completeResponseDictionary: [String: any Sendable],
                             statusDictionary: [String: any Sendable]?,
                             context: TwoFactorAuthContext,
-                            verificationHandler: VerificationHandler?) async throws 
+                            verificationHandler: VerificationHandler?) async throws
     {
         guard let verificationHandler else {
             debugLog("[SideSign] 2FA required but no verificationHandler provided")
             throw DeveloperPortalError.requiresTwoFactorAuthentication
         }
 
-        var phoneNumbers = parseTrustedPhoneNumbers(from: completeResponseDictionary)
+        var phoneNumbers = Self.parseTrustedPhoneNumbers(from: completeResponseDictionary)
         if phoneNumbers.isEmpty, let statusDictionary {
-            phoneNumbers = parseTrustedPhoneNumbers(from: statusDictionary)
+            phoneNumbers = Self.parseTrustedPhoneNumbers(from: statusDictionary)
+        }
+
+        var automaticSMS: String?
+        if phoneNumbers.isEmpty, !isTrustedDevice, let url = URL(string: "https://gsa.apple.com/auth") {
+            var request = makeTwoFactorAuthRequest(url: url, context: context)
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue(nil, forHTTPHeaderField: "Content-Type")
+            request.setValue(context.anisetteData.locale, forHTTPHeaderField: "Loc")
+            let (data, response) = try await session.data(for: request)
+            let status = (response as? HTTPURLResponse)?.safeStatusCode ?? 0
+            (phoneNumbers, automaticSMS) = try Self.phoneChallenge(from: data, statusCode: status)
         }
 
         let preferredMode: TwoFactorDeliveryMode = isTrustedDevice ? .trustedDevice : .sms
@@ -590,29 +508,35 @@ public extension DeveloperPortal {
             preferredMode: preferredMode,
             phoneNumbers: phoneNumbers
         )
-        var activeChannel: TwoFactorAuthChannel? = nil
+        var activeChannel: TwoFactorAuthChannel?
+        if let id = automaticSMS {
+            activeChannel = .sms(phoneID: id)
+            currentRequest = .sms(phoneNumbers: phoneNumbers, activeID: id, error: nil)
+        }
 
         while true {
-            debugLog("[SideSign] Prompting user with 2FA request (\(currentRequest))...")
+            try Task.checkCancellation()
             let response = try await verificationHandler(currentRequest)
+            try Task.checkCancellation()
 
             switch response {
                 case .requestTrustedDevice:
+                    guard isTrustedDevice else { throw DeveloperPortalError.invalid2FAResponse() }
                     try await sendTrustedDevice2FACodeRequest(context: context)
                     activeChannel = .trustedDevice
                     currentRequest = .trustedDevice(error: nil)
 
                 case .requestSMS(let targetPhoneID):
-                    let result = try await sendPhone2FACodeRequest(mode: "sms", phoneID: targetPhoneID, knownPhoneNumbers: phoneNumbers, context: context)
-                    phoneNumbers = result.phoneNumbers
-                    activeChannel = .sms(phoneID: result.phoneID)
-                    currentRequest = .sms(phoneNumbers: phoneNumbers, activeID: result.phoneID, error: nil)
+                    guard phoneNumbers.contains(where: { $0.id == targetPhoneID }) else { throw DeveloperPortalError.invalid2FAResponse() }
+                    try await sendPhone2FACodeRequest(mode: "sms", phoneID: targetPhoneID, context: context)
+                    activeChannel = .sms(phoneID: targetPhoneID)
+                    currentRequest = .sms(phoneNumbers: phoneNumbers, activeID: targetPhoneID, error: nil)
 
                 case .requestVoice(let targetPhoneID):
-                    let result = try await sendPhone2FACodeRequest(mode: "voice", phoneID: targetPhoneID, knownPhoneNumbers: phoneNumbers, context: context)
-                    phoneNumbers = result.phoneNumbers
-                    activeChannel = .voice(phoneID: result.phoneID)
-                    currentRequest = .voice(phoneNumbers: phoneNumbers, activeID: result.phoneID, error: nil)
+                    guard phoneNumbers.contains(where: { $0.id == targetPhoneID }) else { throw DeveloperPortalError.invalid2FAResponse() }
+                    try await sendPhone2FACodeRequest(mode: "voice", phoneID: targetPhoneID, context: context)
+                    activeChannel = .voice(phoneID: targetPhoneID)
+                    currentRequest = .voice(phoneNumbers: phoneNumbers, activeID: targetPhoneID, error: nil)
 
                 case .verificationCode(let code):
                     guard let channel = activeChannel else {
@@ -655,150 +579,69 @@ public extension DeveloperPortal {
 
     private func sendTrustedDevice2FACodeRequest(context: TwoFactorAuthContext) async throws {
         debugLog("[SideSign] Requesting trusted device 2FA code...")
-        verboseLog("[SideSign] sendTrustedDevice2FACodeRequest for dsid: \(context.dsid)")
 
         var request = makeTwoFactorAuthRequest(url: Constants.URLs.trustedDevice, context: context)
         request.httpMethod = "GET"
 
-        if let allHeaders = request.allHTTPHeaderFields {
-            verboseLog("[SideSign] sendTrustedDevice2FACodeRequest HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
-        }
-
         let (data, response) = try await session.data(for: request)
         let httpResponse = response as? HTTPURLResponse
         let statusCode = httpResponse?.safeStatusCode ?? 0
-        try throwIfXMLUIErrorAlert(in: data, statusCode: statusCode, actionName: "sendTrustedDevice2FACodeRequest")
-
-        guard statusCode == HTTPStatusCodes.ok else {
-            let rawStr = prettyJSONString(from: data)
-            debugLog("[SideSign] sendTrustedDevice2FACodeRequest failed (HTTP \(statusCode)): \(rawStr)")
-            throw ServerError.badServerResponse(reason: "Trusted device request failed (HTTP \(statusCode))", jsonPayload: rawStr)
+        let dictionary = try Self.verificationDictionary(data, statusCode: statusCode)
+        guard statusCode == HTTPStatusCodes.ok, Self.verificationErrorCode(dictionary) == 0 else {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Apple did not accept the trusted device request.")
         }
     }
 
-    private func sendPhone2FACodeRequest(mode requestedMode: String,
-                                      phoneID requestedPhoneID: String? = nil,
-                                      knownPhoneNumbers: [TrustedPhoneNumber] = [],
-                                      context: TwoFactorAuthContext) async throws -> TwoFactorAuthPhoneCodeResponse
-    {
-        debugLog("[SideSign] Requesting secondary/phone 2FA code (mode: \(requestedMode), phoneID: \(requestedPhoneID ?? "auto"))...")
-        verboseLog("[SideSign] sendPhone2FACodeRequest for dsid: \(context.dsid), requestedMode: \(requestedMode), phoneID: \(requestedPhoneID ?? "nil")")
-
-        let sanitizedPhoneID: String = {
-            if let id = requestedPhoneID?.trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty {
-                return id
-            }
-            return "1"
-        }()
-
-        let serverInfo: [String: any Sendable] = [
-            "mode": requestedMode,
-            "phoneNumber.id": sanitizedPhoneID
-        ]
-
-        var request = makeTwoFactorAuthRequest(url: Constants.URLs.phonePutURL(mode: requestedMode), context: context)
-        request.httpMethod = "POST"
-        request.httpBody = try PropertyListSerialization.data(fromPropertyList: [
-            "serverInfo": serverInfo
-        ], format: .xml, options: 0)
-
-        if let allHeaders = request.allHTTPHeaderFields {
-            verboseLog("[SideSign] sendPhone2FACodeRequest HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
-        }
-
+    private func sendPhone2FACodeRequest(mode: String, phoneID: String, context: TwoFactorAuthContext) async throws {
+        let url = try Self.phoneVerificationURL(submittingCode: false)
+        let request = try Self.phoneVerificationRequest(makeTwoFactorAuthRequest(url: url, context: context),
+            mode: mode, phoneID: phoneID, code: nil)
         let (data, response) = try await session.data(for: request)
-        let httpResponse = response as? HTTPURLResponse
-        let statusCode = httpResponse?.safeStatusCode ?? 0
+        let statusCode = (response as? HTTPURLResponse)?.safeStatusCode ?? 0
+        try Self.validatePhoneDelivery(data, statusCode: statusCode, phoneID: phoneID)
+    }
 
-        let rawStr = prettyJSONString(from: data)
-        verboseLog("[SideSign] sendPhone2FACodeRequest raw response (HTTP \(statusCode)): \(rawStr)")
-
-        try throwIfXMLUIErrorAlert(in: data, statusCode: statusCode, actionName: "sendPhone2FACodeRequest")
-
-        let responseDict = parsePlistOrJSON(data)
-        let errorCode = responseDict?["ec"] as? Int ?? 0
-        let errorMsg = (responseDict?["em"] as? String)
-                   ?? ((responseDict?["Status"] as? [String: any Sendable])?["em"] as? String)
-
-        if errorCode == GrandSlamAuthErrorCodes.tooManyAttempts 
-            || errorCode == GrandSlamAuthErrorCodes.tooManyCodesRequested 
-            || errorCode == GrandSlamAuthErrorCodes.rateLimited 
-            || statusCode == HTTPStatusCodes.tooManyRequests
-        {
-            let msg = errorMsg ?? "Verification codes cannot be sent to this phone number at this time. Please try again later."
-            debugLog("[SideSign] sendPhone2FACodeRequest rate-limited (\(errorCode), HTTP \(statusCode)): \(msg)")
-            throw DeveloperPortalError.tooManyAttempts(cause: msg)
-        } else if errorCode != 0 {
-            let msg = errorMsg ?? "Failed to request verification code from Apple."
-            debugLog("[SideSign] sendPhone2FACodeRequest error (\(errorCode), HTTP \(statusCode)): \(msg)")
-            throw ServerError.underlyingError(code: errorCode, message: msg)
+    internal static func phoneChallenge(from data: Data, statusCode: Int) throws -> ([TrustedPhoneNumber], String?) {
+        let dictionary = try verificationDictionary(data, statusCode: statusCode)
+        guard (200..<300).contains(statusCode), verificationErrorCode(dictionary) == 0 else { return ([], nil) }
+        let numbers = parseTrustedPhoneNumbers(from: dictionary)
+        // HTTP 201 can indicate a code was sent. Missing or malformed destinations
+        // do not let us attribute it to the one phone that parsed successfully.
+        let listed = (dictionary?["trustedPhoneNumbers"] as? [any Sendable]) ?? (dictionary?["phoneNumbers"] as? [any Sendable])
+        guard statusCode == 201, numbers.count == 1, (listed?.count ?? 1) == 1,
+              let id = numbers.first?.id,
+              (dictionary?["phoneNumber"] as? [String: any Sendable]).map({ trustedPhoneID($0["id"]) == id }) ?? true else {
+            return (numbers, nil)
         }
+        return (numbers, id)
+    }
 
-        guard statusCode == HTTPStatusCodes.ok else {
-            let reason = errorMsg ?? HTTPStatusCodes.localizedDescription(for: statusCode)
-            debugLog("[SideSign] sendPhone2FACodeRequest failed (HTTP \(statusCode)): \(reason)")
-            throw ServerError.badServerResponse(reason: reason, jsonPayload: rawStr)
+    internal static func validatePhoneDelivery(_ data: Data, statusCode: Int, phoneID: String) throws {
+        let dictionary = try verificationDictionary(data, statusCode: statusCode)
+        guard (200..<300).contains(statusCode), verificationErrorCode(dictionary) == 0,
+              data.isEmpty || dictionary != nil else {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Apple did not accept the phone verification request.")
         }
+        try requirePhoneMatch(dictionary, phoneID: phoneID)
+    }
 
-        var parsedNumbers = parseTrustedPhoneNumbers(from: responseDict)
-        if parsedNumbers.isEmpty {
-            parsedNumbers = knownPhoneNumbers
+    private static func requirePhoneMatch(_ dictionary: [String: any Sendable]?, phoneID: String) throws {
+        if let phone = dictionary?["phoneNumber"] as? [String: any Sendable],
+           let returned = phone["id"], trustedPhoneID(returned) != phoneID {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "The reply did not match the selected trusted phone.")
         }
-        let singlePhoneDict = responseDict?["phoneNumber"] as? [String: any Sendable]
-        let phoneListFirst = (responseDict?["phoneNumbers"] as? [[String: any Sendable]])?.first
-        let trustedPhoneListFirst = (responseDict?["trustedPhoneNumbers"] as? [[String: any Sendable]])?.first
-        let phoneDict = singlePhoneDict ?? phoneListFirst ?? trustedPhoneListFirst
-
-        let (xmluiServerPhoneID, xmluiServerMode) = parseXMLUIServerInfo(from: data)
-
-        let rawPhoneID = (phoneDict?["id"] as? CustomStringConvertible)?.description.trimmingCharacters(in: .whitespacesAndNewlines)
-        let resolvedPhoneID: String? = (rawPhoneID?.isEmpty == false) ? rawPhoneID : xmluiServerPhoneID
-        let resolvedRequestedID: String? = (requestedPhoneID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false) ? requestedPhoneID : nil
-
-        let phoneID = resolvedPhoneID ?? resolvedRequestedID ?? parsedNumbers.first?.id ?? "1"
-        let activeMode = (phoneDict?["mode"] as? String) ?? xmluiServerMode ?? requestedMode
-
-        let numberWithDialCode = phoneDict?["numberWithDialCode"] as? String
-        let obfuscatedNumber = phoneDict?["obfuscatedNumber"] as? String
-        let lastTwoDigits = (phoneDict?["lastTwoDigits"] as? String).map { "••\($0)" }
-        let xmluiNumber = parseXMLUIObfuscatedNumber(from: data)
-        let matchedNumber = parsedNumbers.first(where: { $0.id == phoneID })?.number
-
-        let numberObfuscated = numberWithDialCode
-                            ?? obfuscatedNumber
-                            ?? lastTwoDigits
-                            ?? xmluiNumber
-                            ?? matchedNumber
-                            ?? ""
-        if let idx = parsedNumbers.firstIndex(where: { $0.id == phoneID }), !numberObfuscated.isEmpty {
-            parsedNumbers[idx] = TrustedPhoneNumber(id: phoneID, number: numberObfuscated)
-        } else if parsedNumbers.isEmpty && !numberObfuscated.isEmpty {
-            parsedNumbers = [TrustedPhoneNumber(id: phoneID, number: numberObfuscated)]
-        }
-        debugLog("[SideSign] sendPhone2FACodeRequest received phone response (id: \(phoneID), mode: \(activeMode), number: \(numberObfuscated), total phones: \(parsedNumbers.count))")
-
-        return TwoFactorAuthPhoneCodeResponse(
-            phoneID: phoneID,
-            activeMode: activeMode,
-            phoneNumbers: parsedNumbers,
-            statusCode: statusCode
-        )
     }
 
     private func validateTrustedDevice2FACode(code: String, context: TwoFactorAuthContext) async throws -> TwoFactorAuthValidationResult {
         var verifyRequest = makeTwoFactorAuthRequest(url: Constants.URLs.grandSlamValidate, context: context)
         verifyRequest.setValue(code, forHTTPHeaderField: "security-code")
 
-        if let allHeaders = verifyRequest.allHTTPHeaderFields {
-            verboseLog("[SideSign] validateTrustedDevice2FACode HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
-        }
-
         debugLog("[SideSign] Verifying trusted device security code...")
         let (verifyData, verifyResponse) = try await session.data(for: verifyRequest)
         let verifyHttpResponse = verifyResponse as? HTTPURLResponse
         let verifyStatusCode = verifyHttpResponse?.safeStatusCode ?? 0
 
-        return try parseTwoFactorAuthVerifyResponse(data: verifyData, statusCode: verifyStatusCode, requirePeToken: false, httpResponse: verifyHttpResponse)
+        return try Self.parseTwoFactorAuthVerifyResponse(data: verifyData, statusCode: verifyStatusCode)
     }
 
     private func validatePhone2FACode(code: String,
@@ -806,80 +649,83 @@ public extension DeveloperPortal {
                                       mode: String,
                                       context: TwoFactorAuthContext) async throws -> TwoFactorAuthValidationResult
     {
-        var verifyRequest = makeTwoFactorAuthRequest(url: Constants.URLs.phoneSecurityCode, context: context)
-        verifyRequest.httpMethod = "POST"
-        verifyRequest.httpBody = try PropertyListSerialization.data(fromPropertyList: [
-            "securityCode.code": code,
-            "serverInfo": ["mode": mode, "phoneNumber.id": phoneID]
-        ], format: .xml, options: 0)
-
-        if let allHeaders = verifyRequest.allHTTPHeaderFields {
-            verboseLog("[SideSign] validatePhone2FACode HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
-        }
+        let url = try Self.phoneVerificationURL(submittingCode: true)
+        let verifyRequest = try Self.phoneVerificationRequest(makeTwoFactorAuthRequest(url: url, context: context),
+            mode: mode, phoneID: phoneID, code: code)
 
         debugLog("[SideSign] Verifying secondary security code...")
         let (verifyData, verifyResponse) = try await session.data(for: verifyRequest)
         let verifyHttpResponse = verifyResponse as? HTTPURLResponse
         let verifyStatusCode = verifyHttpResponse?.safeStatusCode ?? 0
 
-        return try parseTwoFactorAuthVerifyResponse(data: verifyData, statusCode: verifyStatusCode, requirePeToken: true, httpResponse: verifyHttpResponse)
+        return try Self.parseTwoFactorAuthVerifyResponse(data: verifyData, statusCode: verifyStatusCode, phoneID: phoneID)
     }
 
-    private func parseTwoFactorAuthVerifyResponse(data: Data,
-                                                  statusCode: Int,
-                                                  requirePeToken: Bool,
-                                                  httpResponse: HTTPURLResponse?) throws -> TwoFactorAuthValidationResult
-    {
-        let verifyDictionary = parsePlistOrJSON(data)
-        let (xmluiTitle, xmluiMessage) = parseXMLUIAlertMessage(from: data)
-        let errorCode = verifyDictionary?["ec"] as? Int ?? 0
-        let statusDict = verifyDictionary?["Status"] as? [String: any Sendable]
-        let errorMsg = (verifyDictionary?["em"] as? String)
-                    ?? (statusDict?["em"] as? String)
-                    ?? xmluiMessage
-                    ?? xmluiTitle
+    private static var verificationRateLimit: DeveloperPortalError {
+        .tooManyAttempts(cause: "Apple limited verification attempts. Wait before requesting or submitting another code.")
+    }
 
-        if errorCode == GrandSlamAuthErrorCodes.tooManyAttempts 
-            || errorCode == GrandSlamAuthErrorCodes.tooManyCodesRequested 
-            || errorCode == GrandSlamAuthErrorCodes.rateLimited 
-            || statusCode == HTTPStatusCodes.tooManyRequests
-        {
-            let msg = errorMsg ?? "Too many verification code attempts. Please try again later."
-            debugLog("[SideSign] Too many 2FA attempts (\(errorCode), HTTP \(statusCode)): \(msg)")
-            throw DeveloperPortalError.tooManyAttempts(cause: msg)
-        } else if errorCode == GrandSlamAuthErrorCodes.incorrectVerificationCode {
-            let msg = errorMsg ?? "Incorrect verification code. Please try again."
-            debugLog("[SideSign] Incorrect 2FA verification code (\(errorCode), HTTP \(statusCode)): \(msg)")
-            return .retry(message: msg)
-        } else if errorCode != 0 {
-            let msg = errorMsg ?? "2FA verification error"
-            debugLog("[SideSign] 2FA verification error (\(errorCode), HTTP \(statusCode)): \(msg)")
-            throw ServerError.underlyingError(code: errorCode, message: msg)
+    private static func verificationDictionary(_ data: Data, statusCode: Int) throws -> [String: any Sendable]? {
+        if statusCode == HTTPStatusCodes.tooManyRequests { throw verificationRateLimit }
+        guard data.count <= 1_048_576 else { throw DeveloperPortalError.invalid2FAResponse() }
+        let dictionary = parsePlistOrJSON(data)
+        if rateLimited(code: verificationErrorCode(dictionary), status: statusCode) { throw verificationRateLimit }
+        if dictionary == nil { try throwIfXMLUIErrorAlert(in: data) }
+        return dictionary
+    }
+
+    private static func verificationErrorCode(_ dictionary: [String: any Sendable]?) -> Int {
+        let status = dictionary?["Status"] as? [String: any Sendable]
+        return (dictionary?["ec"] as? Int) ?? (status?["ec"] as? Int) ?? 0
+    }
+
+    private static func rateLimited(code: Int, status: Int) -> Bool {
+        status == HTTPStatusCodes.tooManyRequests || [GrandSlamAuthErrorCodes.tooManyAttempts,
+            GrandSlamAuthErrorCodes.tooManyCodesRequested, GrandSlamAuthErrorCodes.rateLimited].contains(code)
+    }
+
+    internal static func parseTwoFactorAuthVerifyResponse(data: Data, statusCode: Int,
+                                                          phoneID: String? = nil) throws -> TwoFactorAuthValidationResult {
+        let dictionary = try verificationDictionary(data, statusCode: statusCode)
+        if let phoneID { try requirePhoneMatch(dictionary, phoneID: phoneID) }
+        let code = verificationErrorCode(dictionary)
+        if code == GrandSlamAuthErrorCodes.incorrectVerificationCode || (code == 0 && [400, 401, 403].contains(statusCode)) {
+            return .retry(message: "Apple did not accept the verification code.")
         }
-
-        if xmluiTitle != nil || xmluiMessage != nil {
-            let message = xmluiMessage ?? errorMsg ?? xmluiTitle ?? "Verification failed"
-            debugLog("[SideSign] 2FA verification fatal alert from Apple (HTTP \(statusCode)): \(message)")
-            throw DeveloperPortalError.invalid2FAResponse(cause: message)
+        guard code == 0, statusCode == HTTPStatusCodes.ok || statusCode == 204,
+              phoneID == nil || data.isEmpty || dictionary != nil else {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Apple could not verify the code.")
         }
-
-        guard statusCode == HTTPStatusCodes.ok else {
-            let rawStr = prettyJSONString(from: data)
-            let reason = errorMsg ?? HTTPStatusCodes.localizedDescription(for: statusCode)
-            debugLog("[SideSign] 2FA verification failed (HTTP \(statusCode)): \(reason) - body: \(rawStr)")
-            return .retry(message: reason)
-        }
-
-        if requirePeToken {
-            guard httpResponse?.allHeaderFields.keys.contains(where: { ($0 as? String)?.lowercased() == "x-apple-pe-token" }) == true else {
-                let rawStr = prettyJSONString(from: data)
-                let reason = errorMsg ?? "Incorrect verification code or missing session token"
-                debugLog("[SideSign] Secondary code verification failed (HTTP \(HTTPStatusCodes.ok) missing PE token header): \(reason) - Body: \(rawStr)")
-                return .retry(message: reason)
-            }
-        }
-
+        // A successful response only permits the next SRP exchange. It does not
+        // establish a session before Apple accepts that exchange.
         return .success
+    }
+
+    internal static func phoneVerificationURL(submittingCode: Bool) throws -> URL {
+        let path = submittingCode ? "/securitycode" : "/"
+        guard let url = URL(string: Constants.URLs.phoneBase + path) else {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Invalid phone verification URL.")
+        }
+        return url
+    }
+
+    internal static func phoneVerificationRequest(_ base: URLRequest, mode: String,
+                                                   phoneID: String, code: String?) throws -> URLRequest {
+        guard ["sms", "voice"].contains(mode), Self.trustedPhoneID(phoneID) == phoneID, let id = UInt32(phoneID) else {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Invalid trusted phone selection.")
+        }
+        if let code, code.utf8.count != 6 || !code.utf8.allSatisfy({ (48...57).contains($0) }) {
+            throw DeveloperPortalError.invalid2FAResponse(cause: "Enter a six-digit verification code.")
+        }
+        var request = base
+        request.httpMethod = code == nil ? "PUT" : "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(base.value(forHTTPHeaderField: "X-Apple-Locale"), forHTTPHeaderField: "Loc")
+        var fields: [String: Any] = ["mode": mode, "phoneNumber": ["id": id]]
+        if let code { fields["securityCode"] = ["code": code] }
+        request.httpBody = try JSONSerialization.data(withJSONObject: fields)
+        return request
     }
 
     private func makeTwoFactorAuthRequest(url: URL, context: TwoFactorAuthContext) -> URLRequest {
@@ -893,7 +739,7 @@ public extension DeveloperPortal {
             "Accept": "application/x-buddyml",
             "Accept-Language": "en-us",
             "Content-Type": "application/x-plist",
-            "User-Agent": h.developerServices.userAgent,
+            "User-Agent": h.grandSlam.userAgent,
             "X-Apple-App-Info": h.grandSlam.authApp,
             "X-Xcode-Version": context.xcodeVersion,
             "X-Apple-Identity-Token": encodedIdentityToken,
@@ -913,7 +759,7 @@ public extension DeveloperPortal {
         return request
     }
 
-    private func parsePlistOrJSON(_ data: Data) -> [String: any Sendable]? {
+    private static func parsePlistOrJSON(_ data: Data) -> [String: any Sendable]? {
            (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: any Sendable]
         ?? (try? JSONSerialization.jsonObject(with: data, options: [])) as? [String: any Sendable]
     }

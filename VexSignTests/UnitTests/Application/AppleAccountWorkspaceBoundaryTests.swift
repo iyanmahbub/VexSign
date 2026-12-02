@@ -26,7 +26,12 @@ final class AppleAccountWorkspaceBoundaryTests: XCTestCase {
         func refreshRenewalCandidates() async {}
         func authenticate(appleID: String, password: String, xcodeVersion: String) async throws -> AppleAccountOperation { AppleAccountOperation(id: UUID()) }
         func challenges(operationID: UUID) -> AsyncStream<AppleAccountChallenge> { AsyncStream { $0.finish() } }
-        func submitTwoFactorCode(_ code: String, operationID: UUID, challengeID: UUID) async throws -> Bool { true }
+        var acceptedTwoFactorChallenge: UUID?
+        var lastReply: (AppleAccountTwoFactorResponse, UUID, UUID)?
+        func submitTwoFactor(_ response: AppleAccountTwoFactorResponse, operationID: UUID, challengeID: UUID) async throws -> Bool {
+            lastReply = (response, operationID, challengeID)
+            return acceptedTwoFactorChallenge == challengeID
+        }
         func cancelAuthentication(operationID: UUID) async { cancelled.append(operationID) }
         func selectTeam(identifier: String, operationID: UUID) async throws {}
         func signOut() async throws {}
@@ -138,6 +143,22 @@ final class AppleAccountWorkspaceBoundaryTests: XCTestCase {
                 XCTFail("A substituted import result cannot open signing review")
             } catch { XCTAssertEqual(error as? AppleAccountWorkspaceError, .missingReceipt) }
         }
+    }
+
+    func testTypedTwoFactorRepliesAndBackendDecisionReachTheModelUnchanged() async throws {
+        let provider = Provider()
+        let model = AppleAccountWorkspaceModel(useCase: AppleAccountWorkspaceUseCase(provider: provider))
+        let operation = UUID(), challenge = UUID()
+        provider.acceptedTwoFactorChallenge = challenge
+        for response in [AppleAccountTwoFactorResponse.trustedDevice, .sms(phoneID: "7"), .voice(phoneID: "8"), .code("012345")] {
+            let accepted = try await model.submitTwoFactor(response, operationID: operation, challengeID: challenge)
+            XCTAssertTrue(accepted)
+            XCTAssertEqual(provider.lastReply?.0, response)
+            XCTAssertEqual(provider.lastReply?.1, operation)
+            XCTAssertEqual(provider.lastReply?.2, challenge)
+        }
+        let accepted = try await model.submitTwoFactor(.sms(phoneID: "7"), operationID: operation, challengeID: UUID())
+        XCTAssertFalse(accepted)
     }
 
     func testEmptyTeamChoiceCancelsTheSpecificAuthentication() async throws {

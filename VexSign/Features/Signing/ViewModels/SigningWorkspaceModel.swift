@@ -34,8 +34,11 @@ final class SigningWorkspaceModel {
     func verdict(profile: Certificate, target: ProfileCompatibility.Target) -> ProfileCompatibility.Verdict {
         useCase.verdict(profile: profile, target: target)
     }
-    func inspect(app: AppInfoPresentable, options: Options, certificate: CertificateRecord?) async throws -> SigningReviewEvidence {
-        try await useCase.inspect(request(app: app, options: options, certificate: certificate))
+    func inspect(app: AppInfoPresentable, options: Options, certificate: CertificateRecord?,
+                 recovery: SigningRecoverySelection = .init()) async throws -> SigningReviewEvidence {
+        var input = try request(app: app, options: options, certificate: certificate)
+        input.recovery = recovery
+        return try await useCase.inspect(input)
     }
     func cancel(_ id: String) { useCase.cancel(id: id) }
 
@@ -119,9 +122,13 @@ final class SigningWorkspaceModel {
         do { try useCase.capture(request(app: app, options: options, certificate: certificate, id: requestID)) }
         catch { platform.notifyError(error.localizedDescription, sticky: true) }
     }
-    func finish(source: AppInfoPresentable, output: AppInfoPresentable, options: Options, certificate: CertificateRecord?, deletesSource: Bool, requestID: String) {
-        do { try useCase.finish(request(app: source, options: options, certificate: certificate, id: requestID), output: output, deletesSource: deletesSource) }
-        catch { platform.notifyError(error.localizedDescription, sticky: true) }
+    func finish(source: AppInfoPresentable, output: AppInfoPresentable, options: Options, certificate: CertificateRecord?,
+                deletesSource: Bool, requestID: String, authorization: SigningResolutionAuthorization? = nil) {
+        do {
+            var input = try request(app: source, options: options, certificate: certificate, id: requestID)
+            input.authorization = authorization
+            try useCase.finish(input, output: output, deletesSource: deletesSource)
+        } catch { platform.notifyError(error.localizedDescription, sticky: true) }
     }
     func certificateMatchSummary(app: AppInfoPresentable, certificate: CertificateRecord) -> String? {
         do { return try useCase.certificateMatchSummary(app: app, certificate: certificate) }

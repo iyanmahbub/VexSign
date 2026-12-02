@@ -92,8 +92,16 @@ struct ArchiveSafetyValidator {
         }
     }
 
+    struct ValidatedZIP {
+        let archive: Archive
+        let paths: [String]
+        let uncompressedBytes: UInt64
+    }
+
+    @discardableResult
     static func validate(_ archiveURL: URL, destination: URL? = nil, limits: Limits = .default,
-                         checkpoint: () throws -> Void = {}) throws {
+                         useUnicodePaths: Bool = false, checkpoint: () throws -> Void = {}) throws -> ValidatedZIP {
+        try checkpoint()
         let archive: Archive
         do {
             archive = try Archive(url: archiveURL, accessMode: .read)
@@ -101,68 +109,67 @@ struct ArchiveSafetyValidator {
             throw ValidationError.unreadable
         }
 
+        var records = try ZIPPathRecords(archiveURL, maxEntries: limits.maxEntries)
         let root = destination ?? archiveURL.deletingLastPathComponent()
-        var entryCount = 0
+        var paths: [String] = []
+        var pathBytes = 0
         var uncompressedBytes: UInt64 = 0
-        // Every output path claimed so far, so two entries resolving to one file are rejected
-        // here rather than being resolved silently by whichever backend does the writing.
-        var claimed = Set<String>()
-        // Directory identities this archive has implied, so a later entry that claims the same
-        // path is caught whichever way round the two appear.
-        var implied = ImpliedDirectories()
+        var claimed = Set<String>(), primaryClaimed = Set<String>()
+        var implied = ImpliedDirectories(), primaryImplied = ImpliedDirectories()
+
+        func claim(_ raw: String, type: Entry.EntryType, names: inout Set<String>,
+                   directories: inout ImpliedDirectories) throws -> String {
+            let path = raw.replacingOccurrences(of: "\\", with: "/")
+            if path.utf8.first == 47 || path.utf8.first == 126 { throw ValidationError.absolutePath(path) }
+            guard !path.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
+                throw ValidationError.traversalPath(path)
+            }
+            let components = normalizedComponents(path)
+            guard !components.contains(where: { $0 == ".." }) else { throw ValidationError.traversalPath(path) }
+            guard components.count <= limits.maxDepth else { throw ValidationError.excessiveDepth(path) }
+            guard !components.isEmpty else {
+                if type != .directory { throw ValidationError.traversalPath(path) }
+                return ""
+            }
+            let relative = components.joined(separator: "/")
+            try validateDuplicate(relative, in: &names)
+            try validateDestination(relativePath: relative, root: root)
+            try validateImpliedDirectories(relativePath: relative, isDirectory: type == .directory, in: &directories)
+            return relative
+        }
 
         for entry in archive {
-            // Validation may walk tens of thousands of entries before extraction
-            // starts. The owning import must still be pausable and cancellable.
             try checkpoint()
-            entryCount += 1
-            guard entryCount <= limits.maxEntries else { throw ValidationError.tooManyEntries }
-
-            let path = entry.path.replacingOccurrences(of: "\\", with: "/")
-            if path.hasPrefix("/") || path.hasPrefix("~") {
-                throw ValidationError.absolutePath(path)
+            guard paths.count < records.count else { throw ValidationError.unreadable }
+            let resolved = try records.next(entry)
+            if !useUnicodePaths, !resolved.utf8.elementsEqual(entry.path.utf8) {
+                // Callers using ZIPFoundation directly cannot extract an alternate
+                // path they won't use. Only the path-aware wrapper can admit it.
+                throw ValidationError.unreadable
             }
-            if path.unicodeScalars.contains(where: { $0.value == 0 }) {
-                throw ValidationError.traversalPath(path)
-            }
-
-            let components = normalizedComponents(path)
-            // Only `..` can leave the destination. A `.` component is the same file spelled at
-            // greater length, and ZIP writers disagree about whether to prefix entries with it:
-            // refusing `./Payload/App.app/Info.plist` rejected a perfectly ordinary archive.
-            guard !components.contains(where: { $0 == ".." }) else {
-                throw ValidationError.traversalPath(path)
-            }
-            guard components.count <= limits.maxDepth else {
-                throw ValidationError.excessiveDepth(path)
-            }
-            // `./`, `/.` or `/`: an entry that names no file. Nothing to claim or extract.
-            guard !components.isEmpty else { continue }
-
-            if entry.type == .symlink {
-                throw ValidationError.symbolicLink(path)
-            }
-
-            guard entry.uncompressedSize <= limits.maxEntryBytes else {
-                throw ValidationError.tooLarge
-            }
-            guard entry.uncompressedSize <= limits.maxExpandedBytes - min(uncompressedBytes, limits.maxExpandedBytes) else {
+            if entry.type == .symlink { throw ValidationError.symbolicLink(resolved) }
+            let nameBytes = max(entry.path.utf8.count, resolved.utf8.count)
+            guard nameBytes <= 32 * 1024 * 1024 - pathBytes,
+                  entry.uncompressedSize <= limits.maxEntryBytes,
+                  entry.uncompressedSize <= limits.maxExpandedBytes - min(uncompressedBytes, limits.maxExpandedBytes) else {
                 throw ValidationError.tooLarge
             }
             guard !limits.exceedsRatio(expanded: entry.uncompressedSize, compressed: entry.compressedSize) else {
-                throw ValidationError.suspiciousCompression(path)
+                throw ValidationError.suspiciousCompression(resolved)
             }
+            pathBytes += nameBytes
             uncompressedBytes += entry.uncompressedSize
 
-            let relativePath = components.map(String.init).joined(separator: "/")
-            try validateDuplicate(relativePath, in: &claimed)
-            try validateDestination(relativePath: relativePath, root: root)
-            try validateImpliedDirectories(relativePath: relativePath, isDirectory: entry.type == .directory,
-                                           in: &implied)
+            if useUnicodePaths {
+                _ = try claim(entry.path, type: entry.type, names: &primaryClaimed, directories: &primaryImplied)
+            }
+            paths.append(try claim(resolved, type: entry.type, names: &claimed, directories: &implied))
         }
+        guard paths.count == records.count, records.isFinished else { throw ValidationError.unreadable }
         if destination != nil {
             try StoragePreflight.check(bytes: Int64(uncompressedBytes), copies: 1, at: root.deletingLastPathComponent())
         }
+        return ValidatedZIP(archive: archive, paths: paths, uncompressedBytes: uncompressedBytes)
     }
 
     /// Rejects two entries that resolve to one output path.
@@ -246,7 +253,7 @@ struct ArchiveSafetyValidator {
     /// `nil` for a path that names nothing (empty, or a single separator).
     static func identityKey(_ relativePath: String) -> String? {
         let trimmed = relativePath.hasSuffix("/") ? String(relativePath.dropLast()) : relativePath
-        let normalized = trimmed.precomposedStringWithCanonicalMapping.lowercased()
+        let normalized = trimmed.precomposedStringWithCanonicalMapping.folding(options: .caseInsensitive, locale: Locale(identifier: "en_US_POSIX"))
         return normalized.isEmpty ? nil : normalized
     }
 
@@ -257,9 +264,9 @@ struct ArchiveSafetyValidator {
     /// write. Removing the `.` components here keeps a validation this file performs and the
     /// path `IPAExtractor` writes describing the same file. `..` is left in place, so the
     /// checks that refuse it stay the ones that decide.
-    static func normalizedComponents(_ path: String) -> [Substring] {
-        path.replacingOccurrences(of: "\\", with: "/")
-            .split(separator: "/", omittingEmptySubsequences: true)
+    static func normalizedComponents(_ path: String) -> [String] {
+        path.utf8.split(whereSeparator: { $0 == 47 || $0 == 92 })
+            .map { String(decoding: $0, as: UTF8.self) }
             .filter { $0 != "." }
     }
 
@@ -270,8 +277,8 @@ struct ArchiveSafetyValidator {
         let base = root.resolvingSymlinksInPath().standardizedFileURL
         let path = relativePath.replacingOccurrences(of: "\\", with: "/")
         let parts = normalizedComponents(path)
-        guard !path.hasPrefix("/"), !path.hasPrefix("~"), !path.contains("\0"),
-              !parts.isEmpty, !parts.contains(where: { $0 == ".." || $0.contains(":") }) else {
+        guard path.utf8.first != 47, path.utf8.first != 126, !path.utf8.contains(0),
+              !parts.isEmpty, !parts.contains(where: { $0 == ".." || $0.utf8.contains(58) }) else {
             throw ValidationError.traversalPath(relativePath)
         }
 

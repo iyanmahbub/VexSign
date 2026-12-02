@@ -148,7 +148,11 @@ final class BackupRestorePolicyTests: XCTestCase {
 			// pre-enable cleartext OTA or a cleartext repository opt-in.
 			"VexSign.serverMethod",
 			"VexSign.ipFix",
-			"VexSign.sources.allowInsecureHTTP"
+			"VexSign.sources.allowInsecureHTTP",
+            "VexSign.library.keepOriginalIPAs",
+            "VexSign.library.originalIPAStorageLimit",
+            "VexSign.automation.unattendedSigningGrant",
+            "VexSign.certificate.revocationSnapshots"
 		] {
 			XCTAssertFalse(BackupManager.isBackupableSettingKey(key), key)
 		}

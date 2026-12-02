@@ -51,37 +51,30 @@ enum PackageContentClassifier {
     /// message gets to say what is wrong with the file instead of this type
     /// guessing at a destination for it.
     static func classify(at url: URL, scanLimit limit: Int = PackageContentClassifier.scanLimit) -> Kind {
+        let archive: ArchiveSafetyValidator.ValidatedZIP
         do {
-            try ArchiveSafetyValidator.validate(url)
-        } catch {
-            return .unknown
-        }
-        // Reopened rather than shared with the validator: a file that changed
-        // between the two reads is a file nothing should be routed on.
-        let archive: Archive
-        do {
-            archive = try Archive(url: url, accessMode: .read)
+            archive = try ArchiveSafetyValidator.validate(url, useUnicodePaths: true)
         } catch {
             return .unknown
         }
         var scanned = 0
         var carriesApplication = false
         var carriesTweak = false
-        for entry in archive {
+        for (entry, path) in zip(archive.archive, archive.paths) {
             scanned += 1
             if scanned > limit { break }
-            let path = _normalized(entry.path)
             guard !path.isEmpty else { continue }
 
             let components = path.split(separator: "/", omittingEmptySubsequences: true).map { String($0) }
             guard let first = components.first else { continue }
             let lowered = first.lowercased()
 
-            if lowered == "payload" {
+            if first == "Payload" {
                 // `Payload/Name.app/…` is the IPA shape; anything else under
                 // `Payload/` is not what a library import expects.
-                if components.count > 1, components[1].hasSuffix(".app") { carriesApplication = true }
-            } else if first.hasSuffix(".app") {
+                if components.count > 1, components[1].hasSuffix(".app"),
+                   components.count > 2 || entry.type == .directory { carriesApplication = true }
+            } else if first.hasSuffix(".app"), components.count > 1 || entry.type == .directory {
                 // A repacked build with no `Payload/`: the bundle sits at the root.
                 carriesApplication = true
             }
@@ -100,12 +93,4 @@ enum PackageContentClassifier {
         return .unknown
     }
 
-    /// Strips the `./` and leading `/` that ZIP writers add inconsistently, so
-    /// one naming convention cannot hide an app bundle from the classifier.
-    private static func _normalized(_ path: String) -> String {
-        var value = path
-        while value.hasPrefix("./") { value.removeFirst(2) }
-        while value.hasPrefix("/") { value.removeFirst(1) }
-        return value
-    }
 }

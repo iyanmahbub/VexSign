@@ -17,7 +17,8 @@ extension CertificateRevocationSnapshot {
 	static func stored(forCertificateUUID uuid: String, defaults: UserDefaults = .standard) -> CertificateRevocationSnapshot? {
 		guard let data = defaults.data(forKey: storageKey) else { return nil }
 		do {
-			return try JSONDecoder().decode([String: CertificateRevocationSnapshot].self, from: data)[uuid]
+			let snapshot = try JSONDecoder().decode([String: CertificateRevocationSnapshot].self, from: data)[uuid]
+            return snapshot?.certificateFingerprint == nil ? nil : snapshot
 		} catch {
 			// An unreadable cache is no evidence; the status check rewrites it.
 			return nil
@@ -54,16 +55,18 @@ final class CertificateStatusManager: ObservableObject {
 		if
 			let data = UserDefaults.standard.data(forKey: Self.storageKey),
 			let snapshots = try? JSONDecoder().decode([String: CertificateRevocationSnapshot].self, from: data) {
-			self.revocationSnapshots = snapshots
+			self.revocationSnapshots = snapshots.filter { $0.value.certificateFingerprint != nil }
 		} else {
 			self.revocationSnapshots = [:]
 		}
 	}
 
-	func revocationSnapshot(for cert: CertificatePair) -> CertificateRevocationSnapshot? {
-		guard let uuid = cert.uuid else { return nil }
-		return revocationSnapshots[uuid]
-	}
+    func revocationSnapshot(for cert: CertificatePair, storage: Storage = .shared) -> CertificateRevocationSnapshot? {
+        guard let uuid = cert.uuid, let snapshot = revocationSnapshots[uuid],
+              let leaf = cert.appliedCertificateDER(in: storage),
+              snapshot.matchesSigner(ParsedSigningIdentity.fingerprint(of: leaf)) else { return nil }
+        return snapshot
+    }
 
 	/// The one status a certificate is shown with.
 	///
@@ -85,8 +88,7 @@ final class CertificateStatusManager: ObservableObject {
 	}
 
 	func hasFreshStatus(for cert: CertificatePair) -> Bool {
-		guard let uuid = cert.uuid else { return false }
-		return !_shouldRefresh(uuid)
+        revocationSnapshot(for: cert)?.isFresh() == true
 	}
 
 	func isRefreshingRevocation(for cert: CertificatePair) -> Bool {
@@ -104,7 +106,6 @@ final class CertificateStatusManager: ObservableObject {
 	}
 
 	func refreshRevocationIfNeeded(for cert: CertificatePair) {
-		guard let uuid = cert.uuid, _shouldRefresh(uuid) else { return }
 		refreshRevocation(for: cert, force: false)
 	}
 
@@ -121,7 +122,7 @@ final class CertificateStatusManager: ObservableObject {
 		}
 
 		guard !refreshingRevocationIDs.contains(uuid) else { return }
-		guard force || _shouldRefresh(uuid) else { return }
+		guard force || revocationSnapshot(for: cert, storage: storage)?.isFresh() != true else { return }
 
 		refreshingRevocationIDs.insert(uuid)
 
@@ -167,17 +168,28 @@ final class CertificateStatusManager: ObservableObject {
                 request.predicate = NSPredicate(format: "SELF == %@", objectID)
                 request.fetchLimit = 1
                 guard let row = try storage.context.fetch(request).first, row === cert,
-                      row.uuid == uuid, !row.isDeleted else { return }
+                      row.uuid == uuid, !row.isDeleted,
+                      let signingLeaf = row.appliedCertificateDER(in: storage),
+                      health.certificateFingerprint == ParsedSigningIdentity.fingerprint(of: signingLeaf) else { return }
                 current = row
             } catch {
                 FileLogger.error("Could not resolve the certificate after its status check.", category: "certificates")
                 return
             }
             if health.revocation == .revoked {
+                let newlyRevoked = !current.revoked
                 current.revoked = true
                 storage.saveContext()
+                if newlyRevoked, storage === Storage.shared,
+                   storage.getSignedApps().contains(where: { $0.certificateID == objectID.uriRepresentation().absoluteString }) {
+                    Toast.error(.localized("A signing certificate was revoked. Open affected apps in Library to use Certificate Self-Heal."), duration: .long)
+                }
             }
-			revocationSnapshots[uuid] = CertificateRevocationSnapshot(health: health)
+            let snapshot = CertificateRevocationSnapshot(health: health)
+            // A transient unanswered query must not erase proven revocation for this leaf.
+            if snapshot.status != .revoked, let previous = revocationSnapshots[uuid], previous.status == .revoked,
+               previous.certificateFingerprint == snapshot.certificateFingerprint { return }
+            revocationSnapshots[uuid] = snapshot
 			_persist()
 		}
 	}
@@ -200,11 +212,6 @@ final class CertificateStatusManager: ObservableObject {
 		refreshingRevocationIDs.remove(uuid)
 		refreshingDeviceStatusIDs.remove(uuid)
 		_persist()
-	}
-
-	private func _shouldRefresh(_ uuid: String) -> Bool {
-		guard let snapshot = revocationSnapshots[uuid] else { return true }
-		return !snapshot.isFresh()
 	}
 
 	private func _persist() {

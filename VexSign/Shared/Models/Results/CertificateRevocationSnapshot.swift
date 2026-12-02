@@ -44,19 +44,22 @@ struct CertificateRevocationSnapshot: Codable, Equatable, Sendable {
 	/// The signing certificate's own end date, which can fall before the profile's. A
 	/// date only: nothing here can reconstruct the certificate.
 	let certificateExpires: Date?
+    let certificateFingerprint: String?
 
 	init(
 		status: CertificateStatusValue,
 		detail: String,
 		checkedAt: Date,
 		gap: Gap? = nil,
-		certificateExpires: Date? = nil
+		certificateExpires: Date? = nil,
+        certificateFingerprint: String? = nil
 	) {
 		self.status = status
 		self.detail = detail
 		self.checkedAt = checkedAt
 		self.gap = gap
 		self.certificateExpires = certificateExpires
+        self.certificateFingerprint = certificateFingerprint
 	}
 
 	init(health: CertificateHealth) {
@@ -71,9 +74,12 @@ struct CertificateRevocationSnapshot: Codable, Equatable, Sendable {
 			detail: health.detail,
 			checkedAt: health.checkedAt,
 			gap: gap,
-			certificateExpires: health.certificateExpires
+			certificateExpires: health.certificateExpires,
+            certificateFingerprint: health.certificateFingerprint
 		)
 	}
+
+    func matchesSigner(_ fingerprint: String) -> Bool { certificateFingerprint == fingerprint }
 
 	/// The stored verdict as evidence for `CertificateStatusAssessment`.
 	var evidence: CertificateRevocationEvidence {

@@ -34,6 +34,7 @@ struct LibraryInfoView: View {
 				}
 
                 _workspaceStatusSection()
+                LibraryMaintenanceActions(app: app)
                 _renewalReadinessSection()
 				_infoSection(for: app)
 				_signatureSection(for: app)
@@ -44,6 +45,7 @@ struct LibraryInfoView: View {
 				_resignSection()
 				_cloneSection()
                 Section {
+                    LiveContainerActions(app: app)
                     Button {
                         _openCompanionWorkflow()
                     } label: {
@@ -429,7 +431,7 @@ extension LibraryInfoView {
 			}
 		}
 	}
-	
+
 	/// What the device and the stored signature actually say.
 	///
 	/// This is the sheet where a user asks "why is this not updating?" — so it shows the
@@ -471,7 +473,7 @@ extension LibraryInfoView {
 			}
 		}
 	}
-	
+
 	@ViewBuilder
 	private func _bundleSection(for app: AppInfoPresentable) -> some View {
 		NBSection(.localized("Bundle")) {
@@ -486,7 +488,7 @@ extension LibraryInfoView {
 			}
 		}
 	}
-	
+
 	@ViewBuilder
 	private func _executableSection(for app: AppInfoPresentable) -> some View {
 		NBSection(.localized("Executable")) {
@@ -495,7 +497,7 @@ extension LibraryInfoView {
 			}
 		}
 	}
-	
+
 	@ViewBuilder
 	private func _linksSection(for app: AppInfoPresentable) -> some View {
 		ForEach(LinkTagParser.links(in: _displayedDescription)) { link in

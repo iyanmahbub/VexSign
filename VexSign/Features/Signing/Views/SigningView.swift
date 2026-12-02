@@ -26,6 +26,7 @@ private struct SigningReadinessInput: Equatable {
     let inventory: [CertificateRecord]
     let refresh: UUID
     let prepared: Bool
+    let recovery: SigningRecoverySelection
 }
 
 // MARK: - View
@@ -34,8 +35,14 @@ struct SigningView: View {
 	@Environment(\.dismiss) var dismiss
 	@State private var _temporaryOptions: Options = .defaultOptions
     @State private var _prepared = false
+    @State private var _completedOutput: LibraryAppRecord?
+    @State private var _continuityNotice: String?
+    @State private var _chosenCertificateID: String?
+    @State private var _recovery = SigningRecoverySelection()
+    @AppStorage(LiveContainerPreferences.preferUnsignedKey) private var _preferLiveContainer = false
     let installAfterSigning: Bool
     let accountHandoff: AppleAccountSigningHandoff?
+    let offersUnsignedHandoff: Bool
 	@State private var _temporaryCertificate: Int
 	@State private var _isSigning = false
     @State private var _signingRequestID: String?
@@ -70,27 +77,57 @@ struct SigningView: View {
 
 	// MARK: Fetch
 	@WorkspaceQuery(\.certificates, order: .newestFirst) private var certificates: [CertificateRecord]
-	
+
 	private func _selectedCert() -> CertificateRecord? {
         if let accountHandoff {
             guard accountHandoff.matches(app) else { return nil }
             return accountHandoff.certificate(in: certificates)
         }
+        if let _chosenCertificateID { return certificates.first { $0.id == _chosenCertificateID } }
 		guard certificates.indices.contains(_temporaryCertificate) else { return nil }
 		return certificates[_temporaryCertificate]
 	}
 
 
 	var app: AppInfoPresentable
-	
-	init(app: AppInfoPresentable, installAfterSigning: Bool = false, accountHandoff: AppleAccountSigningHandoff? = nil) {
+
+	init(app: AppInfoPresentable, installAfterSigning: Bool = false, accountHandoff: AppleAccountSigningHandoff? = nil,
+         offersUnsignedHandoff: Bool = false) {
+        self.offersUnsignedHandoff = offersUnsignedHandoff
 		self.app = app
         self.installAfterSigning = installAfterSigning
         self.accountHandoff = accountHandoff
 		let storedCert = UserDefaults.standard.integer(forKey: "vexsign.selectedCert")
 		__temporaryCertificate = State(initialValue: storedCert)
 	}
-		
+
+    private var _certificateSelection: Binding<Int> {
+        Binding(get: {
+            if let id = _chosenCertificateID { return certificates.firstIndex { $0.id == id } ?? -1 }
+            return _temporaryCertificate
+        }, set: { index in
+            _temporaryCertificate = index
+            _chosenCertificateID = certificates.indices.contains(index) ? certificates[index].id : nil
+        })
+    }
+
+    private func _preferPriorIdentity() {
+        guard accountHandoff == nil,
+              let reference = try? LibraryAppReference(app: app), let maintenance = services.libraryMaintenance else { return } // try? ok: no continuity check for an unregistered row
+        switch maintenance.priorIdentity(reference) {
+        case .none: break
+        case .pinned(let id):
+            _chosenCertificateID = id
+            _temporaryCertificate = certificates.firstIndex(where: { $0.id == id }) ?? -1
+            _temporaryOptions.automaticallyResolveSigningIdentity = false
+            _continuityNotice = String(localized: "Using the previous signing identity for this bundle ID. Choosing a different identity may prevent installation over the existing app.")
+        case .missing:
+            _temporaryCertificate = -1
+            _temporaryOptions.automaticallyResolveSigningIdentity = false
+            _continuityNotice = LibraryMaintenanceError.identityUnavailable.localizedDescription
+        }
+    }
+
 	/// What the certificate picker compares against: the app as the current options will leave it.
 	private var _compatibilityTarget: ProfileCompatibility.Target {
         services.signing.compatibilityTarget(app: app, options: _temporaryOptions)
@@ -123,10 +160,8 @@ struct SigningView: View {
 
     private func _resolvedOptions(_ base: Options) -> Options {
         var options = services.signing.resolve(base, for: app)
-        if accountHandoff != nil {
-            options.signingOption = .default
-            options.automaticallyResolveSigningIdentity = false
-        }
+        if accountHandoff != nil { options.signingOption = .default }
+        if accountHandoff != nil || _continuityNotice != nil { options.automaticallyResolveSigningIdentity = false }
         return options
     }
 
@@ -138,7 +173,7 @@ struct SigningView: View {
 
     private var _inspectionInput: SigningReadinessInput {
         .init(options: _temporaryOptions, certificate: _selectedCert(), inventory: certificates,
-              refresh: _readinessRefresh, prepared: _prepared)
+              refresh: _readinessRefresh, prepared: _prepared, recovery: _recovery)
     }
 
     private var _currentReadiness: SigningReadiness {
@@ -228,10 +263,14 @@ struct SigningView: View {
                 .scrollContentBackground(.hidden)
                 .background(Theme.background)
 			}
-			.disabled(_isSigning)
+			.disabled(_isSigning || _signingSucceeded)
             .appAnimation(.easeInOut(duration: 0.18), value: _isSigning)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                signingActionPanel
+                if let output = _completedOutput {
+                    signingCompletionPanel(output)
+                } else {
+                    signingActionPanel
+                }
             }
 
 			.toolbar {
@@ -260,7 +299,7 @@ struct SigningView: View {
 										_temporaryOptions = _resolvedOptions(profile.options)
 										if let uuid = profile.certificateUUID,
 										   let index = certificates.firstIndex(where: { $0.uuid == uuid }) {
-											_temporaryCertificate = index
+                                            _certificateSelection.wrappedValue = index
 										}
 									}
 								}
@@ -278,7 +317,7 @@ struct SigningView: View {
 					} label: {
 						Image(systemName: "ellipsis.circle")
 					}
-                    .disabled(_isSigning)
+                    .disabled(_isSigning || _signingSucceeded)
 				}
 				}
 		}
@@ -308,7 +347,7 @@ struct SigningView: View {
                         switch sheet {
                         case .preflight:
                             SigningPreflightReviewView(
-                                app: app, options: $_temporaryOptions, certificate: _selectedCert(),
+                                app: app, options: $_temporaryOptions, recovery: $_recovery, certificate: _selectedCert(),
                                 readiness: _currentReadiness,
                                 reviewOptions: { _presentedSheet = nil },
                                 refresh: { _readinessRefresh = UUID() },
@@ -334,9 +373,10 @@ struct SigningView: View {
                 _prepared = true
                 let base = LibraryAppWorkflowAction.signingOptions(from: services.signingPreferences.options, installAfterSigning: installAfterSigning)
                 _temporaryOptions = _resolvedOptions(base)
+                _preferPriorIdentity()
             }
         .onChange(of: _temporaryOptions.automaticallyResolveSigningIdentity) { _, value in
-            if accountHandoff != nil, value != false {
+            if (accountHandoff != nil || _continuityNotice != nil), value != false {
                 _temporaryOptions.automaticallyResolveSigningIdentity = false
             }
         }
@@ -353,6 +393,24 @@ struct SigningView: View {
 
 // MARK: - Extension: View
 extension SigningView {
+    private func signingCompletionPanel(_ output: LibraryAppRecord) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
+            Label("Signed copy saved to Library", systemImage: "checkmark.seal.fill")
+                .font(.headline)
+            LiveContainerActions(app: output, onAccepted: { dismiss() })
+            Button("Install Signed App", systemImage: "arrow.down.app") {
+                services.installation.enqueue(output)
+                dismiss()
+            }
+            Button("Done") { dismiss() }
+        }
+        .padding(Theme.Spacing.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card)
+    }
+
+    private var canOfferUnsignedHandoff: Bool { accountHandoff == nil && !app.isSigned && !_isSigning }
+
     private var signingActionPanel: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
             if _isSigning {
@@ -379,7 +437,9 @@ extension SigningView {
                 Label(.localized("Signing cancelled"), systemImage: "stop.circle")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
+            if _preferLiveContainer, canOfferUnsignedHandoff { LiveContainerActions(app: app) }
             WorkspaceActionGroup { signingPanelButtons }
+            if !_preferLiveContainer, canOfferUnsignedHandoff, offersUnsignedHandoff { LiveContainerActions(app: app) }
         }
         .padding(Theme.Spacing.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -430,7 +490,10 @@ extension SigningView {
                 get: { _temporaryOptions.automaticallyResolveSigningIdentity != false },
                 set: { _temporaryOptions.automaticallyResolveSigningIdentity = $0 }
             ))
-            .disabled(accountHandoff != nil)
+            .disabled(accountHandoff != nil || _continuityNotice != nil)
+            if let notice = _continuityNotice {
+                Text(notice).font(.caption).foregroundStyle(.secondary)
+            }
             Text("Automatic resolution checks every imported profile. The selected identity is a preference, not an authorization. Turn Automatic off to require that identity. Original Bundle Identifiers are preserved.")
                 .font(.caption).foregroundStyle(.secondary)
             if accountHandoff != nil {
@@ -441,7 +504,7 @@ extension SigningView {
                 }
             } else if let cert = _selectedCert() {
 				NavigationLink {
-					CertificatesView(selectedCert: $_temporaryCertificate, target: _compatibilityTarget)
+					CertificatesView(selectedCert: _certificateSelection, target: _compatibilityTarget)
 				} label: {
 					CertificatesCellView(
 						cert: cert,
@@ -450,7 +513,7 @@ extension SigningView {
 				}
             } else {
                 NavigationLink {
-                    CertificatesView(selectedCert: $_temporaryCertificate, target: _compatibilityTarget)
+                    CertificatesView(selectedCert: _certificateSelection, target: _compatibilityTarget)
                 } label: {
                     Label(.localized("Choose Certificate"), systemImage: "checkmark.seal")
                 }
@@ -471,6 +534,7 @@ extension SigningView {
             }
         }
         NBHaptic.tap()
+        _recovery = .init()
         _signAfterReview = false
         _signOverridingBlockingIssues = false
         _reviewedAuthorization = nil
@@ -505,7 +569,7 @@ extension SigningView {
         guard !Task.isCancelled, input == _inspectionInput else { return }
         let preflight = services.signing.preflight(app: app, options: input.options, certificate: input.certificate)
         do {
-            let evidence = try await services.signing.inspect(app: app, options: input.options, certificate: input.certificate)
+            let evidence = try await services.signing.inspect(app: app, options: input.options, certificate: input.certificate, recovery: input.recovery)
             try Task.checkCancellation()
             guard input == _inspectionInput, !_isSigning else { return }
             _readiness = .init(requiresIdentity: input.options.signingOption == .default,
@@ -556,6 +620,7 @@ extension SigningView {
             }
         }
 
+        let runAuthorization = _reviewedAuthorization
 		services.signing.signPackage(
 			app,
 			using: runOptions,
@@ -563,7 +628,7 @@ extension SigningView {
 			certificate: runCertificate,
 			overridesBlockingPreflightIssues: overridingBlockingIssues,
             requestID: requestID,
-            reviewedAuthorization: _reviewedAuthorization,
+            reviewedAuthorization: runAuthorization,
             onStage: { stage in
                 let previousStep = _currentStage.map { SigningWorkspaceStep(stage: $0) }
                 _currentStage = stage
@@ -636,6 +701,7 @@ extension SigningView {
 				// after a failure on purpose: that is what lets the next attempt start.
 
                 let automaticInstall = runOptions.post_installAppAfterSigned
+                let offersGuestHandoff = !services.liveContainer.availableTargets().isEmpty
                 let finish: (SigningCompletionAction) -> Void = { intent in
 					// The signed copy stays, whatever the settings are: it is what the sheet was
 					// opened to make. "Delete Signed App" used to delete it right here whenever
@@ -647,9 +713,13 @@ extension SigningView {
 					// toggles are swept in the same call.
 					services.signing.finish(
                         source: app, output: signed, options: runOptions, certificate: runCertificate,
-                        deletesSource: runOptions.post_deleteAppAfterSigned, requestID: requestID
+                        deletesSource: runOptions.post_deleteAppAfterSigned, requestID: requestID, authorization: runAuthorization
 					)
 
+                    if offersGuestHandoff, !automaticInstall, intent == .done {
+                        _completedOutput = signed
+                        return
+                    }
                     if intent.shouldInstall(automaticInstall: automaticInstall) {
                         services.installation.enqueue(signed)
                     } else if intent == .share {

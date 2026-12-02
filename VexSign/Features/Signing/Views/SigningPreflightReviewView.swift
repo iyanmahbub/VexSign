@@ -6,8 +6,11 @@ import NimbleViews
 import NimbleExtensions
 
 struct SigningPreflightReviewView: View {
+    @EnvironmentObject private var services: AppContainer
+    @AppStorage(LiveContainerPreferences.preferUnsignedKey) private var preferLiveContainer = false
     let app: AppInfoPresentable
     @Binding var options: Options
+    @Binding var recovery: SigningRecoverySelection
     let certificate: CertificateRecord?
     let readiness: SigningReadiness
     let reviewOptions: () -> Void
@@ -16,14 +19,54 @@ struct SigningPreflightReviewView: View {
     let sign: (_ overridingBlockingIssues: Bool, _ authorization: SigningResolutionAuthorization?) -> Void
     @State private var confirmOverride = false
     @State private var confirmRemoval = false
+    @State private var recoveryOffered = SigningRecoverySelection()
     @State private var pendingAuthorization: SigningResolutionAuthorization?
     @State private var pendingSetup: SigningPreflightSnapshot?
     private var resolution: SigningResolutionReview? { readiness.resolution }
     private var result: PreflightResult { readiness.preflight }
     private var executableFindings: [BundleExecutableAudit.Finding] { readiness.evidence?.report.findings ?? [] }
 
+    @ViewBuilder
+    private var liveContainerSection: some View {
+        if !services.liveContainer.availableTargets().isEmpty {
+            Section("Use LiveContainer instead") {
+                LiveContainerActions(app: app)
+                Text("Send this IPA as a guest without signing it here. LiveContainer owns the import and launch.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recoverySection: some View {
+        if options.signingOption == .default, !recoveryOffered.isEmpty || !recovery.isEmpty {
+            Section("Recovery for This Run") {
+                Text("Keep all features by importing compatible profiles. These optional changes apply only to the new copy after another preflight and your confirmation.")
+                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(recoveryOffered.extensions.union(recovery.extensions).sorted(), id: \.self) { path in
+                    Toggle("Remove " + path, isOn: Binding(get: { recovery.extensions.contains(path) }, set: { enabled in
+                        if enabled {
+                            recovery.extensions.insert(path)
+                            recovery.capabilities = Set(recovery.capabilities.filter { $0.path != path })
+                        } else { recovery.extensions.remove(path) }
+                    }))
+                }
+                let capabilities = recoveryOffered.capabilities.union(recovery.capabilities).sorted { $0.label < $1.label }
+                ForEach(capabilities) { item in
+                    Toggle("Drop " + item.label, isOn: Binding(get: { recovery.capabilities.contains(item) }, set: { enabled in
+                        if enabled { recovery.capabilities.insert(item) }
+                        else { recovery.capabilities.remove(item) }
+                    }))
+                    .disabled(recovery.extensions.contains(item.path))
+                }
+                if !recovery.isEmpty { Button("Keep All for This Run") { recovery = .init() } }
+            }
+        }
+    }
+
     var body: some View {
         List {
+            if preferLiveContainer && !app.isSigned { liveContainerSection }
             Section {
                 Label(readiness.state.title, systemImage: readiness.state.symbol)
                     .foregroundStyle(readiness.state.color)
@@ -62,6 +105,7 @@ struct SigningPreflightReviewView: View {
                     Text(.localized("No certificate selected. Whether one is required depends on your signing mode."))
                 }
             } header: { Text(.localized("Signing identity")) }
+            if !preferLiveContainer || app.isSigned { liveContainerSection }
             if let resolution {
                 Section("Component profiles") {
                     ForEach(resolution.components) { component in
@@ -111,6 +155,7 @@ struct SigningPreflightReviewView: View {
                     }
                 }
             }
+            recoverySection
             Section {
                 if readiness.isChecking { ProgressView(.localized("Inspecting profiles, identities, executable slices and working space…")) }
                 if let required = readiness.evidence?.requiredBytes, required > 0 {
@@ -168,14 +213,19 @@ struct SigningPreflightReviewView: View {
         .navigationTitle(.localized("Ready to Sign"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { NBToolbarButton(role: .close) }
-        .confirmationDialog("Remove the listed optional extensions?", isPresented: $confirmRemoval, titleVisibility: .visible) {
-            Button("Remove listed extensions and sign", role: .destructive) {
+        .onChange(of: resolution?.recoverySuggestions, initial: true) { _, latest in
+            if let latest { recoveryOffered = latest }
+        }
+        .confirmationDialog("Apply these signing changes?", isPresented: $confirmRemoval, titleVisibility: .visible) {
+            Button("Apply Listed Changes and Sign", role: .destructive) {
                 guard approvalStillMatches else { refresh(); return }
                 if result.canSignAnyway { confirmOverride = true } else { approve(false) }
             }
             Button(.localized("Cancel"), role: .cancel) {}
         } message: {
-            Text((pendingAuthorization?.plannedRemovals ?? []).joined(separator: "\n") + "\nThe original library copy is unchanged. Extension functionality will be lost in the signed copy.")
+            let extensions = (pendingAuthorization?.plannedRemovals ?? []).map { "Remove: " + $0 }
+            let capabilities = (pendingAuthorization?.recovery.capabilities.map(\.label) ?? []).sorted().map { "Drop: " + $0 }
+            Text((extensions + capabilities).joined(separator: "\n") + "\nThe original is unchanged. Listed features, shared data access or notifications may not work in the new copy.")
         }
         .confirmationDialog(.localized("Continue despite blocking preflight issues?"), isPresented: $confirmOverride, titleVisibility: .visible) {
             Button(.localized("Sign Anyway"), role: .destructive) { approve(true) }
@@ -188,7 +238,7 @@ struct SigningPreflightReviewView: View {
         guard readiness.canApprove else { return }
         pendingAuthorization = resolution?.authorization
         pendingSetup = SigningPreflightSnapshot(options: options, certificateUUID: certificate?.uuid, issues: result.issues)
-        if resolution?.plannedRemovals.isEmpty == false { confirmRemoval = true }
+        if resolution?.plannedRemovals.isEmpty == false || !recovery.capabilities.isEmpty { confirmRemoval = true }
         else if result.canSignAnyway { confirmOverride = true }
         else { approve(false) }
     }

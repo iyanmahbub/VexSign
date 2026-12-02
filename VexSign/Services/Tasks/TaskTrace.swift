@@ -49,6 +49,17 @@ struct TaskContext: Codable, Equatable, Sendable {
         )
     }
 
+    func refreshVerification(for constraint: RefreshInstallConstraint, preparedPackageSHA256: String?,
+                             startedAt: Date, now: Date) -> AccountRefreshVerification {
+        guard case .paired(_, let bindingSHA256) = constraint.target,
+              let preparedPackageSHA256, preparedPackageSHA256 == installationPackageSHA256,
+              expectedDeviceBinding?.sha256 == bindingSHA256, expectedBundleIdentifier == constraint.bundleIdentifier,
+              appVersion == constraint.version, appBuild == constraint.build,
+              let handoffAt, handoffAt >= startedAt,
+              hasConfirmedInstallation(notAfter: now) else { return .unconfirmed }
+        return .confirmed(bundleIdentifier: constraint.bundleIdentifier, installedVersion: appVersion)
+    }
+
     mutating func recordFailure(_ error: Error) {
         let error = error as NSError
         errorCode = error.code

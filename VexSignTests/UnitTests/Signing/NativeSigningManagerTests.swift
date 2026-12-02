@@ -183,19 +183,22 @@ struct NativeSigningManagerTests {
     func testTwoFactorChallengeIdentityAndSubmissionRequiresBackend() async {
         let operationID = UUID()
         let challengeID = UUID()
-        let challenge = NativeSigningManager.TwoFactorChallenge(
+        let challenge = AppleAccountChallenge(
             operationID: operationID,
             id: challengeID,
-            isRetry: true
+            isRetry: true, prompt: .smsCode,
+            phones: [.init(id: "7", maskedNumber: "+1 555 555 0123")], activePhoneID: "7"
         )
         #expect(challenge.operationID == operationID)
         #expect(challenge.id == challengeID)
         #expect(challenge.isRetry == true)
+        #expect(challenge.phones.first?.lastDigits == "23")
+        #expect(challenge.activePhoneID == "7")
 
         await NativeSigningManager.shared.shutdown()
         do {
-            _ = try await NativeSigningManager.shared.submitTwoFactorCode(
-                "123456",
+            _ = try await NativeSigningManager.shared.submitTwoFactor(
+                .verificationCode("123456"),
                 operationID: operationID,
                 challengeID: challengeID
             )

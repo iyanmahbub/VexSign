@@ -117,7 +117,13 @@ public actor SideSignTwoFactorBroker {
         @unknown default: return false
         }
         switch response {
-        case .cancel, .requestTrustedDevice: return true
+        case .cancel: return true
+        case .requestTrustedDevice:
+            switch request {
+            case .selectDeliveryMethod(let preferred, _): return preferred == .trustedDevice
+            case .trustedDevice: return true
+            default: return false
+            }
         case .requestSMS(let id), .requestVoice(let id):
             return numbers.contains { $0.id == id }
         case .verificationCode(let code):

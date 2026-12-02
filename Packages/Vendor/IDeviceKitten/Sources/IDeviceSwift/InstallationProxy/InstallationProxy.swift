@@ -129,8 +129,16 @@ public final class InstallationProxy: Identifiable, ObservableObject {
             var options = plist_new_dict()
             plist_dict_set_item(options, "PackageType", plist_new_string("Developer"))
             defer { if let options { plist_free(options) } }
-            try session.checked(installation_proxy_install_with_callback(installation, remotePath, options,
-                Self.installationProgress, context), stage: .discoveringServices)
+            let commandError = installation_proxy_install_with_callback(installation, remotePath, options,
+                Self.installationProgress, context)
+            // In the pinned Installation Proxy command, 107/1 is the peer's
+            // OperationFailed reply. Other native errors cannot prove rejection.
+            if let commandError, commandError.pointee.code == 107, commandError.pointee.sub_code == 1 {
+                idevice_error_free(commandError)
+                commandFinished = true
+                throw DeviceTransportError.installationRejected
+            }
+            try session.checked(commandError, stage: .discoveringServices)
             commandFinished = true
             let acknowledgedAt = Date()
             try DeviceServiceSession.check(cancellation)

@@ -25,9 +25,9 @@ final class AppleAccountWorkspaceUseCase {
     func challenges(for operation: AppleAccountOperation) -> AsyncStream<AppleAccountChallenge> {
         provider.challenges(operationID: operation.id)
     }
-    func submitTwoFactorCode(_ code: String, operationID: UUID, challengeID: UUID) async throws -> Bool {
+    func submitTwoFactor(_ response: AppleAccountTwoFactorResponse, operationID: UUID, challengeID: UUID) async throws -> Bool {
         try Task.checkCancellation()
-        return try await provider.submitTwoFactorCode(code, operationID: operationID, challengeID: challengeID)
+        return try await provider.submitTwoFactor(response, operationID: operationID, challengeID: challengeID)
     }
     func cancelAuthentication(operationID: UUID) async { await provider.cancelAuthentication(operationID: operationID) }
     func selectTeam(identifier: String, operationID: UUID) async throws {

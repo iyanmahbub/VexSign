@@ -1,7 +1,7 @@
-import CryptoKit
 import Foundation
 import Combine
 import NativeSigning
+import SideSign
 
 /// Reuses the account manager and its receipt/approval-backed package operations.
 /// There is no second account backend, signing engine or renewal pipeline here.
@@ -9,6 +9,7 @@ import NativeSigning
 final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
     private let manager: NativeSigningManager
     private let repository: CoreDataWorkspaceRepository
+    private let maintenanceWork = LibraryMaintenanceWork()
     private var operations: [UUID: NativeAccountOperation] = [:]
     private struct PendingProfile {
         let receipt: AppleAccountProvisioningReceipt
@@ -16,6 +17,7 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
         let bundleIdentifier: String
         let identityID: UUID
         let profile: NativeAccountProfileResult
+        let baseline: LibrarySigningBaseline?
     }
     private var pendingProfiles: [UUID: PendingProfile] = [:]
     init(manager: NativeSigningManager, repository: CoreDataWorkspaceRepository) {
@@ -67,22 +69,46 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
     }
     func challenges(operationID: UUID) -> AsyncStream<AppleAccountChallenge> {
         guard let operation = operations[operationID] else { return AsyncStream { $0.finish() } }
-        let events = manager.challenges(for: operation)
-        return AsyncStream { continuation in
-            let task = Task {
-                for await challenge in events {
-                    guard !Task.isCancelled else { break }
-                    continuation.yield(AppleAccountChallenge(operationID: challenge.operationID,
-                        id: challenge.id, isRetry: challenge.isRetry))
+        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            let task = Task { @MainActor [weak self] in
+                for await challenge in operation.challenges {
+                    guard !Task.isCancelled, self?.operations[operationID] != nil, challenge.operation == operationID else { break }
+                    if let prompt = Self.prompt(challenge) { continuation.yield(prompt) }
                 }
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }
         }
     }
-    func submitTwoFactorCode(_ code: String, operationID: UUID, challengeID: UUID) async throws -> Bool {
+    private static func prompt(_ challenge: SideSignTwoFactorBroker.Challenge) -> AppleAccountChallenge? {
+        let prompt: AppleAccountChallenge.Prompt
+        let numbers: [TrustedPhoneNumber]
+        let activeID: String?
+        switch challenge.request {
+        case .selectDeliveryMethod(let preferred, let choices):
+            prompt = .chooseDelivery(offersTrustedDevice: preferred == .trustedDevice)
+            numbers = choices; activeID = nil
+        case .trustedDevice:
+            prompt = .trustedDeviceCode; numbers = []; activeID = nil
+        case .sms(let choices, let id, _):
+            prompt = .smsCode; numbers = choices; activeID = id
+        case .voice(let choices, let id, _):
+            prompt = .voiceCode; numbers = choices; activeID = id
+        @unknown default: return nil
+        }
+        return .init(operationID: challenge.operation, id: challenge.id, isRetry: challenge.isRetry,
+            prompt: prompt, phones: numbers.map { .init(id: $0.id, maskedNumber: $0.number) }, activePhoneID: activeID)
+    }
+    func submitTwoFactor(_ reply: AppleAccountTwoFactorResponse, operationID: UUID, challengeID: UUID) async throws -> Bool {
         guard operations[operationID] != nil else { throw AppleAccountWorkspaceError.noActiveContext }
-        return try await manager.submitTwoFactorCode(code, operationID: operationID, challengeID: challengeID)
+        let response: TwoFactorResponse
+        switch reply {
+        case .trustedDevice: response = .requestTrustedDevice
+        case .sms(let id): response = .requestSMS(phoneID: id)
+        case .voice(let id): response = .requestVoice(phoneID: id)
+        case .code(let code): response = .verificationCode(code)
+        }
+        return try await manager.submitTwoFactor(response, operationID: operationID, challengeID: challengeID)
     }
     func cancelAuthentication(operationID: UUID) async {
         operations.removeValue(forKey: operationID)
@@ -113,22 +139,35 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
     }
     /// Use the selected artifact, not a cached certificate expiry or a portal display row.
     private func renewalBaseline(for app: AppInfoPresentable, request: AppleAccountProvisioningRequest,
-                                 bundleID: String, deviceID: String) throws -> (expiry: Date, digest: String)? {
+                                 bundleID: String, deviceID: String) async throws -> LibrarySigningBaseline? {
         guard request.requireLaterProfile else { return nil }
         guard app.isSigned, let bundle = app.bundleURL,
+              let pair = (app as? Signed)?.certificate, !pair.revoked,
+              let leaf = pair.appliedCertificateDER,
               case .signedIn(let context) = state().snapshot?.phase, context.id == request.contextID else {
             throw AppleAccountWorkspaceError.incompatibleRenewalSource
         }
-        let data = try CertificateInputReader.read(bundle.appendingPathComponent("embedded.mobileprovision"))
-        let profile = try ProvisioningProfileParser.parse(data, allowingExpiredForDisplay: true)
-        guard profile.CreationDate <= Date(), profile.TeamIdentifier == [context.team.identifier],
-              profile.ProvisionedDevices?.contains(where: { $0.uppercased() == deviceID }) == true,
-              profile.Entitlements?["get-task-allow"]?.value as? Bool == true,
-              let appID = profile.Entitlements?["application-identifier"]?.value as? String,
-              ProfileApplicationIdentifierMatcher.match(applicationIdentifier: appID, bundleIdentifier: bundleID).outcome.isAuthorized else {
+        let lease = try AppOperationRegistry.shared.acquire(AppOperationRegistry.key(request.app))
+        defer { withExtendedLifetime(lease) {} }
+        let baseline = try await maintenanceWork.baseline(bundle)
+        try requireContext(request.contextID)
+        guard baseline.teamIdentifier == context.team.identifier, baseline.isDevelopment,
+              baseline.provisionedDevices.contains(where: { $0.caseInsensitiveCompare(deviceID) == .orderedSame }),
+              baseline.bundleIdentifier == bundleID, baseline.fingerprint == ParsedSigningIdentity.fingerprint(of: leaf) else {
             throw AppleAccountWorkspaceError.incompatibleRenewalSource
         }
-        return (profile.ExpirationDate, SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
+        if request.reuseLibraryIdentity {
+            guard let expected = request.refresh, expected.app == request.app, expected.teamIdentifier == baseline.teamIdentifier,
+                  expected.deviceIdentifier == deviceID, expected.baselineProfileDigest == baseline.digest,
+                  expected.certificateFingerprint == baseline.fingerprint, pair.uuid == expected.certificateUUID,
+                  expected.bundleIdentifier == baseline.bundleIdentifier else {
+                throw AppleAccountWorkspaceError.incompatibleRenewalSource
+            }
+            let selection = try await PairingBridge.installationRequest()
+            guard expected.installTarget.matches(selection) else { throw AppleAccountWorkspaceError.incompatibleRenewalSource }
+            try requireContext(request.contextID)
+        }
+        return baseline
     }
     // Catch only a refusal to issue a new approval. A failed write is never retried.
     private func resolveRegistration(contextID: UUID, subject: NativeRegistrationSubject, existingOnly: Bool) async throws -> NativeRegistrationResult {
@@ -162,8 +201,10 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
         let contextID = request.contextID
         let deviceID = request.deviceIdentifier.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         try Task.checkCancellation()
-        let baseline = try renewalBaseline(for: app, request: request, bundleID: bundleID, deviceID: deviceID)
-        if request.approveRegeneration && baseline == nil { throw AppleAccountWorkspaceError.incompatibleRenewalSource }
+        let baseline = try await renewalBaseline(for: app, request: request, bundleID: bundleID, deviceID: deviceID)
+        if (request.approveRegeneration && baseline == nil) || (request.reuseLibraryIdentity && !request.approveRegeneration) {
+            throw AppleAccountWorkspaceError.incompatibleRenewalSource
+        }
         // Require a configured cryptographic verifier before quota-affecting work.
         try await manager.requireProfileOperations()
         progress(.init(stage: .preflight, fraction: 0.1))
@@ -196,8 +237,11 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
         try Task.checkCancellation()
         progress(.init(stage: .identity, fraction: 0.25))
         let identityID: UUID
-        if request.approveRegeneration {
-            let existing = await manager.listSigningIdentities().filter { $0.phase == .certificateRecorded }
+        if let baseline {
+            let existing = await manager.listSigningIdentities().filter {
+                $0.phase == .certificateRecorded && $0.certificateHash == baseline.fingerprint
+                    && $0.certificateExpiresAt.map { $0 > Date() } == true
+            }
             guard existing.count == 1, let owned = existing.first else { throw AppleAccountWorkspaceError.incompatibleRenewalSource }
             identityID = owned.identityID
             try requireContext(contextID)
@@ -230,6 +274,10 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
             deviceIdentifier: deviceID, appRegistration: appRegistration, deviceRegistration: deviceRegistration)
         let profile: NativeAccountProfileResult
         if request.approveRegeneration, let baseline {
+            let current = try repository.storage.managedApp(matching: request.app)
+            guard try await renewalBaseline(for: current, request: request, bundleID: bundleID, deviceID: deviceID) == baseline else {
+                throw AppleAccountWorkspaceError.incompatibleRenewalSource
+            }
             profile = try await manager.renewApprovedProfile(contextID: contextID, target: target, baselineDigest: baseline.digest)
         } else {
             profile = try await resolveProfile(contextID: contextID, target: target)
@@ -249,26 +297,48 @@ final class AppleAccountWorkspaceAdapter: AppleAccountWorkspaceProviding {
         pendingProfiles = pendingProfiles.filter { $0.value.profile.expiresAt > Date() && $0.value.request.contextID == contextID }
         if pendingProfiles.count >= 16 { pendingProfiles.removeAll() }
         pendingProfiles[receipt.id] = PendingProfile(receipt: receipt, request: request,
-            bundleIdentifier: bundleID, identityID: identityID, profile: profile)
+            bundleIdentifier: bundleID, identityID: identityID, profile: profile, baseline: baseline)
         progress(.init(stage: .completed, fraction: 1))
         return receipt
     }
     func importCertificate(receiptID: UUID) async throws -> AppleAccountSigningHandoff {
-        guard let pending = pendingProfiles[receiptID], pending.profile.expiresAt > Date() else {
+        guard let pending = pendingProfiles.removeValue(forKey: receiptID), pending.profile.expiresAt > Date() else {
             throw AppleAccountWorkspaceError.missingReceipt
         }
         try requireContext(pending.request.contextID)
         let app = try repository.storage.managedApp(matching: pending.request.app)
         guard app.identifier == pending.bundleIdentifier else { throw WorkspaceAccessError.mismatchedRecord }
-        if let currentExpiry = try renewalBaseline(for: app, request: pending.request, bundleID: pending.bundleIdentifier,
-            deviceID: pending.request.deviceIdentifier.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()),
-           pending.profile.expiresAt <= currentExpiry.expiry { throw AppleAccountWorkspaceError.expiryNotAdvanced }
-        let consent = try await manager.recordKeyExportConsent(contextID: pending.request.contextID, identityID: pending.identityID)
-        try Task.checkCancellation()
-        let certificateUUID = try await manager.exportToCertificateStore(contextID: pending.request.contextID, profile: pending.profile,
-            identityID: pending.identityID, bundleIdentifier: pending.bundleIdentifier,
-            deviceIdentifier: pending.request.deviceIdentifier.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), consent: consent)
-        pendingProfiles.removeValue(forKey: receiptID)
+        let device = pending.request.deviceIdentifier.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let certificateUUID: String
+        let baseline = try await renewalBaseline(for: app, request: pending.request, bundleID: pending.bundleIdentifier, deviceID: device)
+        guard baseline == pending.baseline else { throw AppleAccountWorkspaceError.incompatibleRenewalSource }
+        if let baseline, pending.profile.expiresAt <= baseline.expiry { throw AppleAccountWorkspaceError.expiryNotAdvanced }
+        if pending.request.reuseLibraryIdentity {
+            guard let baseline, pending.request.approveRegeneration else { throw AppleAccountWorkspaceError.incompatibleRenewalSource }
+            let bytes = try await manager.exportRenewedProfile(contextID: pending.request.contextID, profile: pending.profile,
+                identityID: pending.identityID, bundleIdentifier: pending.bundleIdentifier, deviceIdentifier: device,
+                fingerprint: baseline.fingerprint)
+            try Task.checkCancellation()
+            try requireContext(pending.request.contextID)
+            let current = try repository.storage.managedApp(matching: pending.request.app)
+            guard try await renewalBaseline(for: current, request: pending.request, bundleID: pending.bundleIdentifier, deviceID: device) == baseline else {
+                throw AppleAccountWorkspaceError.incompatibleRenewalSource
+            }
+            try Task.checkCancellation()
+            try requireContext(pending.request.contextID)
+            guard let pair = (current as? Signed)?.certificate, !pair.revoked, let uuid = pair.uuid,
+                  let leaf = pair.appliedCertificateDER, ParsedSigningIdentity.fingerprint(of: leaf) == baseline.fingerprint,
+                  current.identifier == pending.bundleIdentifier else { throw AppleAccountWorkspaceError.incompatibleRenewalSource }
+            // Keep the key and recorded certificate identity in place. A
+            // renewal imports only the authenticated CMS, not a second P12.
+            try AdditionalProfiles.storeRenewal(bytes, on: pair, uuid: pending.profile.profileUUID)
+            certificateUUID = uuid
+        } else {
+            let consent = try await manager.recordKeyExportConsent(contextID: pending.request.contextID, identityID: pending.identityID)
+            try Task.checkCancellation()
+            certificateUUID = try await manager.exportToCertificateStore(contextID: pending.request.contextID, profile: pending.profile,
+                identityID: pending.identityID, bundleIdentifier: pending.bundleIdentifier, deviceIdentifier: device, consent: consent)
+        }
         try Task.checkCancellation()
         try requireContext(pending.request.contextID)
         let current = try repository.storage.managedApp(matching: pending.request.app)

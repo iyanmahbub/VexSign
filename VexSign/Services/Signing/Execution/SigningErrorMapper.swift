@@ -138,6 +138,13 @@ struct SigningErrorMapper {
                 recovery: .localized("Go to Settings → Signing Methods → Diagnostics and tap 'Check Native Signing Health', then retry."),
                 isRecoverable: true
             )
+        case .verificationRateLimited:
+            return SigningError(
+                title: .localized("Verification Limited"),
+                message: .localized("Apple limited verification attempts."),
+                recovery: .localized("Wait before requesting another code or trying to sign in again."),
+                isRecoverable: true
+            )
         case .authenticationFailed:
             return SigningError(
                 title: .localized("Authentication Failed"),

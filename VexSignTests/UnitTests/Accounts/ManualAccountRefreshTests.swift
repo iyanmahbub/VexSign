@@ -17,12 +17,15 @@ final class ManualAccountRefreshTests: XCTestCase {
         AccountRefreshRequest(
             correlationID: UUID(),
             app: LibraryAppReference(recordID: "record", uuid: "app-uuid", isSigned: true),
-            deviceIdentifier: "DEVICE-1",
+            deviceIdentifier: InstallationEvidenceTestFixtures.device,
             bundleIdentifier: "com.example.app",
             teamIdentifier: "ABCDEFGHIJ",
             certificateUUID: "certificate-one",
             profileUUID: UUID(),
-            baselineExpiry: now.addingTimeInterval(86_400)
+            baselineExpiry: now.addingTimeInterval(86_400),
+            certificateFingerprint: String(repeating: "a", count: 64),
+            baselineProfileDigest: String(repeating: "b", count: 64),
+            installTarget: .paired(selectionID: UUID(), bindingSHA256: InstallationEvidenceTestFixtures.binding.sha256)
         )
     }
 
@@ -54,17 +57,19 @@ final class ManualAccountRefreshTests: XCTestCase {
                 AccountRefreshSignedArtifact(
                     artifactID: "signed-copy",
                     certificateUUID: handoff.certificateUUID,
-                    bundleIdentifier: handoff.bundleIdentifier
+                    bundleIdentifier: handoff.bundleIdentifier,
+                    profileUUID: handoff.profileUUID,
+                    expiresAt: handoff.expiresAt,
+                    constraint: .init(target: request.installTarget, profileDigest: String(repeating: "c", count: 64),
+                        bundleFingerprint: String(repeating: "d", count: 64), certificateFingerprint: request.certificateFingerprint,
+                        bundleIdentifier: handoff.bundleIdentifier, version: "2.0", build: "42")
                 )
             },
             install: { artifact in
-                AccountRefreshInstallation(
-                    artifactID: artifact.artifactID,
-                    bundleIdentifier: artifact.bundleIdentifier,
-                    submitted: true
-                )
+                RefreshInstallReceipt(taskID: "queue-attempt", artifactID: artifact.artifactID,
+                    constraint: artifact.constraint, verification: verification,
+                    packageSHA256: InstallationEvidenceTestFixtures.digest)
             },
-            verify: { _ in verification },
             record: { outcomes.records.append($0) }
         )
     }
@@ -152,6 +157,34 @@ final class ManualAccountRefreshTests: XCTestCase {
         }
         XCTAssertFalse(value.isVerified)
         XCTAssertEqual(outcomes.records.last?.status, .unconfirmed)
+    }
+
+    func testReceiptForAnotherArtifactCannotReachVerification() async {
+        let request = request()
+        let outcomes = OutcomeBox()
+        var steps = steps(for: request, outcomes: outcomes)
+        steps.install = { artifact in
+            .init(taskID: "another-attempt", artifactID: "another-copy", constraint: artifact.constraint,
+                  verification: .confirmed(bundleIdentifier: artifact.bundleIdentifier, installedVersion: "2.0"),
+                  packageSHA256: InstallationEvidenceTestFixtures.digest)
+        }
+        let result = await ManualAccountRefreshCoordinator().run(request, steps: steps)
+        XCTAssertEqual(result, .failed(.appChanged))
+        XCTAssertEqual(outcomes.records.last?.stage, AccountRefreshStage.install.rawValue)
+    }
+
+    func testMatchingVersionClaimWithoutAnUploadDigestCannotVerify() async {
+        let request = request()
+        let outcomes = OutcomeBox()
+        var steps = steps(for: request, outcomes: outcomes)
+        steps.install = { artifact in
+            .init(taskID: "queue-attempt", artifactID: artifact.artifactID, constraint: artifact.constraint,
+                  verification: .confirmed(bundleIdentifier: artifact.bundleIdentifier, installedVersion: "2.0"))
+        }
+        let result = await ManualAccountRefreshCoordinator().run(request, steps: steps)
+        XCTAssertEqual(result, .failed(.appChanged))
+        XCTAssertEqual(outcomes.records.last?.stage, AccountRefreshStage.verify.rawValue)
+        XCTAssertEqual(outcomes.records.last?.status, .failed)
     }
 
     func testCancellationRecordsCancelledAndRunsNothingLater() async {

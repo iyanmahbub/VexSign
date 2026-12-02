@@ -11,7 +11,6 @@ final class LibrarySigningAdapter: LibrarySigningProviding {
     private let repository: CoreDataWorkspaceRepository
     private var storage: Storage { repository.storage }
     private var cancelledRequests: Set<String> = []
-    private var successfulCertificates: [String: String] = [:]
 
     init(repository: CoreDataWorkspaceRepository) { self.repository = repository }
 
@@ -52,10 +51,22 @@ final class LibrarySigningAdapter: LibrarySigningProviding {
         do {
             let app = try storage.managedApp(matching: request.app)
             let certificate = try certificate(request.certificateID)
+            // A different certificate is an explicit in-sheet choice only
+            // with a completed review of that exact identity and profile.
+            let preservePriorSigner: Bool
+            if request.authorization != nil, request.options.automaticallyResolveSigningIdentity == false,
+               let selected = request.certificateID {
+                switch SigningContinuity.previousIdentity(for: app, storage: storage) {
+                case .none: preservePriorSigner = true
+                case .missing: preservePriorSigner = false
+                case .pinned(let previous): preservePriorSigner = selected == previous
+                }
+            } else { preservePriorSigner = true }
             PackageSigningCoordinator.signPackage(
                 app, using: request.options, icon: icon, certificate: certificate,
                 overridesBlockingPreflightIssues: request.overridesBlockingPreflightIssues,
                 notices: request.notices, requestID: request.id, reviewedAuthorization: request.authorization,
+                preservePriorSigner: preservePriorSigner, captureSettings: true,
                 isCancellationRequested: { [weak self] in self?.cancelledRequests.contains(request.id) == true },
                 onStage: { onEvent(.stage($0)) },
                 onVerified: { onEvent(.signatureVerified) },
@@ -65,9 +76,7 @@ final class LibrarySigningAdapter: LibrarySigningProviding {
                 self?.cancelledRequests.remove(request.id)
                 switch result {
                 case .success(let signed):
-                    let projected = Result { try repository.appRecord(signed) }
-                    if case .success = projected, let uuid = signed.certificate?.uuid { self?.successfulCertificates[request.id] = uuid }
-                    onEvent(.finished(projected))
+                    onEvent(.finished(Result { try repository.appRecord(signed) }))
                 case .failure(let error): onEvent(.finished(.failure(error)))
                 }
             }
@@ -109,7 +118,7 @@ final class LibrarySigningAdapter: LibrarySigningProviding {
         let worker = Task.detached(priority: .userInitiated) {
             let resolution = request.options.signingOption == .default
                 ? try SigningResolutionSession.review(bundle: directory, options: request.options, inventory: inventory,
-                    preferredIdentity: request.certificateID, deviceUDID: device) : nil
+                    preferredIdentity: request.certificateID, deviceUDID: device, recovery: request.recovery) : nil
             let report = try BundleExecutableAudit.inspect(directory,
                 excludingBundlePaths: Set(resolution?.plannedRemovals ?? []))
             let bytes = try StoragePreflight.logicalSize(directory)
@@ -145,15 +154,16 @@ final class LibrarySigningAdapter: LibrarySigningProviding {
         _ = try await AutoSignManager.shared.sign(row, overridingBlockingIssues: overridingBlockingIssues).get()
     }
     func captureSuccessfulRun(_ request: LibrarySigningRequest) throws {
-        defer { TweakImportSupport.discard(request.options.injectionFiles) }
-        let app = try storage.managedApp(matching: request.app)
-        let actualIdentity = successfulCertificates.removeValue(forKey: request.id)
-        SigningProfileStore.shared.capture(options: request.options, certificateUUID: actualIdentity, for: app)
+        TweakImportSupport.discard(request.options.injectionFiles)
     }
     func finishSuccessfulRun(_ request: LibrarySigningRequest, output: LibraryAppReference, deletesSource: Bool) throws {
         let source = try storage.managedApp(matching: request.app)
         let signed = try storage.managedApp(matching: output)
-        CleanupManager.shared.finishSign(source: source, output: signed, origin: .sheet, runDeletesSource: deletesSource)
+        // A reviewed recovery creates a variant. Keep its unchanged source
+        // even when the ordinary signing cleanup toggles would consume it.
+        let recovery = request.authorization.map { !$0.recovery.isEmpty || !$0.plannedRemovals.isEmpty } ?? false
+        CleanupManager.shared.finishSign(source: source, output: signed, origin: .sheet, runDeletesSource: deletesSource,
+            preserveSource: recovery)
     }
     func certificateMatchSummary(app: LibraryAppReference, certificateID: String) throws -> String? {
         let row = try storage.managedApp(matching: app)

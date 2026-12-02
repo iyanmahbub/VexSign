@@ -151,7 +151,12 @@ final class BackupManager {
 		// cleartext repository opt-in. Each stays a decision for this install.
 		"VexSign.serverMethod",
 		"VexSign.ipFix",
-		"VexSign.sources.allowInsecureHTTP"
+		"VexSign.sources.allowInsecureHTTP",
+        // Local consent and local observations are not portable settings.
+        OriginalIPAPreferences.enabledKey,
+        OriginalIPAPreferences.limitKey,
+        UnattendedSigningGrantStore.key,
+        CertificateRevocationSnapshot.storageKey
 	]
 
 	/// Namespaces whose every key is a security decision, never a portable preference.

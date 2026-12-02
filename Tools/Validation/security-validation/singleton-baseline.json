@@ -61,6 +61,7 @@
   "VexSign/Storage/FileSystem/Cache/CleanupHistory.swift": 1,
   "VexSign/Storage/FileSystem/Cache/CleanupManager.swift": 1,
   "VexSign/Storage/FileSystem/Cache/StorageManager.swift": 1,
+  "VexSign/Storage/FileSystem/Originals/OriginalIPAStore.swift": 1,
   "VexSign/Storage/Keychain/AppLockManager.swift": 1,
   "VexSign/Storage/Keychain/StrictHidingSnapshot.swift": 1,
   "VexSign/Storage/Repositories/LibraryStatusStore.swift": 1,

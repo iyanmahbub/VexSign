@@ -176,7 +176,19 @@ final class BatchJobRunner: ObservableObject {
         let requestID = UUID().uuidString
         signingRequestID = requestID
 			let result = await withCheckedContinuation { (continuation: CheckedContinuation<Result<Signed, Error>, Never>) in
-				PackageSigningCoordinator.signPackage(app, using: options, icon: icon, certificate: _certificate, requestID: requestID,
+                let certificate: CertificatePair?
+                do {
+                    switch SigningContinuity.previousIdentity(for: app) {
+                    case .none: certificate = _certificate
+                    case .missing where options.signingOption == .default: throw LibraryMaintenanceError.identityUnavailable
+                    case .missing: certificate = nil
+                    case .pinned(let reference): certificate = try Storage.shared.managedCertificate(id: reference)
+                    }
+                } catch {
+                    continuation.resume(returning: .failure(error))
+                    return
+                }
+				PackageSigningCoordinator.signPackage(app, using: options, icon: icon, certificate: certificate, requestID: requestID,
                     isCancellationRequested: { self._cancelled }) { result in
 					continuation.resume(returning: result)
 				}

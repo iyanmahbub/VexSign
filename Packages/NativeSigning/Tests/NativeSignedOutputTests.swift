@@ -74,6 +74,16 @@ final class NativeSignedOutputTests: XCTestCase {
         XCTAssertEqual(index.entries.count, 3)
         XCTAssertEqual(try NativeIPAEntryDecoder.decode(archive: first, entry: XCTUnwrap(index.entries.first { $0.path.hasSuffix("Main") })), Data([1, 2, 3]))
     }
+    func testNonASCIIZIPNamesSetTheSameEncodingInBothHeaders() throws {
+        let name = "Payload/Fixture.app/cafe\u{301}-বাংলা.txt"
+        let zip = try NativeStoredZIPWriter.encode([.init(path: name, bytes: Data([1]))])
+        let central = 30 + name.utf8.count + 1
+        XCTAssertEqual(zip[7] & 8, 8) // high byte of local flag 11
+        XCTAssertEqual(zip[central + 9] & 8, 8) // high byte of central flag 11
+        let readBack = try XCTUnwrap(NativeIPAArchiveIndex.inspect(zip).entries.first?.path)
+        XCTAssertTrue(readBack.utf8.elementsEqual(name.utf8))
+    }
+
     func testZIPUnsafeAndCollidingNamespacesReject() throws {
         for path in ["../outside", "/absolute", "a/../b", "a\\b", "A:stream", "a//b", "a./b", "a /b"] {
             XCTAssertThrowsError(try NativeStoredZIPWriter.encode([.init(path: path, bytes: Data([1]))]), path)

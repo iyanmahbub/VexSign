@@ -31,6 +31,15 @@ final class InstallQueue: ObservableObject {
     private var preparedNext: (id: String, installer: AppInstaller)?
 	private var unifiedTask: UnifiedTask?
     private var preserveDeliveryOnTeardown = false
+    private struct RefreshWait {
+        let id: UUID
+        let artifactID: String
+        let constraint: RefreshInstallConstraint
+        let startedAt: Date
+        var taskID: String? = nil
+        let continuation: CheckedContinuation<RefreshInstallReceipt, Error>
+    }
+    private var refreshWait: RefreshWait?
     var currentTaskID: String? { unifiedTask?.id }
 	/// The installation attempt registered with `LibraryStatusStore` for the installer in flight,
 	/// so the library can publish `Installing` for exactly as long as the attempt is monitored.
@@ -52,7 +61,11 @@ final class InstallQueue: ObservableObject {
     /// reports its actionable error rather than queue bookkeeping accidentally treating it as OTA.
     private func _installationMethod(for entry: AnyApp) -> Int {
         Self.installationMethod(isExport: entry.archive) {
-            try SigningModeManager.shared.pipeline(for: entry.base).installationMethodValue
+            let method = try SigningModeManager.shared.pipeline(for: entry.base).installationMethodValue
+            if let constraint = entry.refreshConstraint, InstallMethodKind.selected(forStoredValue: method) != constraint.target.method {
+                throw LibraryMaintenanceError.installRoute
+            }
+            return method
         }
     }
 
@@ -86,19 +99,62 @@ final class InstallQueue: ObservableObject {
 		if isFinished { clear() }
 	}
 
-	func enqueue(_ app: AppInfoPresentable, exporting: Bool = false) {
-		let entry = AnyApp(base: app, archive: exporting)
-		guard !apps.contains(where: { $0.id == entry.id }) else { return }
+    func enqueue(_ app: AppInfoPresentable, exporting: Bool = false) {
+        if isFinished { _reset() }
+        let entry = AnyApp(base: app, archive: exporting)
+        guard !apps.contains(where: { $0.id == entry.id }) else { return }
+        append(entry)
+    }
 
-		if isFinished { _reset() }
-		apps.append(entry)
-		outcomes[entry.id] = .pending
+    func installRefresh(_ app: AppInfoPresentable, constraint: RefreshInstallConstraint) async throws -> RefreshInstallReceipt {
+        try Task.checkCancellation()
+        if isFinished { _reset() }
+        guard let uuid = app.uuid, apps.isEmpty, refreshWait == nil,
+              UIApplication.shared.applicationState != .background else { throw AppOperationRegistry.Busy() }
+        // A pause from a retired run must not strand this awaited entry.
+        isPaused = false
+        let id = UUID()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard !Task.isCancelled else { continuation.resume(throwing: CancellationError()); return }
+                refreshWait = RefreshWait(id: id, artifactID: uuid, constraint: constraint, startedAt: Date(), continuation: continuation)
+                append(AnyApp(base: app, refreshConstraint: constraint))
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard let self, self.refreshWait?.id == id else { return }
+                self.skip()
+            }
+        }
+    }
 
-		InstallQueueWindow.shared.ensure()
-		isSheetPresented = true
-		activate()
+    private func append(_ entry: AnyApp) {
+        apps.append(entry)
+        outcomes[entry.id] = .pending
+        InstallQueueWindow.shared.ensure()
+        isSheetPresented = true
+        activate()
         if installer?.hasPackaged == true { _prepareNext() }
-	}
+    }
+
+    private func refreshResult(task: UnifiedTask?, termination: RefreshInstallTermination, now: Date) -> Result<RefreshInstallReceipt, Error>? {
+        guard let wait = refreshWait else { return nil }
+        return Result {
+            try termination.receipt(taskID: task?.id, expectedTaskID: wait.taskID, artifactID: wait.artifactID,
+                trace: task?.context, constraint: wait.constraint, preparedPackageSHA256: installer?.preparedPackageSHA256,
+                startedAt: wait.startedAt, now: now)
+        }
+    }
+
+    private func finishRefresh(_ result: Result<RefreshInstallReceipt, Error>?) {
+        guard let wait = refreshWait, let result else { return }
+        refreshWait = nil
+        wait.continuation.resume(with: result)
+    }
+
+    private func finishRefresh(task: UnifiedTask?, termination: RefreshInstallTermination = .stopped) {
+        finishRefresh(refreshResult(task: task, termination: termination, now: Date()))
+    }
 
 	private func _recordInstallOutcome(status: OperationOutcomeStatus, reason: String?) {
 		guard let outcomeRecorder else { return }
@@ -120,7 +176,7 @@ final class InstallQueue: ObservableObject {
     /// not another archive build, prompt or server. Pause keeps a ready package parked.
     private func _prepareNext() {
         guard !isFinished, !hasFailure, installer?.hasPackaged == true,
-              let current, let next = upcoming.first else { return }
+              let current, let next = upcoming.first, next.refreshConstraint == nil else { return }
         let currentMethod = _installationMethod(for: current)
         let nextMethod = _installationMethod(for: next)
         guard currentMethod == 0,
@@ -165,15 +221,18 @@ final class InstallQueue: ObservableObject {
 		}
 
         let installer: AppInstaller
-        if let prepared = preparedNext, prepared.id == current.id,
+        if let prepared = preparedNext, current.refreshConstraint == nil, prepared.id == current.id,
            !useLocalhost, prepared.installer.preparationMatchesSettings {
             installer = prepared.installer
             preparedNext = nil
         } else {
             _discardPreparation()
-            installer = AppInstaller(app: current.base, isSharing: current.archive, useLocalhost: useLocalhost)
+            installer = AppInstaller(app: current.base, isSharing: current.archive,
+                useLocalhost: useLocalhost || current.refreshConstraint?.target == .localOTA,
+                refreshConstraint: current.refreshConstraint)
         }
         if let task = unifiedTask {
+            if current.refreshConstraint != nil { refreshWait?.taskID = task.id }
             var trace = TaskContext()
             trace.appVersion = TaskContext.versionToken(current.base.version)
             trace.expectedBundleIdentifier = current.base.identifier
@@ -333,8 +392,9 @@ final class InstallQueue: ObservableObject {
 	}
 
 	/// Skips the current app permanently (marks it skipped and moves on).
-	func skip(forEntryID entryID: String? = nil) {
-		guard !isFinished, let current, entryID == nil || current.id == entryID else { return }
+	func skip(forEntryID entryID: String? = nil, failureID: UUID? = nil) {
+        guard !isFinished, let current, entryID == nil || current.id == entryID,
+              failureID == nil || failurePresentation?.id == failureID else { return }
 		// A completion can arrive just before SwiftUI removes the Skip control. Ignore
 		// that stale tap so it cannot cancel the successful item's automatic dismissal.
 		guard Self.canSkip(outcome: outcomes[current.id], hasFailure: failurePresentation != nil) else { return }
@@ -349,11 +409,13 @@ final class InstallQueue: ObservableObject {
             task.context?.confirmationReason = preserveDeliveryOnTeardown
                 ? "monitoring-stopped-install-may-continue" : "preparation-cancelled"
             _recordVerificationAttempts(on: task)
+            finishRefresh(task: task)
             task.context?.monitoringActive = false
             UnifiedTaskCenter.shared.transition(task, to: Self.phaseAfterStoppingMonitoring(hasHandedOff: preserveDeliveryOnTeardown))
             latestReportTask = task
             unifiedTask = nil
         }
+        finishRefresh(task: nil)
         if !current.archive {
             Toast.info(.localized("Stopped monitoring this app. An installation already accepted by iOS may continue."))
         }
@@ -372,7 +434,8 @@ final class InstallQueue: ObservableObject {
 		hasFailure || outcome == .pending
 	}
 
-    func stopAfterFailure() {
+    func stopAfterFailure(failureID: UUID) {
+        guard failurePresentation?.id == failureID else { return }
         NBHaptic.tap()
         _abandonAndFinish()
     }
@@ -380,19 +443,23 @@ final class InstallQueue: ObservableObject {
 	/// Retries the app at `index` (or the current one) by reinstating it and advancing back.
 	/// An unconfirmed handoff needs an explicit Home Screen check before this can start another
 	/// attempt; a transport or monitoring timeout alone is not permission to reinstall.
-	func retryCurrent(useLocalhost: Bool = false, afterManualDeviceCheck: Bool = false) {
-		guard apps.indices.contains(index) else { return }
+	func retryCurrent(failureID: UUID, useLocalhost: Bool = false, afterManualDeviceCheck: Bool = false) {
+        guard apps.indices.contains(index), let failure = failurePresentation, failure.id == failureID else { return }
         // Checked before anything is torn down, so a refused retry leaves the failed attempt
         // and its report exactly as they were. The retiring installer is this queue's own,
         // so it is not a duplicate; one for the same copy elsewhere would be.
         let entry = apps[index]
+        guard failure.canRetry, entry.refreshConstraint == nil else {
+            Toast.info(.localized("Check the Home Screen, then start a new refresh review if needed."))
+            return
+        }
         let directory = Storage.shared.getAppDirectory(for: entry.base)
         let present = directory.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         let duplicate = (UnifiedTaskCenter.shared.tasks).contains {
             $0.kind == .install && $0.phase.isInProgress && $0.subjectID == entry.base.uuid
                 && entry.base.uuid != nil && $0.id != unifiedTask?.id
         }
-        let outcomeUnknown = failurePresentation?.requiresDeviceCheckBeforeRetry == true
+        let outcomeUnknown = failure.requiresDeviceCheckBeforeRetry
         switch InstallRetryPolicy.refusal(signedCopyPresent: present, duplicateInFlight: duplicate,
             outcomeUnknown: outcomeUnknown, afterManualDeviceCheck: afterManualDeviceCheck) {
         case .signedCopyMissing:
@@ -431,32 +498,16 @@ final class InstallQueue: ObservableObject {
     var latestReportTask: UnifiedTask?
 
     private func _handle(_ result: Result<AppInstaller.Outcome, Error>, attemptID: String? = nil) {
-        if case .success(.installed) = result {
-            let method = InstallationEvidenceMethod(
-                code: unifiedTask?.context?.installationMethod ?? installer?.installationMethodCode
-            )
-            let exactEvidence = unifiedTask?.context?.hasConfirmedInstallation(notAfter: Date()) == true
-            guard InstallCompletionEvidencePolicy.allowsInstalledOutcome(
-                method: method, hasExactPairedDeviceEvidence: exactEvidence
-            ) else {
-                // Never delete a library copy, advance a success counter, or offer Open solely
-                // because a producer called its callback "installed". Keep the reason aligned
-                // with the route: OTA transport completion is not device confirmation.
-                unifiedTask?.context?.confirmationReason = method.rejectedInstalledReason
-                _handle(.failure(InstallConfirmation.Failure(verdict: .timedOutVerifying)), attemptID: attemptID)
-                return
-            }
+        if case .success(.installedOtherVersion(let version)) = result {
+            _handle(.failure(InstallConfirmation.Failure(verdict: .installedOtherVersion(version))), attemptID: attemptID)
+            return
         }
-
-		// An installer completion is always terminal, so the monitored attempt ends here — before
-		// any branch presents, advances or resets. A confirmed install was already recorded by the
-		// installer, and ending the attempt is what lets that evidence become the published state.
-		_endInstallationAttempt(expecting: attemptID)
+        let now = Date()
         if let task = unifiedTask {
             latestReportTask = task
-            task.context?.installationMethod = installer?.installationMethodCode
+            if let installer { task.context?.installationMethod = installer.installationMethodCode }
             task.context?.monitoringActive = false
-            task.context?.lastReconciliationAt = Date()
+            task.context?.lastReconciliationAt = now
             _recordVerificationAttempts(on: task)
             if task.context?.confirmationReason == nil {
                 switch result {
@@ -465,9 +516,49 @@ final class InstallQueue: ObservableObject {
                 case .success(.guestImportPrepared): task.context?.confirmationReason = "guest-prepared-not-installed"
                 case .success(.exported): task.context?.confirmationReason = "exported-not-installed"
                 case .success(.cancelled): task.context?.confirmationReason = "cancelled"
-                case .failure: task.context?.confirmationReason = "operation-failed"
+                case .failure(let error):
+                    if let failure = error as? InstallConfirmation.Failure {
+                        task.context?.confirmationReason = failure.verdict.diagnosticCode
+                    } else {
+                        task.context?.confirmationReason = "operation-failed"
+                    }
                 }
             }
+        }
+        let isRefresh = current?.refreshConstraint != nil
+        var confirmedRefresh: Result<RefreshInstallReceipt, Error>?
+        if case .success(.installed) = result {
+            let method = InstallationEvidenceMethod(code: unifiedTask?.context?.installationMethod)
+            let exactEvidence: Bool
+            if isRefresh {
+                // Evaluate the same receipt the waiter will receive while this
+                // attempt still owns its handoff time, package digest and task.
+                let candidate = refreshResult(task: unifiedTask, termination: .installed, now: now)
+                if case .success(let receipt)? = candidate, case .confirmed = receipt.verification {
+                    confirmedRefresh = candidate
+                    exactEvidence = true
+                } else {
+                    exactEvidence = false
+                }
+            } else {
+                exactEvidence = unifiedTask?.context?.hasConfirmedInstallation(notAfter: now) == true
+            }
+            guard InstallCompletionEvidencePolicy.allowsInstalledOutcome(
+                method: method, hasExactPairedDeviceEvidence: exactEvidence
+            ) else {
+                unifiedTask?.context?.confirmationReason = method.rejectedInstalledReason
+                _handle(.failure(InstallConfirmation.Failure(verdict: .timedOutVerifying)), attemptID: attemptID)
+                return
+            }
+        }
+        _endInstallationAttempt(expecting: attemptID)
+        switch result {
+        case .success(.installed): finishRefresh(confirmedRefresh)
+        case .success(.cancelled): finishRefresh(task: unifiedTask)
+        case .success(.installedOtherVersion): return // normalized before recording an outcome
+        case .success(.exported), .success(.guestImportPrepared):
+            finishRefresh(task: unifiedTask, termination: .failed(LibraryMaintenanceError.installRoute))
+        case .failure: break // classify the error before settling the waiter
         }
 		switch result {
 		case .success(.cancelled):
@@ -522,17 +613,13 @@ final class InstallQueue: ObservableObject {
 			DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
 				UIActivityViewController.show(activityItems: [package])
 			}
-        case .success(.installedOtherVersion(let version)):
-            // Defense in depth for a late/legacy producer. A different installed
-            // version is not completion of this artifact and must not delete it.
-            _handle(.failure(InstallConfirmation.Failure(verdict: .installedOtherVersion(version))), attemptID: attemptID)
 
 		case .success:
             NBHaptic.notify(.success)
             Toast.success(.localized("Installation completed"), systemImage: "checkmark.circle.fill")
 			if let current { outcomes[current.id] = .succeeded }
 			_recordInstallOutcome(status: .succeeded, reason: nil)
-			if let app = installer?.app { InstallCleanup.stage(app) }
+			if current?.refreshConstraint == nil, let app = installer?.app { InstallCleanup.stage(app) }
 			_syncUnifiedTaskProgress()
             _finishUnifiedTask()
 			// Let the finished ring land before the next app takes over. The scheduled advance is
@@ -550,6 +637,7 @@ final class InstallQueue: ObservableObject {
             // filtering its own install status is not a failed install; an install that never
             // started put nothing on the device either, and must not imply it might have.
             let kind = FailureKind.resolve(error: error, needsTrust: localTrustFailure != nil)
+            finishRefresh(task: unifiedTask, termination: kind == .unconfirmed ? .unconfirmed(error) : .failed(error))
 			if kind.recordsFailure {
 				unifiedTask?.context?.recordFailure(error)
 			}
@@ -562,31 +650,35 @@ final class InstallQueue: ObservableObject {
 				status: kind == .unconfirmed ? .unconfirmed : .failed,
 				reason: error.localizedDescription
 			)
-			if let task = unifiedTask {
-				UnifiedTaskCenter.shared.transition(task, to: kind.taskPhase,
-													error: kind.taskPhase == .unconfirmed ? nil : error.localizedDescription)
-				// Keep this terminal attempt; a retry starts a separate record.
-                let failedEntryID = current?.id
-                UnifiedTaskCenter.shared.registerRetry(task) { [weak self] in
-                    guard let self, self.current?.id == failedEntryID, self.failurePresentation != nil else {
-                        Toast.info(.localized("Restart installation from Signed Apps. The original task report is retained."))
-                        return
-                    }
-                    // The Task Center's retry action is registered only after its own
-                    // explicit "check the Home Screen" confirmation for unconfirmed installs.
-                    self.retryCurrent(afterManualDeviceCheck: kind.requiresDeviceCheckBeforeRetry)
-                }
-				unifiedTask = nil
-			}
-            failurePresentation = FailurePresentation(
+            let failure = FailurePresentation(
                 title: kind.title,
-                message: kind.summary,
+                message: isRefresh
+                    ? .localized("Review the result and check the device. To try again, start a new refresh review.")
+                    : kind.summary,
                 details: LogRedaction.redact(localTrustFailure?.localizedDescription ?? error.localizedDescription),
                 needsTrust: kind == .needsTrust,
-                canRetryLocally: installer?.canRetryUsingLocalhost == true,
+                canRetryLocally: !isRefresh && installer?.canRetryUsingLocalhost == true,
+                canRetry: !isRefresh,
                 requiresDeviceCheckBeforeRetry: kind.requiresDeviceCheckBeforeRetry,
                 waitingCount: upcoming.count
             )
+            failurePresentation = failure
+            if let task = unifiedTask {
+                UnifiedTaskCenter.shared.transition(task, to: kind.taskPhase,
+                    error: kind.taskPhase == .unconfirmed ? nil : error.localizedDescription)
+                if failure.canRetry {
+                    let failedEntryID = current?.id
+                    let failureID = failure.id
+                    UnifiedTaskCenter.shared.registerRetry(task) { [weak self] in
+                        guard let self, self.current?.id == failedEntryID, self.failurePresentation?.id == failureID else {
+                            Toast.info(.localized("Restart installation from Signed Apps. The original task report is retained."))
+                            return
+                        }
+                        self.retryCurrent(failureID: failureID, afterManualDeviceCheck: kind.requiresDeviceCheckBeforeRetry)
+                    }
+                }
+                unifiedTask = nil
+            }
             if kind.releasesSheet {
                 // Keep the report and recovery actions in Activity/the queue pill,
                 // but do not hold the whole app behind an unobservable spinner.
@@ -687,6 +779,7 @@ final class InstallQueue: ObservableObject {
 		for entry in apps.dropFirst(index + 1) where outcomes[entry.id] == nil || outcomes[entry.id] == .pending {
 			outcomes[entry.id] = .skipped
 		}
+        finishRefresh(task: unifiedTask)
 		_teardownInstaller()
 		isFinished = true
 		_finishUnifiedTask(cancelled: true)
@@ -722,6 +815,18 @@ final class InstallQueue: ObservableObject {
         _discardPreparation()
         advanceScheduler.cancel()
         failurePresentation = nil
+        if let task = unifiedTask {
+            preserveDeliveryOnTeardown = installer?.stopPreparingForMonitoringEnd() == true
+            task.context?.monitoringActive = false
+            task.context?.confirmationReason = preserveDeliveryOnTeardown
+                ? "monitoring-stopped-install-may-continue" : "preparation-cancelled"
+            _recordVerificationAttempts(on: task)
+            finishRefresh(task: task)
+            if !task.phase.isTerminal {
+                UnifiedTaskCenter.shared.transition(task, to: Self.phaseAfterStoppingMonitoring(hasHandedOff: preserveDeliveryOnTeardown))
+            }
+        }
+        finishRefresh(task: nil)
 		_teardownInstaller()
 		apps.removeAll()
 		index = 0

@@ -128,12 +128,21 @@ protocol PlatformSystemAdapting: AnyObject {
         onConfirm: @escaping () -> Void,
         onCancel: @escaping () -> Void
     )
+    func presentIncomingIPAReview(filename: String, targets: [LiveContainerTarget], preferGuest: Bool,
+                                  onImport: @escaping () -> Void, onHandoff: @escaping (LiveContainerTarget) -> Void,
+                                  onCancel: @escaping @MainActor @Sendable () -> Void)
     func presentErrorWithCopy(title: String, message: String)
     func triggerHapticFeedback(success: Bool)
 }
 
 @MainActor
 extension PlatformSystemAdapting {
+    func presentIncomingIPAReview(filename: String, targets: [LiveContainerTarget], preferGuest: Bool,
+                                  onImport: @escaping () -> Void, onHandoff: @escaping (LiveContainerTarget) -> Void,
+                                  onCancel: @escaping @MainActor @Sendable () -> Void) {
+        onCancel()
+    }
+
     /// Compatibility default for test doubles and secondary adapters. The iOS
     /// adapter overrides this so a declined consent can be reported; callers
     /// must never rely on the default to clean up sensitive staged files.

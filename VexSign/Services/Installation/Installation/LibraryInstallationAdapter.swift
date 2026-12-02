@@ -26,6 +26,17 @@ final class LibraryInstallationAdapter: LibraryInstallationProviding {
         return exporting ? .queuedForExport : (guest ? .submittedForGuestImport : .submittedForInstallation)
     }
 
+    func enqueueRefresh(_ reference: LibraryAppReference, constraint: RefreshInstallConstraint) async throws -> RefreshInstallReceipt {
+        let app = try storage.managedApp(matching: reference)
+        guard app.isSigned, app.identifier == constraint.bundleIdentifier, app.version == constraint.version else {
+            throw LibraryMaintenanceError.sourceMismatch
+        }
+        guard try readiness(app: reference).method == constraint.target.method else {
+            throw LibraryMaintenanceError.installRoute
+        }
+        return try await InstallQueue.shared.installRefresh(app, constraint: constraint)
+    }
+
     func installVerifiedLibraryApp(_ reference: LibraryAppReference, allowingIssues: Bool) throws -> LibraryInstallationSubmission {
         let app = try storage.managedApp(matching: reference)
         let isGuest = try SigningModeManager.shared.pipeline(for: app) == .containerized

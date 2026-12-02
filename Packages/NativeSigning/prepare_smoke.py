@@ -109,6 +109,17 @@ def apply_anisette_v3_overlay(deps, lock):
     return specs
 
 
+def apply_phone_auth_overlay(deps, lock):
+    spec = lock['phone_auth_overlay']
+    relative = 'Sources/DeveloperPortal/Authentication.swift'
+    original = deps / 'sidesign' / relative
+    source = ROOT / 'Packages/SideSign' / relative
+    if digest(original.read_bytes()) != spec['upstream_sha256'] or digest(source.read_bytes()) != spec['overlay_sha256']:
+        raise ValueError('Phone authentication source changed; review before building')
+    shutil.copy2(source, original)
+    return spec
+
+
 def apply_privacy_overlays(deps, lock, originals):
     module_spec = importlib.util.spec_from_file_location('suppress_sdk_logging', HERE / "patches/suppress_sdk_logging.py")
     module = importlib.util.module_from_spec(module_spec)
@@ -439,10 +450,12 @@ def prepare(work, lock):
     profile_overlay = apply_profile_overlay(deps, lock)
     certificate_inventory_overlay = apply_certificate_inventory_overlay(deps, lock)
     der_boolean_correction = apply_der_boolean_correction(deps, lock, work / 'UpstreamSigningSources')
+    phone_auth_overlay = apply_phone_auth_overlay(deps, lock)
     first_party_hashes = install_smoke_sources(work)
     (work / 'provenance.json').write_text(json.dumps({
         'anisette_v3_overlay': anisette_v3_overlay,
         'der_boolean_correction': der_boolean_correction,
+        'phone_auth_overlay': phone_auth_overlay,
         'inputs': lock, 'manifest_overlays': modifications, 'first_party_sha256': first_party_hashes, 'privacy_overlays': privacy_hashes,
         'csr_overlay': csr_overlay, 'registration_overlay': registration_overlay, 'profile_overlay': profile_overlay, 'certificate_inventory_overlay': certificate_inventory_overlay,
         'privacy_script_sha256': digest((HERE / "patches/suppress_sdk_logging.py").read_bytes())

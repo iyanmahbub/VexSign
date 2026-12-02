@@ -19,6 +19,9 @@ import NimbleExtensions
 final class AppContainer: ObservableObject {
     let core: CoreDomainPorts
     let bootstrapper: AppBootstrapper
+    let liveContainer: any LiveContainerBridging
+    let temporarySharing: any TemporaryFileSharing
+    let libraryMaintenance: (any LibraryMaintenanceProviding)?
     let grandSlamAuth: GrandSlamAuthClient
     let resumableDownloads: ResumableDownloadCoordinator
     let repositoryTransportPreferences: any RepositoryTransportPreferences
@@ -139,6 +142,9 @@ final class AppContainer: ObservableObject {
         homePackageEnqueue: @escaping (URL, Bool) -> Void,
         homeURLDownload: @escaping (URL) -> Bool,
         homeRevealTab: @escaping (TabEnum) -> Void,
+        liveContainer: any LiveContainerBridging = UnavailableLiveContainerBridge(),
+        temporarySharing: any TemporaryFileSharing = UIKitTemporaryFileSharing(),
+        libraryMaintenance: (any LibraryMaintenanceProviding)? = nil,
         core: CoreDomainPorts = .unwired(),
         bootstrapper: AppBootstrapper = AppBootstrapper(),
         grandSlamAuth: GrandSlamAuthClient = GrandSlamAuthClient(account: { NativeSigningManager.shared }),
@@ -146,6 +152,9 @@ final class AppContainer: ObservableObject {
         encryptedBackups: EncryptedBackupService = EncryptedBackupService(),
         repositoryTransportPreferences: any RepositoryTransportPreferences = SecurityPolicyGateway()
     ) {
+        self.liveContainer = liveContainer
+        self.temporarySharing = temporarySharing
+        self.libraryMaintenance = libraryMaintenance
         self.core = core
         self.bootstrapper = bootstrapper
         self.grandSlamAuth = grandSlamAuth
@@ -296,6 +305,14 @@ final class AppContainer: ObservableObject {
         let repositories = RepositoryWorkspaceAdapter(catalog: SourceCatalogStore.shared, repository: workspaceRepository)
         let sharing = UIKitTemporaryFileSharing()
         let certificateWorkspace = CertificateWorkspaceAdapter(repository: workspaceRepository, sharing: sharing)
+        let libraryInstallation = LibraryInstallationAdapter(storage: workspaceRepository.storage)
+        let liveContainer = LiveContainerBridgeService { reference in
+            let app = try workspaceRepository.storage.managedApp(matching: reference)
+            guard let bundle = workspaceRepository.storage.getAppDirectory(for: app) else {
+                throw WorkspaceAccessError.missingRecord
+            }
+            return bundle
+        }
         return AppContainer(
             workspaceRepository: workspaceRepository,
             libraryCloning: LibraryCloningAdapter(repository: workspaceRepository, cloner: AppCloner.shared),
@@ -313,7 +330,7 @@ final class AppContainer: ObservableObject {
             repositoryCatalog: repositories,
             repositoryManagement: repositories,
             librarySigning: LibrarySigningAdapter(repository: workspaceRepository),
-            libraryInstallation: LibraryInstallationAdapter(storage: Storage.shared),
+            libraryInstallation: libraryInstallation,
             installationQueue: InstallationQueueAdapter(queue: InstallQueue.shared, repository: workspaceRepository),
             certificateWorkspace: certificateWorkspace,
             signingPreferences: SigningPreferencesAdapter(sharing: sharing),
@@ -430,6 +447,12 @@ final class AppContainer: ObservableObject {
                     },
                     stageBackupFile: { url in
                         backups.stage(url)
+                    },
+                    liveContainer: liveContainer,
+                    guestPreferences: {
+                        let defaults = UserDefaults.standard
+                        return (defaults.bool(forKey: LiveContainerPreferences.preferUnsignedKey),
+                                defaults.string(forKey: LiveContainerPreferences.defaultTargetKey) ?? LiveContainerTarget.primary.rawValue)
                     }
                 )
             },
@@ -459,6 +482,9 @@ final class AppContainer: ObservableObject {
                 TabBarPreferences.shared.setHidden(tab, false)
                 TabSelectionObserver.shared.selectedTab = tab
             },
+            liveContainer: liveContainer,
+            temporarySharing: sharing,
+            libraryMaintenance: LibraryMaintenanceService(repository: workspaceRepository, installation: libraryInstallation),
             core: core
         )
     }

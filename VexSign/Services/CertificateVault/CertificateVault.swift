@@ -155,6 +155,16 @@ actor CertificateVault {
         try persist()
     }
 
+    func exportForLiveContainer(certificateID: String, profileURL: URL, password: String) throws -> VaultLiveContainerExportFile {
+        try requireHealthyInventory()
+        guard let certificate = state.certificates.first(where: { $0.id == certificateID }) else {
+            throw VaultError.certificateNotFound
+        }
+        guard let identity = keychain.identity(id: certificateID) else { throw VaultLiveContainerExport.Failure.key }
+        let data = try documentReader.read(profileURL)
+        return try VaultLiveContainerExport.prepare(identity: identity, certificate: certificate, profileData: data, password: password)
+    }
+
     // MARK: - Profiles
 
     @discardableResult

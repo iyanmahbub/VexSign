@@ -45,11 +45,11 @@ final class InstallationQueueModel: ObservableObject {
     func pause() { useCase.pause() }
     func resume() { useCase.resume() }
     func clear() { useCase.clear() }
-    func skip(forEntryID id: String? = nil) { useCase.skip(entryID: id) }
-    func retryCurrent(entryID: String?, useLocalhost: Bool = false, afterManualDeviceCheck: Bool = false) {
-        useCase.retry(entryID: entryID, useLocalhost: useLocalhost, afterManualDeviceCheck: afterManualDeviceCheck)
+    func skip(forEntryID id: String? = nil, failureID: UUID? = nil) { useCase.skip(entryID: id, failureID: failureID) }
+    func retryCurrent(entryID: String?, failureID: UUID, useLocalhost: Bool = false, afterManualDeviceCheck: Bool = false) {
+        useCase.retry(entryID: entryID, failureID: failureID, useLocalhost: useLocalhost, afterManualDeviceCheck: afterManualDeviceCheck)
     }
-    func stopAfterFailure() { useCase.stopAfterFailure() }
+    func stopAfterFailure(failureID: UUID) { useCase.stopAfterFailure(failureID: failureID) }
     func setFallbackPresented(_ presented: Bool) { useCase.setFallbackPresented(presented) }
     private func apply(_ result: Result<InstallationQueueState, Error>) {
         switch result {

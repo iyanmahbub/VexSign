@@ -29,6 +29,10 @@ final class AppOperationRegistry: Sendable {
         app.uuid.map { "\(app.isSigned ? "signed" : "imported"):\($0)" }
     }
 
+    static func key(_ app: LibraryAppReference) -> String {
+        "\(app.isSigned ? "signed" : "imported"):\(app.uuid)"
+    }
+
     func isBusy(_ key: String?) -> Bool {
         guard let key else { return false }
         return state.withLock { $0.owners[key] != nil }

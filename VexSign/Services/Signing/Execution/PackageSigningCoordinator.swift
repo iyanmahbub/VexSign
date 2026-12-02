@@ -24,6 +24,11 @@ enum PackageSigningCoordinator {
         notices: [String] = [],
         requestID: String = UUID().uuidString,
         reviewedAuthorization: SigningResolutionAuthorization? = nil,
+        preservePriorSigner: Bool = true,
+        continuityArtifactID: String? = nil,
+        approvedCertificateUUID: String? = nil,
+        requiredSignerFingerprint: String? = nil,
+        captureSettings: Bool = false,
         isCancellationRequested: @escaping @MainActor () -> Bool = { false },
         onStage: (@MainActor (SigningStage) -> Void)? = nil,
         onVerified: (@MainActor () -> Void)? = nil,
@@ -43,6 +48,7 @@ enum PackageSigningCoordinator {
 
         Task { @MainActor in
             var request = initialRequest
+            var reviewedSigner: (uuid: String, fingerprint: String)?
             guard !isCancellationRequested() else {
                 completion(.failure(CancellationError()))
                 return
@@ -51,11 +57,49 @@ enum PackageSigningCoordinator {
                 do {
                     guard let bundle = Storage.shared.getAppDirectory(for: app) else { throw SigningFileHandlerError.appNotFound }
                     let inventory = try SigningIdentityStore.snapshot()
-                    let preferred = certificate?.objectID.uriRepresentation().absoluteString
+                    var required = certificate?.objectID.uriRepresentation().absoluteString
+                    var resolvedOptions = options
+                    var priorBundles: [URL] = []
+                    var expectedPriorBundles = 0
+                    var savedFingerprint = requiredSignerFingerprint
+                    if preservePriorSigner {
+                        switch SigningContinuity.previousIdentity(for: app, installedUUID: continuityArtifactID) {
+                        case .none: break
+                        case .missing: throw LibraryMaintenanceError.identityUnavailable
+                        case .pinned(let reference):
+                            required = reference
+                            resolvedOptions.automaticallyResolveSigningIdentity = false
+                            if app.isSigned {
+                                priorBundles = [bundle]
+                                expectedPriorBundles = 1
+                            } else {
+                                let copies = SigningContinuity.previousCopies(for: app, installedUUID: continuityArtifactID)
+                                expectedPriorBundles = copies.count
+                                priorBundles = copies.compactMap(\.bundleURL)
+                                if copies.isEmpty {
+                                    guard let captured = SigningProfileStore.shared.profile(forBundleID: app.identifier)?.certificateFingerprint else {
+                                        throw LibraryMaintenanceError.identityUnavailable
+                                    }
+                                    guard savedFingerprint == nil || savedFingerprint == captured else { throw LibraryMaintenanceError.identityUnavailable }
+                                    savedFingerprint = captured
+                                }
+                            }
+                        }
+                    }
+                    let preferred = required
+                    let effectiveOptions = resolvedOptions
+                    let prior = priorBundles
+                    let expected = expectedPriorBundles
+                    let capturedFingerprint = savedFingerprint
                     let device = PairingBridge.inspectPairingRecord().udid
                     let worker = Task.detached(priority: .userInitiated) {
-                        try SigningResolutionSession.review(bundle: bundle, options: options, inventory: inventory,
-                            preferredIdentity: preferred, deviceUDID: device)
+                        let current = try SigningResolutionSession.review(bundle: bundle, options: effectiveOptions, inventory: inventory,
+                            preferredIdentity: preferred, deviceUDID: device, recovery: reviewedAuthorization?.recovery ?? .init())
+                        if current.isReady {
+                            try SigningContinuity.requireSigner(current.components.first?.resolvedPreference?.certificateFingerprint,
+                                matching: prior, expected: expected, savedFingerprint: capturedFingerprint)
+                        }
+                        return current
                     }
                     let review = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
                     guard !isCancellationRequested() else { throw CancellationError() }
@@ -69,7 +113,14 @@ enum PackageSigningCoordinator {
                         throw SigningFileHandlerError.identityRejected("Open Ready to Sign and explicitly confirm the listed optional extension removals. Automation cannot silently remove a newly incompatible extension.")
                     }
                     let resolvedCertificate = try Storage.shared.managedCertificate(id: identityID)
-                    request = SigningRequest(id: requestID, app: app, options: options, icon: icon,
+                    if let approvedCertificateUUID,
+                       resolvedCertificate.uuid?.caseInsensitiveCompare(approvedCertificateUUID) != .orderedSame {
+                        throw LibraryMaintenanceError.identityUnavailable
+                    }
+                    if let uuid = resolvedCertificate.uuid, let fingerprint = review.components.first?.resolvedPreference?.certificateFingerprint {
+                        reviewedSigner = (uuid, fingerprint)
+                    }
+                    request = SigningRequest(id: requestID, app: app, options: effectiveOptions, icon: icon,
                         certificate: resolvedCertificate, overridesBlockingPreflightIssues: overridesBlockingPreflightIssues,
                         notices: notices)
                     request.authorization = review.authorization
@@ -202,6 +253,12 @@ enum PackageSigningCoordinator {
                     // Read the value before mutating the optional context: Swift's
                     // writeback access must not overlap another read of that value.
                     let signatureWasVerified = task.context?.signingTrace?.verified == true
+                    if captureSettings, signatureWasVerified, let signer = reviewedSigner {
+                        // The seal verifier accepted the reviewed leaf; a mutable
+                        // certificate row or a profile's cert list is not this evidence.
+                        SigningProfileStore.shared.capture(options: options, signerUUID: signer.uuid,
+                            signerFingerprint: signer.fingerprint, for: app, outputIdentifier: signed.identifier)
+                    }
                     task.context?.confirmationReason = signatureWasVerified
                         ? "signature-verified-and-artifact-registered" : "artifact-registered-without-signature-verdict"
                     // Signing completed. This is the artifact being registered — never evidence

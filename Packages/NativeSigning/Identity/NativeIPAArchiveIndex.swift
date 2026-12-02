@@ -6,8 +6,8 @@ public enum NativeIPAArchiveError: Error, Equatable, Sendable {
 
 /// Complete ZIP32 record/namespace inventory, NOT decompression/CRC/content
 /// validation or signing authority. No extraction, filesystem writes or URLs.
-/// Strict subset: one disk, stored/deflate, ASCII paths, selected inert extras;
-/// no encryption, ZIP64, prepended stubs, unexplained gaps or alternate names.
+/// Strict subset: one disk, stored/deflate, UTF-8 and checksum-bound Info-ZIP paths;
+/// no encryption, ZIP64, prepended stubs, unexplained gaps or conflicting names.
 struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStringConvertible {
     struct Entry: Sendable {
         let path: String
@@ -40,18 +40,29 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
                 guard start >= 0, start <= end, end <= bytes.count, length >= 0, length <= end - start else { throw NativeIPAArchiveError.invalidArchive }
                 return start..<(start + length)
             }
-            func extras(_ range: Range<Int>) throws {
+            func unicodePath(in range: Range<Int>, name: Data) throws -> String? {
                 var p = range.lowerBound; var seen = Set<Int>()
+                var unicode: String?
                 while p < range.upperBound {
                     guard range.upperBound - p >= 4 else { throw NativeIPAArchiveError.invalidArchive }
                     let kind = try u16(p); let size = try u16(p + 2)
                     guard seen.insert(kind).inserted else { throw NativeIPAArchiveError.invalidArchive }
-                    // Extended timestamp / Unix UID-GID only. Neither influences
-                    // paths, file kind, sizes, ownership or permissions here.
-                    guard kind == 0x5455 || kind == 0x7875 else { throw NativeIPAArchiveError.unsupportedFormat }
                     let payload = try checkedRange(p + 4, size, end: range.upperBound)
+                    switch kind {
+                    case 0x5455, 0x7875: break // Timestamp / Unix UID-GID have no effect on the namespace.
+                    case 0x7075:
+                        let start = payload.lowerBound
+                        guard (6...1029).contains(size), bytes[start] == 1,
+                              try u32(start + 1) == Int(NativeIPAEntryDecoder.crc32(name)),
+                              let value = String(bytes: bytes[(start + 5)..<payload.upperBound], encoding: .utf8) else {
+                            throw NativeIPAArchiveError.unsafePath
+                        }
+                        unicode = value
+                    default: throw NativeIPAArchiveError.unsupportedFormat
+                    }
                     p = payload.upperBound
                 }
+                return unicode
             }
             var endings: [Int] = []
             for p in stride(from: bytes.count - 22, through: max(0, bytes.count - 65557), by: -1) {
@@ -71,7 +82,7 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
             guard central.upperBound == end else { throw NativeIPAArchiveError.unsupportedFormat }
             var cursor = centralStart; var totalExpanded = 0; var totalNameBytes = 0; var namespaceBytes = 0
             var entries: [Entry] = []; var records: [Range<Int>] = []
-            var names = Set<String>(); var namespace: [String: (path: String, directory: Bool)] = [:]
+            var names = Set<String>(); var rawNames = Set<Data>(); var namespace: [String: (path: String, directory: Bool)] = [:]
             for _ in 0..<count {
                 try Task.checkCancellation()
                 _ = try checkedRange(cursor, 46, end: end)
@@ -95,10 +106,8 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
                 let extraRange = try checkedRange(nameRange.upperBound, extraSize, end: end)
                 let comment = try checkedRange(extraRange.upperBound, commentSize, end: end)
                 let nameBytes = Data(bytes[nameRange])
+                guard rawNames.insert(nameBytes).inserted else { throw NativeIPAArchiveError.unsafePath }
                 let directory = nameBytes.last == 47
-                let path = try safePath(nameBytes, directory: directory)
-                let folded = path.lowercased()
-                guard names.insert(folded).inserted else { throw NativeIPAArchiveError.unsafePath }
                 let external = try u32(cursor + 38); let mode = (external >> 16) & 0xf000
                 if host == 3 {
                     guard mode == (directory ? 0x4000 : 0x8000) else { throw NativeIPAArchiveError.unsupportedFormat }
@@ -106,7 +115,7 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
                     guard (external & 0x10 != 0) == directory, mode == 0 else { throw NativeIPAArchiveError.unsupportedFormat }
                 }
                 guard !directory || (expanded == 0 && compressed == 0 && crc == 0 && method == 0) else { throw NativeIPAArchiveError.invalidArchive }
-                try extras(extraRange)
+                let centralUnicode = try unicodePath(in: extraRange, name: nameBytes)
                 let offset = try u32(cursor + 42)
                 _ = try checkedRange(offset, 30, end: centralStart)
                 guard try u32(offset) == 0x04034b50,
@@ -119,7 +128,28 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
                 let localExtraSize = try u16(offset + 28)
                 guard localExtraSize <= 4096 else { throw NativeIPAArchiveError.resourceLimit }
                 let localExtra = try checkedRange(localName.upperBound, localExtraSize, end: centralStart)
-                try extras(localExtra)
+                let localUnicode = try unicodePath(in: localExtra, name: nameBytes)
+                if let centralUnicode, let localUnicode, !centralUnicode.utf8.elementsEqual(localUnicode.utf8) {
+                    throw NativeIPAArchiveError.unsafePath
+                }
+                let alternate = centralUnicode ?? localUnicode
+                let utf8 = flags & 0x0800 != 0
+                // Check the legacy spelling too. For a CRC-bound alternate,
+                // only the ASCII syntax of the legacy codepage is significant.
+                let primary = utf8 ? String(data: nameBytes, encoding: .utf8) :
+                    (alternate == nil ? String(data: nameBytes, encoding: .ascii) :
+                        String(decoding: nameBytes.map { $0 < 128 ? $0 : 120 }, as: UTF8.self))
+                guard let primary, !utf8 || alternate.map({ $0.utf8.elementsEqual(primary.utf8) }) != false else {
+                    throw NativeIPAArchiveError.unsafePath
+                }
+                _ = try safePath(primary, directory: directory)
+                let path = try safePath(alternate ?? primary, directory: directory)
+                guard names.insert(namespaceKey(path)).inserted else { throw NativeIPAArchiveError.unsafePath }
+                if path.utf8.count > nameSize {
+                    let extra = path.utf8.count - nameSize
+                    guard extra <= 4 * 1024 * 1024 - totalNameBytes else { throw NativeIPAArchiveError.resourceLimit }
+                    totalNameBytes += extra
+                }
                 let payload = try checkedRange(localExtra.upperBound, compressed, end: centralStart)
                 var recordEnd = payload.upperBound
                 let localCRC = try u32(offset + 14); let localCompressed = try u32(offset + 18); let localExpanded = try u32(offset + 22)
@@ -140,13 +170,13 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
                     compressedRange: payload, expandedCount: expanded))
                 // Register implicit parent directories too: a file cannot hide a
                 // descendant, with or without explicit directory records/order.
-                let components = path.split(separator: "/").map(String.init)
+                let components = path.components(separatedBy: "/")
                 for depth in 1...components.count {
                     let spelling = components.prefix(depth).joined(separator: "/")
-                    let prefix = spelling.lowercased()
+                    let prefix = namespaceKey(spelling)
                     let isDirectory = depth < components.count || directory
                     if let prior = namespace[prefix] {
-                        guard prior.directory == isDirectory, prior.path == spelling else { throw NativeIPAArchiveError.unsafePath }
+                        guard prior.directory == isDirectory, prior.path.utf8.elementsEqual(spelling.utf8) else { throw NativeIPAArchiveError.unsafePath }
                     } else {
                         guard namespace.count < 20000, spelling.utf8.count <= 8 * 1024 * 1024 - namespaceBytes else { throw NativeIPAArchiveError.resourceLimit }
                         namespaceBytes += spelling.utf8.count
@@ -169,11 +199,16 @@ struct NativeIPAArchiveIndex: Sendable, CustomStringConvertible, CustomDebugStri
         return Self(entries: entries, archiveSHA256: NativeSigningIdentityOwner.hash(data))
     }
 
-    private static func safePath(_ bytes: Data, directory: Bool) throws -> String {
-        guard bytes.allSatisfy({ (32...126).contains($0) }), let raw = String(data: bytes, encoding: .ascii),
-              !raw.hasPrefix("/"), !raw.contains("\\"), !raw.contains(":"), !raw.contains("//") else { throw NativeIPAArchiveError.unsafePath }
-        let path = directory ? String(raw.dropLast()) : raw
-        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+    private static func namespaceKey(_ path: String) -> String {
+        path.precomposedStringWithCanonicalMapping.folding(options: .caseInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    private static func safePath(_ raw: String, directory: Bool) throws -> String {
+        guard raw.utf8.count <= 1024, (raw.utf8.last == 47) == directory,
+              !raw.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }),
+              raw.utf8.first != 47, raw.utf8.first != 126, !raw.utf8.contains(92), !raw.utf8.contains(58) else { throw NativeIPAArchiveError.unsafePath }
+        let path = directory ? String(decoding: raw.utf8.dropLast(), as: UTF8.self) : raw
+        let parts = path.components(separatedBy: "/")
         guard !parts.isEmpty, parts.count <= 32, parts.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 255 && $0 != "." && $0 != ".." && !$0.hasSuffix(".") && !$0.hasSuffix(" ") }) else { throw NativeIPAArchiveError.unsafePath }
         return path
     }

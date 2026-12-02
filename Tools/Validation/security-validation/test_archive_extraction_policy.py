@@ -123,8 +123,8 @@ class ArchiveExtractionPolicyTests(unittest.TestCase):
         wrapper = (ROOT / "VexSign/Services/Import/Extraction/IPAExtractor.swift").read_text()
         self.assertLess(
             wrapper.index("ArchiveSafetyValidator.validate("),
-            wrapper.index("Archive(url:"),
-            "the wrapper must validate before it opens the archive",
+            wrapper.index("let archive = validated.archive"),
+            "the wrapper must validate before consuming the validated archive",
         )
 
     def test_the_guard_would_catch_an_unvalidated_extraction(self):
@@ -153,7 +153,9 @@ class ArchiveExtractionPolicyTests(unittest.TestCase):
         # A one-time pass is not enough: the destination is mutable while an extraction
         # runs, so IPAExtractor re-validates inside its entry loop.
         source = (ROOT / "VexSign/Services/Import/Extraction/IPAExtractor.swift").read_text()
-        loop = source.split("for entry in archive", 1)[1]
+        loop = source.split("for path in validated.paths", 1)[1]
+        self.assertIn("guard let entry = entries.next()", loop)
+        self.assertIn("guard entries.next() == nil", loop)
         self.assertLess(loop.index("validateDestination"), loop.index("FileHandle(forWritingTo:"),
                         "the per-entry containment check must run before the write")
 

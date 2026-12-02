@@ -9,7 +9,7 @@ actor SideSignAccountBridge<Portal: SideSignAccountPortal, Provider: ConsentedAn
     enum Failure: Error, Equatable, Sendable {
         case closed, flowBusy, accountAlreadyActive, noResumeCandidate
         case consentRequired, providerChanged, providerFailed
-        case authenticationFailed, unsupportedTeam, sessionExpired, secureStorageBlocked
+        case authenticationFailed, verificationRateLimited, unsupportedTeam, sessionExpired, secureStorageBlocked
     }
     enum Outcome: Equatable, Sendable {
         case awaitingTeamSelection(UUID)
@@ -203,14 +203,15 @@ actor SideSignAccountBridge<Portal: SideSignAccountPortal, Provider: ConsentedAn
             }
             guard provider.descriptor == descriptor else { throw AnisetteConsentError.providerChanged }
             try requireCurrent(operation, flow: flow, token: token)
+            let authHeaders = try GrandSlamClientIdentity.authenticationHeaders(headers, protocolKind: descriptor.protocolKind)
             let result: SideSignPreparedAccountSession
             switch input {
             case .password(let appleID, let password, let version):
-                result = try await adapter.authenticate(appleID: appleID, password: password, freshAnisetteData: headers,
+                result = try await adapter.authenticate(appleID: appleID, password: password, freshAnisetteData: authHeaders,
                                                         xcodeVersion: version, twoFactor: broker,
                                                         onTwoFactor: { try await self.beginChallenge(operation: operation, flow: flow, token: token) })
             case .resume(let candidate):
-                result = try await adapter.revalidate(encodedSession: candidate.encodedSession, freshAnisetteData: headers)
+                result = try await adapter.revalidate(encodedSession: candidate.encodedSession, freshAnisetteData: authHeaders)
             }
             try requireCurrent(operation, flow: flow, token: token)
             let teams = try result.teams.map { team -> AppleAccountSessionMetadata.Team in
@@ -369,6 +370,7 @@ actor SideSignAccountBridge<Portal: SideSignAccountPortal, Provider: ConsentedAn
 
     private func safeFailure(_ error: Error) -> Failure {
         if let safe = error as? Failure { return safe }
+        if (error as? SideSignAccountAdapterError) == .tooManyAttempts { return .verificationRateLimited }
         if let gate = error as? AnisetteConsentError {
             switch gate {
             case .providerChanged: return .providerChanged

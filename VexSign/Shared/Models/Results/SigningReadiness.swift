@@ -26,7 +26,7 @@ struct SigningReadiness {
     }
     var warningCount: Int {
         preflight.issues.count + (resolution?.inventoryNotices.count ?? 0)
-            + (resolution?.plannedRemovals.count ?? 0)
+            + (resolution?.plannedRemovals.count ?? 0) + (resolution?.authorization?.recovery.capabilities.count ?? 0)
     }
     var state: State {
         if isChecking { return .checking }

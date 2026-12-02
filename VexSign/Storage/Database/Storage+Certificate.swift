@@ -251,68 +251,6 @@ extension Storage {
 		return results[index]
 	}
 
-    /// Compatibility entry point for certificate-list and auto-import callers.
-    /// Never call Zsign.checkRevokage here: its native async OCSP implementation
-    /// holds dangling certificate state and parses into an uninitialized pointer.
-    @MainActor
-    func revokagedCertificate(for cert: CertificatePair, completion: ((Bool) -> Void)? = nil) {
-        guard !cert.isDeleted, cert.managedObjectContext === context, !cert.objectID.isTemporaryID else {
-            completion?(false)
-            return
-        }
-        guard !cert.revoked else { completion?(true); return }
-        guard let uuid = cert.uuid,
-              let p12 = getFile(.certificate, from: cert),
-              let profile = getFile(.provision, from: cert),
-              let password = cert.signingPassword else {
-            completion?(false)
-            return
-        }
-        let name = cert.nickname ?? "Certificate"
-
-        // Capture all needed data before the async work to avoid retaining the managed object
-        let certUUID = uuid
-        let certObjectID = cert.objectID
-        let certP12 = p12
-        let certProfile = profile
-        let certPassword = password
-        let certName = name
-
-        Task {
-            do {
-                let health = try await CertificateInspector.inspect(
-                    id: certUUID, name: certName, p12: certP12, password: certPassword, profile: certProfile, online: true
-                )
-                // Re-fetch the certificate to ensure it still exists and is valid
-                await MainActor.run {
-                    guard !Task.isCancelled, let refreshedCert = self._certificate(objectID: certObjectID, uuid: certUUID),
-                          !refreshedCert.isDeleted,
-                          refreshedCert.managedObjectContext != nil else {
-                        completion?(false)
-                        return
-                    }
-                    if health.revocation == .revoked {
-                        refreshedCert.revoked = true
-                        self.saveContext()
-                    }
-                    completion?(refreshedCert.revoked)
-                }
-            } catch {
-                // Offline, malformed or unverifiable evidence is unknown, not revoked.
-                FileLogger.log("Certificate status check could not complete: \(error)", category: "certificate")
-                await MainActor.run { completion?(false) }
-            }
-        }
-    }
-
-    @MainActor
-    private func _certificate(objectID: NSManagedObjectID, uuid: String) -> CertificatePair? {
-        let fetchRequest: NSFetchRequest<CertificatePair> = CertificatePair.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "SELF == %@ AND uuid == %@", objectID, uuid)
-        fetchRequest.fetchLimit = 1
-        return fetchOnQueue(fetchRequest).first
-    }
-
 	enum FileRequest: String {
 		case certificate = "p12"
 		case provision = "mobileprovision"

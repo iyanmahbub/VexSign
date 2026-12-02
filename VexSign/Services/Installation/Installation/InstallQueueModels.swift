@@ -4,6 +4,41 @@
 import Foundation
 import NimbleExtensions
 
+/// One queue attempt can end without proof, but a real rejection (before or
+/// after handoff) is not a receipt. A stop after handoff ends monitoring only.
+enum RefreshInstallTermination {
+    case installed
+    case unconfirmed(Error)
+    case failed(Error)
+    case stopped
+
+    func receipt(taskID: String?, expectedTaskID: String?, artifactID: String, trace: TaskContext?,
+                 constraint: RefreshInstallConstraint, preparedPackageSHA256: String?,
+                 startedAt: Date, now: Date) throws -> RefreshInstallReceipt {
+        if case .failed(let error) = self { throw error }
+        guard let taskID, !taskID.isEmpty, taskID == expectedTaskID, let trace, trace.artifactID == artifactID,
+              let handoff = trace.handoffAt, handoff >= startedAt, handoff <= now else {
+            switch self {
+            case .unconfirmed(let error), .failed(let error): throw error
+            case .stopped: throw CancellationError()
+            case .installed: throw LibraryMaintenanceError.sourceMismatch
+            }
+        }
+        let method = constraint.target.method == .idevice ? "paired-device" : "OTA"
+        guard trace.installationMethod == method else { throw LibraryMaintenanceError.installRoute }
+        let verification: AccountRefreshVerification
+        if case .installed = self {
+            verification = trace.refreshVerification(for: constraint, preparedPackageSHA256: preparedPackageSHA256,
+                startedAt: startedAt, now: now)
+        } else {
+            verification = .unconfirmed
+        }
+        let digest = trace.installationPackageSHA256 == preparedPackageSHA256 ? preparedPackageSHA256 : nil
+        return .init(taskID: taskID, artifactID: artifactID, constraint: constraint,
+            verification: verification, packageSHA256: digest)
+    }
+}
+
 // MARK: - Failure Presentation
 
 /// Which of four different situations an installer failure actually is.
@@ -101,6 +136,7 @@ extension InstallQueue {
 	    let details: String
 	    let needsTrust: Bool
 	    let canRetryLocally: Bool
+        var canRetry: Bool = true
 	    let requiresDeviceCheckBeforeRetry: Bool
 	    let waitingCount: Int
 	}

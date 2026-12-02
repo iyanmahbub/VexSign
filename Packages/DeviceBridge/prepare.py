@@ -48,13 +48,79 @@ def read_lock() -> dict:
 
 
 def fingerprint() -> str:
-    return sha(LOCK.read_bytes() + Path(__file__).read_bytes() + (HERE / 'Native/vexsign_device.rs').read_bytes())
+    return sha(LOCK.read_bytes() + Path(__file__).read_bytes() + (HERE / 'Native/vexsign_device.rs').read_bytes()
+               + (HERE / 'Native/tls_io_tests.rs').read_bytes())
 
 
 def replace_once(text: str, old: str, new: str) -> str:
     if text.count(old) != 1:
         raise ValueError('Upstream DeviceBridge patch precondition changed')
     return text.replace(old, new, 1)
+
+
+def tune_transport(files: dict[str, bytes]) -> None:
+    name = 'ffi/src/tunnel_provider.rs'
+    files[name] = replace_once(files[name].decode(),
+        '    let tunnel = connect_tls_psk_tunnel_native(tunnel_stream, rpc.encryption_key()).await?;',
+        '    // Tune the data socket, not the Remote Pairing control connection.\n'
+        '    let _ = tunnel_stream.set_nodelay(true);\n'
+        '    let tunnel = connect_tls_psk_tunnel_native(tunnel_stream, rpc.encryption_key()).await?;').encode()
+    name = 'idevice/src/provider.rs'
+    files[name] = replace_once(files[name].decode(), '            let stream = TcpStream::connect(socket_addr).await?;',
+        '            let stream = TcpStream::connect(socket_addr).await?;\n'
+        '            let _ = stream.set_nodelay(true);').encode()
+    name = 'idevice/src/services/afc/mod.rs'
+    files[name] = replace_once(files[name].decode(), '        let packet = packet.serialize();\n        self.idevice.send_raw(&packet).await?;',
+        """        let is_write = packet.header.operation == AfcOpcode::Write;
+        let packet = packet.serialize();
+        if is_write {
+            // Bounded larger writes cut adapter round trips. The AFC caller
+            // still sends one <= 1 MiB command and waits for its status.
+            let socket = self.idevice.socket.as_mut().ok_or(IdeviceError::NoEstablishedConnection)?;
+            for part in packet.chunks(256 * 1024) {
+                tokio::io::AsyncWriteExt::write_all(socket, part).await?;
+            }
+            tokio::io::AsyncWriteExt::flush(socket).await?;
+        } else {
+            self.idevice.send_raw(&packet).await?;
+        }""").encode()
+    name = 'idevice/src/remote_pairing/tls_psk.rs'
+    text = files[name].decode()
+    text = replace_once(text, '        // 1. Serve from decrypted buffer first',
+        """        // The inner TCP adapter can wait for an ACK immediately after
+        // write_all, without flush. The last TLS record must be on the wire.
+        if !this.write_buf.is_empty() {
+            match Pin::new(&mut *this).poll_flush(cx) {
+                Poll::Ready(Ok(())) => {}
+                other => return other,
+            }
+        }
+
+        // 1. Serve from decrypted buffer first""")
+    text = replace_once(text, '        // Clamp to TLS max record size',
+        '        if data.is_empty() { return Poll::Ready(Ok(0)); }\n\n        // Clamp to TLS max record size')
+    text = replace_once(text, '                // Buffer the entire record for later flush\n                this.write_buf = record;\n                Poll::Pending',
+        """                // Exactly one record is accepted and owned. Returning
+                // Pending here would cause the caller to resend these bytes.
+                this.write_buf = record;
+                Poll::Ready(Ok(chunk.len()))""")
+    text = replace_once(text, '        Pin::new(&mut self.get_mut().inner).poll_shutdown(cx)',
+        """        let this = self.get_mut();
+        match Pin::new(&mut *this).poll_flush(cx) {
+            Poll::Ready(Ok(())) => Pin::new(&mut this.inner).poll_shutdown(cx),
+            other => other,
+        }""")
+    zero = ('                Poll::Ready(Ok(0)) => return Poll::Ready(Err(\n'
+            '                    std::io::Error::from(std::io::ErrorKind::WriteZero))),\n')
+    drain = '                Poll::Ready(Ok(n)) => {\n                    this.write_buf.drain(..n);'
+    if text.count(drain) != 2:
+        raise ValueError('Upstream TLS record drain changed')
+    text = text.replace(drain, zero + drain)
+    text = replace_once(text, '            Poll::Ready(Ok(written)) => {\n                if written < record.len() {',
+        '            Poll::Ready(Ok(0)) => {\n                this.write_seq -= 1;\n'
+        '                Poll::Ready(Err(std::io::Error::from(std::io::ErrorKind::WriteZero)))\n'
+        '            }\n            Poll::Ready(Ok(written)) => {\n                if written < record.len() {')
+    files[name] = text.encode() + (HERE / 'Native/tls_io_tests.rs').read_bytes()
 
 
 def patch_sources(files: dict[str, bytes], record: dict) -> dict[str, bytes]:
@@ -94,6 +160,7 @@ def patch_sources(files: dict[str, bytes], record: dict) -> dict[str, bytes]:
     protocol = replace_once(protocol, 'debug!("Verify TLV: {data:#?}");',
         'debug!("Verify TLV: {data:#?}");\n        if !data.iter().any(|x| x.tlv_type == tlv::PairingDataComponentType::State && x.data == [4]) {\n            return Err(RemotePairingError::PairVerifyFailed.into());\n        }')
     patched[name] = protocol.encode()
+    tune_transport(patched)
     patched['ffi/src/vexsign_device.rs'] = (HERE / 'Native/vexsign_device.rs').read_bytes()
     return patched
 
@@ -204,6 +271,8 @@ def cargo(*arguments: str) -> list[str]:
 def native_tests(source: Path) -> None:
     run(cargo('test', '--locked', '-p', 'idevice-ffi', '--no-default-features',
               '--features', FEATURES, 'vexsign_device::tests', '--', '--test-threads=1'), cwd=source)
+    run(cargo('test', '--locked', '-p', 'idevice', '--lib', '--no-default-features',
+              '--features', 'ring,remote_pairing', 'vexsign_tls_io_tests'), cwd=source)
 
 
 def build(source: Path) -> Path:

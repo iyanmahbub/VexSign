@@ -25,6 +25,9 @@ struct AccountRefreshRequest: Equatable, Sendable {
     let profileUUID: UUID
     /// The expiry recorded in the profile being replaced.
     let baselineExpiry: Date
+    let certificateFingerprint: String
+    let baselineProfileDigest: String
+    let installTarget: RefreshInstallTarget
 }
 
 struct AccountRefreshReceipt: Equatable, Sendable {
@@ -43,14 +46,9 @@ struct AccountRefreshSignedArtifact: Equatable, Sendable {
     let artifactID: String
     let certificateUUID: String
     let bundleIdentifier: String
-}
-
-struct AccountRefreshInstallation: Equatable, Sendable {
-    let artifactID: String
-    let bundleIdentifier: String
-    /// A submitted package, not an installed app. A false value stops the flow before
-    /// verification so a rejected handoff cannot be reported as a completed refresh.
-    let submitted: Bool
+    let profileUUID: UUID
+    let expiresAt: Date
+    let constraint: RefreshInstallConstraint
 }
 
 enum AccountRefreshVerification: Equatable, Sendable {
@@ -124,9 +122,12 @@ enum AccountRefreshPlanner {
     static func validatePreflight(_ request: AccountRefreshRequest, now: Date) throws {
         guard request.app.isSigned,
               !request.deviceIdentifier.isEmpty,
+              request.installTarget.hasPairedSelection,
               !request.bundleIdentifier.isEmpty,
               !request.teamIdentifier.isEmpty,
               !request.certificateUUID.isEmpty,
+              RefreshInstallConstraint.isDigest(request.certificateFingerprint),
+              RefreshInstallConstraint.isDigest(request.baselineProfileDigest),
               request.correlationID.uuidString != UUID.null.uuidString,
               request.baselineExpiry.timeIntervalSince1970.isFinite else {
             throw AccountRefreshError.invalidInput
@@ -157,24 +158,28 @@ enum AccountRefreshPlanner {
     }
 
     static func validateSign(_ artifact: AccountRefreshSignedArtifact, handoff: AccountRefreshHandoff) throws {
-        guard !artifact.artifactID.isEmpty,
-              artifact.certificateUUID.caseInsensitiveCompare(handoff.certificateUUID) == .orderedSame,
-              artifact.bundleIdentifier == handoff.bundleIdentifier else {
-            throw AccountRefreshError.identityChanged(expected: handoff.certificateUUID, actual: artifact.certificateUUID)
-        }
-    }
-
-    static func validateInstallation(_ installation: AccountRefreshInstallation, artifact: AccountRefreshSignedArtifact) throws {
-        guard installation.submitted,
-              installation.artifactID == artifact.artifactID,
-              installation.bundleIdentifier == artifact.bundleIdentifier else {
+        guard !artifact.artifactID.isEmpty, artifact.bundleIdentifier == handoff.bundleIdentifier else {
             throw AccountRefreshError.appChanged
         }
+        guard artifact.certificateUUID.caseInsensitiveCompare(handoff.certificateUUID) == .orderedSame else {
+            throw AccountRefreshError.identityChanged(expected: handoff.certificateUUID, actual: artifact.certificateUUID)
+        }
+        guard artifact.profileUUID == handoff.profileUUID else {
+            throw AccountRefreshError.profileChanged(expected: handoff.profileUUID, actual: artifact.profileUUID)
+        }
+        guard artifact.expiresAt == handoff.expiresAt else { throw AccountRefreshError.expiryNotAdvanced }
     }
 
-    static func validateVerification(_ verification: AccountRefreshVerification, request: AccountRefreshRequest) throws {
-        guard case .confirmed(let identifier, _) = verification else { return }
-        guard identifier == request.bundleIdentifier else { throw AccountRefreshError.appChanged }
+    static func validateInstallation(_ receipt: RefreshInstallReceipt, artifact: AccountRefreshSignedArtifact) throws {
+        guard !receipt.taskID.isEmpty, receipt.artifactID == artifact.artifactID,
+              receipt.constraint == artifact.constraint else { throw AccountRefreshError.appChanged }
+    }
+
+    static func validateVerification(_ receipt: RefreshInstallReceipt) throws {
+        guard case .confirmed(let identifier, let version) = receipt.verification else { return }
+        guard receipt.constraint.target.hasPairedSelection, identifier == receipt.constraint.bundleIdentifier,
+              version == receipt.constraint.version, let digest = receipt.packageSHA256,
+              RefreshInstallConstraint.isDigest(digest) else { throw AccountRefreshError.appChanged }
     }
 }
 

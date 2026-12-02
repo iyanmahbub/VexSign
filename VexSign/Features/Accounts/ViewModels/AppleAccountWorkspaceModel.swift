@@ -43,9 +43,9 @@ final class AppleAccountWorkspaceModel {
         return try await useCase.authenticate(appleID: appleID, password: password, xcodeVersion: xcodeVersion)
     }
     func challenges(for operation: AppleAccountOperation) -> AsyncStream<AppleAccountChallenge> { useCase.challenges(for: operation) }
-    func submitTwoFactorCode(_ code: String, operationID: UUID, challengeID: UUID) async throws -> Bool {
+    func submitTwoFactor(_ response: AppleAccountTwoFactorResponse, operationID: UUID, challengeID: UUID) async throws -> Bool {
         defer { state = useCase.state() }
-        return try await useCase.submitTwoFactorCode(code, operationID: operationID, challengeID: challengeID)
+        return try await useCase.submitTwoFactor(response, operationID: operationID, challengeID: challengeID)
     }
     func cancelAuthentication(operationID: UUID) async { await useCase.cancelAuthentication(operationID: operationID); state = useCase.state() }
     func selectTeam(identifier: String, operationID: UUID) async throws {

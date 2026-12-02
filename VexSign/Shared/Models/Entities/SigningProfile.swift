@@ -19,4 +19,7 @@ struct SigningProfile: Codable, Equatable {
 	/// All stop in the Customize step. The names are kept so a replay can say what it left out.
 	/// Optional, so a profile saved before this field existed still decodes.
 	var oneShotFileNames: [String]? = nil
+    /// Leaf from the successful sign. Legacy UUID-only records are not proof
+    /// of continuity after the old signed copy has been removed.
+    var certificateFingerprint: String? = nil
 }

@@ -11,6 +11,7 @@ enum AppArchiver {
 		compression: ArchiveCompression,
 		progress: ((Double) -> Void)? = nil
 	) throws {
+        guard payload.lastPathComponent == "Payload" else { throw VexSignError.corruptedArchive }
 		let fm = FileManager.default
 		// Stage beside the destination so publication stays on the same filesystem.
 		// A unique name avoids overwriting a user's sibling .zip or another operation's

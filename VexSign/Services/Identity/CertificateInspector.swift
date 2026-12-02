@@ -53,12 +53,21 @@ enum CertificateInspector {
 			let importResult = SecPKCS12Import(keyData as CFData, [kSecImportExportPassphrase as String: password] as CFDictionary, &imported)
 			guard importResult == errSecSuccess,
 				  let items = imported as? [[String: Any]],
-				  let item = items.first,
-				  let chain = item[kSecImportItemCertChain as String] as? [SecCertificate],
-				  !chain.isEmpty else {
+                  items.count == 1, let item = items.first,
+                  let value = item[kSecImportItemIdentity as String], CFGetTypeID(value as CFTypeRef) == SecIdentityGetTypeID(),
+                  let chain = item[kSecImportItemCertChain as String] as? [SecCertificate], let first = chain.first else {
 				throw SecureSecretStore.Failure(status: importResult == errSecSuccess ? errSecDecode : importResult)
 			}
-			let certificateExpires = Self.notAfter(chain[0])
+            // The identity (not the certificate bag order) names the leaf.
+            // swiftlint:disable:next force_cast
+            let identity = value as! SecIdentity
+            var leaf: SecCertificate?
+            guard SecIdentityCopyCertificate(identity, &leaf) == errSecSuccess, let leaf,
+                  (SecCertificateCopyData(first) as Data) == (SecCertificateCopyData(leaf) as Data) else {
+                throw SecureSecretStore.Failure(status: errSecDecode)
+            }
+            let fingerprint = ParsedSigningIdentity.fingerprint(of: SecCertificateCopyData(leaf) as Data)
+            let certificateExpires = Self.notAfter(leaf)
 
 			var status: CertificateHealth.Revocation = .unknown
 			var evidence: CertificateRevocationEvidence = .notChecked
@@ -107,7 +116,8 @@ enum CertificateInspector {
 				debugEntitlement: (entitlements["get-task-allow"] as? Bool) ?? false,
 				entitlements: String(decoding: entitlementData, as: UTF8.self),
 				provision: String(decoding: plistData, as: UTF8.self),
-				revocation: status, checkedAt: Date(), detail: detail, revocationEvidence: evidence)
+				revocation: status, checkedAt: Date(), detail: detail, revocationEvidence: evidence,
+                certificateFingerprint: fingerprint)
         }.value
     }
 

@@ -13,7 +13,7 @@ struct NativeIPAArchiveLayout: Sendable, CustomStringConvertible, CustomDebugStr
     static func singleMainApp(_ index: NativeIPAArchiveIndex) throws -> Self {
         var roots = Set<String>()
         for entry in index.entries {
-            let components = entry.path.split(separator: "/").map(String.init)
+            let components = entry.path.components(separatedBy: "/")
             guard components.first == "Payload" else { throw NativeIPAArchiveError.unsupportedLayout }
             if components.count == 1 {
                 guard entry.isDirectory else { throw NativeIPAArchiveError.unsupportedLayout }

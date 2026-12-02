@@ -285,12 +285,11 @@ int main(int argc, char* argv[])
 
 	//archive
 	if (bRet && !strOutputFile.empty()) {
-		size_t pos = bundle.m_strAppFolder.rfind("Payload");
-		if (string::npos != pos && pos > 0) {
+		string strPayloadFolder = bundle.m_strAppFolder;
+		if (ZFile::PathRemoveFileSpec(strPayloadFolder) && string(ZUtil::GetBaseName(strPayloadFolder.c_str())) == "Payload") {
 			atimer.Reset();
 			ZLog::PrintV(">>> Archiving: \t%s ... \n", strOutputFile.c_str());
-			string strBaseFolder = bundle.m_strAppFolder.substr(0, pos - 1);
-			if (!Zip::Archive(strBaseFolder.c_str(), strOutputFile.c_str(), uZipLevel)) {
+			if (!Zip::ArchivePayload(strPayloadFolder, strOutputFile.c_str(), uZipLevel)) {
 				ZLog::Error(">>> Archive failed!\n");
 				bRet = false;
 			} else {
@@ -303,7 +302,7 @@ int main(int argc, char* argv[])
 	}
 
 	//install
-	
+
 	if (bRet && bInstall) {
 #if !TARGET_OS_IOS
 		bRet = ZUtil::SystemExecV("ideviceinstaller -i  \"%s\"", strOutputFile.c_str());

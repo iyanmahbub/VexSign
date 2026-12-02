@@ -37,14 +37,16 @@ struct ProvisioningFlowView: View {
     /// An attended account refresh reuses the review screens but runs the six-stage
     /// refresh pipeline instead of provisioning alone. It never starts from a Shortcut.
     let refreshReview: Bool
+    let refreshRequiresOriginal: Bool
     /// An imported app that needs an Apple Account signing identity. Used to preselect
     /// the app after an attended-review request; it does not skip any approval.
     let initialAppUUID: String?
     @State var cellularAvailable = false
 
-    init(cellularReview: Bool = false, refreshReview: Bool = false, initialAppUUID: String? = nil) {
+    init(cellularReview: Bool = false, refreshReview: Bool = false, initialAppUUID: String? = nil, refreshRequiresOriginal: Bool = false) {
         self.cellularReview = cellularReview
         self.refreshReview = refreshReview
+        self.refreshRequiresOriginal = refreshRequiresOriginal
         self.initialAppUUID = initialAppUUID
         var consent = ProvisioningConsentState(cellularReview: cellularReview)
         if refreshReview { consent.laterProfile = true }

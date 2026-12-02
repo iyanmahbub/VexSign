@@ -75,6 +75,7 @@
 ### 1. On-Device Signing & Account Provisioning
 - **Cryptographic Core:** Native C++20 `Zsign` + `OpenSSL` `.p12` and `.mobileprovision` signing with preflight bundle, team ID, UDID, and nested-extension entitlement reconciliation.
 - **Provisioning & Queues:** Attended Apple Account provisioning flows with 2FA/team support, batch signing & install queues, reusable per-app signing presets, auto-sign & **Update All** workflows, and thermal-aware scheduling.
+- **Attended Refresh & Self-Heal:** **Keep Originals for Refresh** is off by default; the optional local cache starts at 1.5 GB and evicts least-recently-used originals. In-place refresh requires a later-expiring profile for the same signing identity. Self-Heal reviews a compatible replacement for a revoked signer and saves a separate Library copy without installing it. Apple Account renewal requires an admitted paired install route; OTA handoff is not confirmation.
 
 ### 2. Archive, Tweak & Clone Suite
 - **Zero-Copy Staging & Binary Guards:** `APFS clonefile` instant staging paired with pre-extraction Zip-Slip path-traversal checks, symlink containment, byte ceilings, and encrypted `cryptid` Mach-O detection.
@@ -86,6 +87,7 @@
 
 ### 4. Hardware Security, OCSP & Encrypted Backups
 - **Keychain & Revocation Vault:** `ThisDeviceOnly` Keychain credential protection, live Apple OCSP certificate revocation checks, `.p12` password recovery helpers, and Anti-Revoke DNS profile generation.
+- **LiveContainer Handoff:** Detected LiveContainer and LiveContainer 2 installations can receive an explicitly selected IPA through a temporary loopback transfer. This prepares guest import, not a native installation. The Vault can share a password-protected `.p12` and its matching, authenticated iOS provisioning profile for host setup. See the [device checks](Docs/DeviceTesting/library-maintenance.md).
 - **Biometric Lock & Encrypted Archives:** Master Face ID / passcode lock, per-app lock, Hidden Apps Vault with app-switcher privacy blur, `.vexbackup` AES-GCM encrypted archives, and automatic diagnostic log redaction.
 
 ### 5. Downloads, LAN Web Manager & Browser Tools

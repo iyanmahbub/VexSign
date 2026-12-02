@@ -391,7 +391,7 @@ final class SigningHandler: NSObject {
 			certificateID: certificateID,
 			appName: bundle.name,
             appIdentifier: identifier,
-			originalAppIdentifier: _originalBundleIdentifier,
+			originalAppIdentifier: _app.originalIdentifier ?? _originalBundleIdentifier,
 			appVersion: bundle.version,
             appIcon: bundle.iconFileName,
 			appDescription: _appDescription
@@ -406,6 +406,9 @@ final class SigningHandler: NSObject {
         // The same goes for cleanup: a pass that read the library before this commit does not
         // know the row, and the claim ends with this run.
         AppOperationRegistry.shared.confirmProduction(of: _uuid)
+        if let source = _app.artifactURL {
+            await LibraryMaintenanceWork().inherit(.shared, from: source, to: app)
+        }
         guard let registered: Signed = Storage.shared.object(objectID) else {
             throw SigningFileHandlerError.appNotFound
         }

@@ -250,6 +250,9 @@ struct SettingsView: View {
                 // "move or reinstall this build".
                 SelfBuildExportSection()
                 NBSection(.localized("Companion Apps & Devices"), systemName: "arrow.triangle.branch") {
+                    NavigationLink(destination: LiveContainerSettingsView()) {
+                        Label("LiveContainer", systemImage: "square.stack")
+                    }
                     NavigationLink(destination: CompanionSigningWorkflowView()) {
                         Label(.localized("SideStore & LiveContainer"), systemImage: "arrow.triangle.branch")
                     }

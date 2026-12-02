@@ -59,7 +59,7 @@ struct RepeatInstallIntent: AppIntent {
 		guard let target = VexSignAppQuery.app(for: app.uuid) else {
 			return .result(dialog: IntentDialog(stringLiteral: .localized("That app is no longer in your library.")))
 		}
-		if AppLockManager.shared.isAppLocked(app.uuid), !AppLockManager.shared.isSessionUnlocked(app.uuid) {
+        if AppLockManager.shared.isLocked || (AppLockManager.shared.isAppLocked(app.uuid) && !AppLockManager.shared.isSessionUnlocked(app.uuid)) {
 			return .result(dialog: IntentDialog(stringLiteral: .localized("Unlock this library app in VexSign first.")))
 		}
 		guard AutoSignIdentityPolicy.decide(

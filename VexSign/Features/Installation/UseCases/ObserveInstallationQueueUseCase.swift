@@ -15,10 +15,10 @@ final class ObserveInstallationQueueUseCase {
     func pause() { provider.pause() }
     func resume() { provider.resume() }
     func clear() { provider.clear() }
-    func skip(entryID: String?) { provider.skip(entryID: entryID) }
-    func retry(entryID: String?, useLocalhost: Bool, afterManualDeviceCheck: Bool) {
-        provider.retry(entryID: entryID, useLocalhost: useLocalhost, afterManualDeviceCheck: afterManualDeviceCheck)
+    func skip(entryID: String?, failureID: UUID?) { provider.skip(entryID: entryID, failureID: failureID) }
+    func retry(entryID: String?, failureID: UUID, useLocalhost: Bool, afterManualDeviceCheck: Bool) {
+        provider.retry(entryID: entryID, failureID: failureID, useLocalhost: useLocalhost, afterManualDeviceCheck: afterManualDeviceCheck)
     }
-    func stopAfterFailure() { provider.stopAfterFailure() }
+    func stopAfterFailure(failureID: UUID) { provider.stopAfterFailure(failureID: failureID) }
     func setFallbackPresented(_ presented: Bool) { provider.setFallbackPresented(presented) }
 }

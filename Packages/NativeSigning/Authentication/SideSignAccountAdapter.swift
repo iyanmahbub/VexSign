@@ -218,9 +218,11 @@ public final class SideSignNativePortal: SideSignAccountPortal, Sendable {
                              xcodeVersion: String, machinePassword: String?,
                              accountRepairHandler: DeveloperPortal.AccountRepairHandler,
                              verificationHandler: DeveloperPortal.VerificationHandler?) async throws -> AuthSession {
-        try await portal.authenticate(appleID: appleID, password: password, anisetteData: anisetteData,
-                                      xcodeVersion: xcodeVersion, machinePassword: machinePassword,
-                                      accountRepairHandler: accountRepairHandler, verificationHandler: verificationHandler)
+        let headers = SideSignHeaders(grandSlam: .init(userAgent: anisetteData.userAgent))
+        let authenticationPortal = DeveloperPortal(session: session, customHeaders: headers)
+        return try await authenticationPortal.authenticate(appleID: appleID, password: password, anisetteData: anisetteData,
+            xcodeVersion: xcodeVersion, machinePassword: machinePassword,
+            accountRepairHandler: accountRepairHandler, verificationHandler: verificationHandler)
     }
     public func fetchAccount(session: Session) async throws -> Account { try await portal.fetchAccount(session: session) }
     public func fetchTeams(for account: Account, session: Session) async throws -> [Team] {

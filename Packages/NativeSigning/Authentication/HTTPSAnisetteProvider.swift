@@ -306,3 +306,24 @@ public struct AnisetteClientIdentity: Sendable, Equatable {
         self.clientInfo.utf8.elementsEqual(clientInfo.utf8) && self.userAgent.utf8.elementsEqual(userAgent.utf8)
     }
 }
+
+/// v3 has an independently verified, server-advertised identity. Older header
+/// sources have no such binding; use the akd client instead of an Xcode/AuthKit mix.
+enum GrandSlamClientIdentity {
+    static let akd = "com.apple.akd/1.0"
+
+    static func authenticationHeaders(_ input: AnisetteData,
+                                      protocolKind: AnisetteProviderDescriptor.ProtocolKind) throws -> AnisetteData {
+        try SideSignSessionCodec.validateFreshHeaders(input)
+        guard protocolKind != .v3 else { return input }
+        var result = input
+        result.userAgent = akd
+        if input.clientInfo.hasSuffix(">"), let start = input.clientInfo.lastIndex(of: "<"),
+           start > input.clientInfo.startIndex {
+            result.clientInfo = String(input.clientInfo[..<start]) + "<" + akd + ">"
+        } else {
+            result.clientInfo = akd
+        }
+        return result
+    }
+}

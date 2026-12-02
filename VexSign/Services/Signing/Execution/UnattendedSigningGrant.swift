@@ -35,6 +35,8 @@ struct UnattendedSigningGrant: Codable, Equatable, Sendable {
 	let scope: Scope
 	/// The certificate this grant is for. Selecting another one is not covered.
 	let certificateUUID: String
+    /// Optional for decoding old grants; a row identifier alone grants nothing.
+    let certificateFingerprint: String?
 	let issuedAt: Date
 	let expiresAt: Date
 	var revokedAt: Date?
@@ -44,20 +46,26 @@ struct UnattendedSigningGrant: Codable, Equatable, Sendable {
 	static func issue(
 		scope: Scope,
 		certificateUUID: String,
+        certificateFingerprint: String,
 		lifetime: Lifetime,
 		now: Date = Date()
 	) -> UnattendedSigningGrant? {
 		let certificate = certificateUUID.trimmingCharacters(in: .whitespacesAndNewlines)
-		guard !certificate.isEmpty else { return nil }
+		guard !certificate.isEmpty, validFingerprint(certificateFingerprint) else { return nil }
 		return UnattendedSigningGrant(
 			id: UUID(),
 			scope: scope,
 			certificateUUID: certificate,
+            certificateFingerprint: certificateFingerprint,
 			issuedAt: now,
 			expiresAt: now.addingTimeInterval(min(lifetime.interval, maximumLifetime)),
 			revokedAt: nil
 		)
 	}
+
+    private static func validFingerprint(_ value: String) -> Bool {
+        value.utf8.count == 64 && value.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
+    }
 
 	// MARK: Decision
 
@@ -103,6 +111,7 @@ struct UnattendedSigningGrant: Codable, Equatable, Sendable {
 		grant: UnattendedSigningGrant?,
 		scope: Scope,
 		certificateUUID: String?,
+        certificateFingerprint: String?,
 		now: Date = Date()
 	) -> Decision {
 		guard let grant else { return .noGrant }
@@ -115,7 +124,9 @@ struct UnattendedSigningGrant: Codable, Equatable, Sendable {
 		}
 		guard now < grant.expiresAt else { return .expired }
 		guard grant.scope == scope else { return .scopeNotCovered }
-		guard let certificateUUID, !certificateUUID.isEmpty, certificateUUID == grant.certificateUUID else {
+        guard let approvedLeaf = grant.certificateFingerprint, validFingerprint(approvedLeaf) else { return .invalid }
+        guard let certificateUUID, !certificateUUID.isEmpty, certificateUUID == grant.certificateUUID,
+              approvedLeaf == certificateFingerprint else {
 			return .differentCertificate
 		}
 		return .authorized
@@ -165,11 +176,12 @@ enum UnattendedSigningGrantStore {
 	static func decision(
 		scope: UnattendedSigningGrant.Scope,
 		certificateUUID: String?,
+        certificateFingerprint: String?,
 		now: Date = Date(),
 		defaults: UserDefaults = .standard
 	) -> UnattendedSigningGrant.Decision {
 		UnattendedSigningGrant.decision(
-			grant: current(defaults: defaults), scope: scope, certificateUUID: certificateUUID, now: now
+			grant: current(defaults: defaults), scope: scope, certificateUUID: certificateUUID, certificateFingerprint: certificateFingerprint, now: now
 		)
 	}
 }

@@ -25,6 +25,8 @@ enum PostSignArtifacts {
 		case update
 		/// IPA Explorer's "Sign & Install". Its source was edited in place.
 		case explorer
+        /// In-place refresh or certificate replacement preserves the old library copy.
+        case maintenance
 	}
 
 	/// The Auto Cleanup switches that concern the source of a run.
@@ -48,6 +50,7 @@ enum PostSignArtifacts {
 		/// The run's own "Delete After Signing" option. Only the sheet and batch jobs read
 		/// it, and only for an unsigned source, as before.
 		var runDeletesSource: Bool = false
+        var preserveSource = false
 	}
 
 	// MARK: - Decision
@@ -95,7 +98,9 @@ enum PostSignArtifacts {
 	/// This is intent only. It says nothing about whether removing the source is safe: see
 	/// `decision(for:settings:outputIsInLibrary:)`.
 	static func requestedRemoval(_ run: Run, settings: Settings) -> RemovalCause? {
+        guard !run.preserveSource else { return nil }
 		switch (run.origin, run.sourceIsSigned) {
+        case (.maintenance, _): return nil
 		case (.explorer, _):
 			// The explorer writes straight into the copy it has open, so after a sign that copy
 			// is neither the original nor validly signed. The output replaces it.

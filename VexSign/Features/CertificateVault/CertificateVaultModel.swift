@@ -92,6 +92,15 @@ final class CertificateVaultModel: ObservableObject {
         }
     }
 
+    func exportForLiveContainer(_ certificate: VaultCertificate, profileURL: URL, password: String,
+                                share: (VaultLiveContainerExportFile) throws -> Void) async {
+        await run {
+            let export = try await vault.exportForLiveContainer(certificateID: certificate.id,
+                profileURL: profileURL, password: password)
+            try share(export)
+        }
+    }
+
     // MARK: - Profiles and associations
 
     func importProfile(_ url: URL) async {

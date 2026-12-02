@@ -216,11 +216,12 @@ enum BackgroundAutomation {
 		// pass the user started is attended, so the preference alone decides it. Without a
 		// grant the pass still refreshes, matches and notifies; it does not sign.
 		if fromBackground, policy == .signAndQueue {
-			let certificateUUID = storage.getCertificate(
+			let certificate = storage.getCertificate(
 				for: UserDefaults.standard.integer(forKey: "vexsign.selectedCert")
-			)?.uuid
+			)
 			let decision = UnattendedSigningGrantStore.decision(
-				scope: .signAndQueueUpdates, certificateUUID: certificateUUID
+                scope: .signAndQueueUpdates, certificateUUID: certificate?.uuid,
+                certificateFingerprint: certificate?.appliedCertificateDER.map(ParsedSigningIdentity.fingerprint(of:))
 			)
 			policy = effectivePolicy(preferred: policy, fromBackground: fromBackground, decision: decision)
 			if policy != .signAndQueue {

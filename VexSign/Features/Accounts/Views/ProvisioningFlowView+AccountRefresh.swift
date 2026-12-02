@@ -14,53 +14,44 @@ extension ProvisioningFlowView {
             errorMessage = .localized("Select the signed app and review this refresh again.")
             return
         }
-        guard app.isSigned,
-              let bundleIdentifier = app.identifier, !bundleIdentifier.isEmpty,
-              let deviceUUID = app.uuid, !deviceUUID.isEmpty else {
-            errorMessage = .localized("Account refresh needs a signed library copy with an app identifier.")
+        guard app.isSigned, let maintenance = services.libraryMaintenance else {
+            errorMessage = .localized("Account refresh needs a signed library copy.")
             return
         }
-        guard !deviceIdentifier.isEmpty else {
+        let device = deviceIdentifier
+        guard !device.isEmpty else {
             errorMessage = .localized("Choose the target device before starting the refresh.")
             return
         }
-        guard let certificate = services.library.certificate(for: app),
-              let certificateUUID = certificate.uuid, !certificateUUID.isEmpty,
-              let profile = certificate.profile,
-              let profileUUID = UUID(uuidString: profile.UUID),
-              profile.ExpirationDate.timeIntervalSince1970.isFinite else {
-            errorMessage = .localized("The signed copy has no readable certificate and profile to replace. Refresh cannot establish a baseline.")
-            return
-        }
         guard consent.approval.isComplete, consent.regeneration, consent.keyExport else {
-            errorMessage = .localized("Approve provisioning, one regeneration and the one-time key export before starting.")
+            errorMessage = .localized("Approve provisioning, one regeneration and reusing the same signing identity before starting.")
             return
         }
+
+        isProvisioning = true
+        provisioningProgress = 0
+        provisioningStage = .localized("Refreshing…")
+        errorMessage = nil
+        refreshResult = nil
+        defer { isProvisioning = false }
 
         let reference: LibraryAppReference
+        let request: AccountRefreshRequest
         do {
             reference = try LibraryAppReference(app: app)
+            request = try await maintenance.accountRefreshRequest(reference, device: device,
+                team: accountContext.team.identifier, requireOriginal: refreshRequiresOriginal)
         } catch {
-            errorMessage = .localized("The signed library copy changed. Select it again and review the refresh.")
+            errorMessage = OperationOutcomeSanitizer.reason(error.localizedDescription)
             return
         }
-
-        let request = AccountRefreshRequest(
-            correlationID: UUID(),
-            app: reference,
-            deviceIdentifier: deviceIdentifier,
-            bundleIdentifier: bundleIdentifier,
-            teamIdentifier: accountContext.team.identifier,
-            certificateUUID: certificateUUID,
-            profileUUID: profileUUID,
-            baselineExpiry: profile.ExpirationDate
-        )
 
         let approval = consent.approval
         let outcomes = services.operationOutcomes
         var provisionedReceipt: AppleAccountProvisioningReceipt?
         let pipeline = AccountRefreshPipeline(
-            app: app,
+            maintenance: maintenance,
+            requireOriginal: refreshRequiresOriginal,
             provision: {
                 guard self.contextID == accountContext.id,
                       self.reviewedContextID == accountContext.id else {
@@ -69,9 +60,11 @@ extension ProvisioningFlowView {
                 let portalRequest = AppleAccountProvisioningRequest(
                     contextID: accountContext.id,
                     app: reference,
-                    deviceIdentifier: deviceIdentifier,
+                    deviceIdentifier: device,
                     requireLaterProfile: true,
-                    approveRegeneration: true
+                    approveRegeneration: true,
+                    reuseLibraryIdentity: true,
+                    refresh: request
                 )
                 self.consent.regeneration = false // consumed even when Apple refuses the request
                 let receipt = try await self.manager.provision(portalRequest, approval: approval) { progress in
@@ -86,22 +79,17 @@ extension ProvisioningFlowView {
             // receipt it just observed; this closure must match the injected
             // no-argument signature or Swift reports an arity error.
             importIdentity: {
-                guard let receipt = provisionedReceipt else { throw AccountRefreshError.invalidInput }
+                guard self.contextID == accountContext.id, self.reviewedContextID == accountContext.id,
+                      let receipt = provisionedReceipt else { throw AccountRefreshError.invalidInput }
                 let handoff = try await self.manager.importCertificate(receipt, consentGiven: true)
                 guard handoff.matches(app) else { throw AccountRefreshError.appChanged }
                 return AccountRefreshBridging.handoff(from: handoff)
             },
+            canSubmit: { self.contextID == accountContext.id && self.reviewedContextID == accountContext.id },
             record: { outcome in
                 await outcomes.record(outcome)
             }
         )
-
-        isProvisioning = true
-        provisioningProgress = 0
-        provisioningStage = .localized("Refreshing…")
-        errorMessage = nil
-        refreshResult = nil
-        defer { isProvisioning = false }
 
         let outcome = await pipeline.run(request)
         guard !Task.isCancelled, self.contextID == accountContext.id,

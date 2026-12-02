@@ -20,6 +20,7 @@ struct SigningComponentReview: Identifiable, Sendable {
     let issues: [String]
     var choices: [SigningComponentChoice] = []
     var selectedChoice: String? = nil
+    var resolvedPreference: ComponentSigningPreference? = nil
 }
 
 struct SigningComponentChoice: Identifiable, Equatable, Sendable {
@@ -28,6 +29,26 @@ struct SigningComponentChoice: Identifiable, Equatable, Sendable {
     let profileName: String
     let expiration: Date
     var id: String { preference.id }
+}
+
+/// Never persisted with signing options. The review binds each decision to
+/// the source tree, component profile and final entitlements of this run.
+struct SigningRecoverySelection: Equatable, Sendable {
+    var extensions: Set<String> = []
+    var capabilities: Set<SigningCapabilityRemoval> = []
+    var isEmpty: Bool { extensions.isEmpty && capabilities.isEmpty }
+}
+
+struct SigningCapabilityRemoval: Hashable, Sendable, Identifiable {
+    let path: String
+    let key: String
+    var id: Self { self }
+    var label: String { path == "." ? "Main app: " + key : path + ": " + key }
+
+    /// Identity, keychain, platform and unknown or coupled capabilities aren't
+    /// candidates for this narrowly scoped recovery.
+    static let reviewable: Set<String> = ["aps-environment", "com.apple.developer.associated-domains",
+        "com.apple.security.application-groups"]
 }
 
 /// A consent binding, not a trust token. Every byte is authenticated again before
@@ -48,6 +69,7 @@ enum SigningAuthorizationMismatch: Equatable, Sendable {
 struct SigningResolutionAuthorization: Equatable, Sendable {
     let fingerprint: String
     let plannedRemovals: [String]
+    var recovery = SigningRecoverySelection()
     var sourceFingerprint: String? = nil
     /// Independent digests classify a failed revalidation without logging any
     /// raw certificate, profile, entitlement value, device identifier, or path.
@@ -64,7 +86,7 @@ struct SigningResolutionAuthorization: Equatable, Sendable {
         if componentFingerprint != current.componentFingerprint { return .componentPlan }
         if identityFingerprint != current.identityFingerprint { return .signingIdentity }
         if profileFingerprint != current.profileFingerprint { return .provisioningProfile }
-        if requiredCapabilitiesFingerprint != current.requiredCapabilitiesFingerprint { return .requiredCapabilities }
+        if recovery.capabilities != current.recovery.capabilities || requiredCapabilitiesFingerprint != current.requiredCapabilitiesFingerprint { return .requiredCapabilities }
         if deviceFingerprint != current.deviceFingerprint { return .targetDevice }
         return fingerprint == current.fingerprint ? nil : .other
     }
@@ -75,6 +97,7 @@ struct SigningResolutionReview: Sendable {
     var inventoryNotices: [String] = []
     var plannedRemovals: [String] = []
     var authorization: SigningResolutionAuthorization?
+    var recoverySuggestions = SigningRecoverySelection()
     var isReady: Bool { !components.isEmpty && components.allSatisfy { $0.status == .valid } }
     var mainIdentityReference: String? { components.first?.identityReference }
 }

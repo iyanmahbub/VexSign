@@ -249,14 +249,16 @@ final class CleanupManager: ObservableObject {
 		output: AppInfoPresentable,
 		origin: PostSignArtifacts.Origin,
 		runDeletesSource: Bool = false,
-		sweepsStorage: Bool = true
+		sweepsStorage: Bool = true,
+        preserveSource: Bool = false
 	) -> PostSignArtifacts.Outcome {
 		let run = PostSignArtifacts.Run(
 			origin: origin,
 			sourceID: source.uuid,
 			sourceIsSigned: source.isSigned,
 			outputID: output.uuid,
-			runDeletesSource: runDeletesSource
+			runDeletesSource: runDeletesSource,
+            preserveSource: preserveSource
 		)
 
 		var summary = CleanupSummary()

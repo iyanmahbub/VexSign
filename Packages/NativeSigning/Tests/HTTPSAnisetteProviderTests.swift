@@ -55,6 +55,27 @@ final class HTTPSAnisetteProviderTests: XCTestCase {
         XCTAssertEqual(result.oneTimePassword, Data("synthetic-otp".utf8).base64EncodedString())
     }
 
+    func testLegacyGrandSlamHeadersUseAKDWithoutChangingAnisetteProof() async throws {
+        var input = try await provider().freshHeaders()
+        input.clientInfo = "<FixtureMac> <macOS;1;2> <com.apple.AuthKit/999>"
+        var expected = input
+        expected.clientInfo = "<FixtureMac> <macOS;1;2> <com.apple.akd/1.0>"
+        expected.userAgent = "com.apple.akd/1.0"
+        XCTAssertEqual(try GrandSlamClientIdentity.authenticationHeaders(input, protocolKind: .headers), expected)
+        XCTAssertEqual(try GrandSlamClientIdentity.authenticationHeaders(expected, protocolKind: .headers), expected)
+    }
+
+    func testV3GrandSlamHeadersRetainServerAdvertisedIdentityExactly() async throws {
+        let document = Data(#"{"client_info":"<fixture-server-client>","user_agent":"fixture-server/3"}"#.utf8)
+        let identity = try AnisetteClientIdentity(document: document)
+        var input = try await provider().freshHeaders()
+        input.clientInfo = identity.clientInfo
+        input.userAgent = identity.userAgent
+        XCTAssertEqual(try GrandSlamClientIdentity.authenticationHeaders(input, protocolKind: .v3), input)
+        input.userAgent = "bad\r\nheader"
+        XCTAssertThrowsError(try GrandSlamClientIdentity.authenticationHeaders(input, protocolKind: .v3))
+    }
+
     func testCaseInsensitiveHeaderNamesAreAccepted() async throws {
         let lowercase = Dictionary(uniqueKeysWithValues: fields().map { ($0.key.lowercased(), $0.value) })
         let provider = try provider(body: JSONEncoder().encode(lowercase))

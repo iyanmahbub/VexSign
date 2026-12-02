@@ -9,7 +9,7 @@ struct BundleSigningTarget: Identifiable {
     let relativePath: String
     let bundleIdentifier: String
     let platform: String
-    let requiredEntitlements: [String: Any]
+    var requiredEntitlements: [String: Any]
     var isolateKeychainGroups: Bool = false
     var parentBundleIdentifier: String? = nil
     var id: String { relativePath }
@@ -34,6 +34,7 @@ struct SigningResolutionIssue: Equatable {
     }
     let code: Code
     let detail: String
+    var entitlementKey: String? = nil
 }
 
 struct SigningIdentityCandidate {

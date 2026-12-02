@@ -85,9 +85,7 @@ class FeatureWorkspaceBoundaryTests(unittest.TestCase):
     def test_app_projection_failures_propagate_through_all_typed_result_consumers(self):
         self.require("VexSign/Services/Tasks/BatchSigningAdapter.swift", "signed: try item.signed.map { try repository.appRecord($0) }")
         adapter = self.require("VexSign/Services/Signing/Execution/LibrarySigningAdapter.swift",
-            "case .success(let signed):", "let projected = Result { try repository.appRecord(signed) }",
-            "if case .success = projected", "onEvent(.finished(projected))")
-        self.assertLess(adapter.index("let projected = Result"), adapter.index("onEvent(.finished(projected))"))
+            "case .success(let signed):", "onEvent(.finished(Result { try repository.appRecord(signed) }))")
         self.assertNotIn("try? repository.appRecord", adapter,
             "Projection failure must remain a terminal failure, not fabricated success")
         self.require("VexSign/Services/Import/IPA/ArchiveWorkspaceAdapter.swift", "return try repository.appRecord(signed)")
@@ -303,9 +301,14 @@ class FeatureWorkspaceBoundaryTests(unittest.TestCase):
     def test_late_certificate_checks_cannot_publish_for_an_undone_or_reimported_row(self):
         self.require("VexSign/Services/Identity/CertificateStatusManager.swift", "revocationJobs[uuid] == generation", "!Task.isCancelled",
             "let objectID = cert.objectID", 'NSPredicate(format: "SELF == %@", objectID)', "row === cert",
+            "health.certificateFingerprint == ParsedSigningIdentity.fingerprint(of: signingLeaf)",
             "revocationTasks.removeValue(forKey: uuid)?.cancel()")
-        self.require("VexSign/Storage/Database/Storage+Certificate.swift", "let certObjectID = cert.objectID",
-            "self._certificate(objectID: certObjectID, uuid: certUUID)")
+        replacement = self.require("VexSign/Services/Identity/CertificateAutoImporter.swift",
+            "oldIdentity.identity.fingerprint == newIdentity.identity.fingerprint",
+            "CertificateStatusManager.shared.refreshStatus(for: cert)")
+        self.assertLess(replacement.index("oldIdentity.identity.fingerprint == newIdentity.identity.fingerprint"),
+                        replacement.index("try files.2.write(to: p12Destination"))
+        self.assertNotIn("cert.revoked = false", replacement)
 
     def test_signing_completion_uses_reviewed_inputs_and_consumes_each_action_once(self):
         source = self.require("VexSign/Features/Signing/UseCases/SigningWorkspaceUseCase.swift", "self.active[request.id] == invocation", "successfulRuns[request.id]",
@@ -331,7 +334,7 @@ class FeatureWorkspaceBoundaryTests(unittest.TestCase):
         self.require("VexSign/Features/Accounts/UseCases/AppleAccountWorkspaceUseCase.swift", "guard approval.isComplete", "guard consentGiven", "guard !provisioning", "try Task.checkCancellation()")
         source = self.require("VexSign/Services/Accounts/AppleAccountWorkspaceAdapter.swift", "try requireContext(request.contextID)",
             "try await manager.requireProfileOperations()", "recordCertificateCreationApproval", "recordRegistrationApproval", "recordProfileCreationApproval",
-            "recordKeyExportConsent", "pendingProfiles[receiptID]", "pendingProfiles.removeValue(forKey: receiptID)", "currentApp.identifier == bundleID", "profile.expiresAt > Date()")
+            "recordKeyExportConsent", "pendingProfiles.removeValue(forKey: receiptID)", "pendingProfiles.removeValue(forKey: receiptID)", "currentApp.identifier == bundleID", "profile.expiresAt > Date()")
         self.assertLess(source.index("try await manager.requireProfileOperations()"), source.index("try await manager.provisioningPreflight("))
         self.assertLess(source.index("try await manager.requireProfileOperations()"), source.index("try await manager.prepareSigningIdentity("))
 

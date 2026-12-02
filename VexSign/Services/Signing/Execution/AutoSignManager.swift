@@ -110,19 +110,32 @@ final class AutoSignManager {
 	private static func _perform(_ app: AppInfoPresentable, overridingBlockingIssues: Bool, repeatInstall: Bool,
                                  requestID: String, cancellation: BackgroundWorkCompletionFlag) async -> Result<Signed, Error> {
 		let stored = SigningProfileStore.shared.profile(forBundleID: app.identifier)
-		let options = Self.optionsForRun((stored?.options ?? Options.batchBase).resolved(for: app),
+        var options = Self.optionsForRun((stored?.options ?? Options.batchBase).resolved(for: app),
                                          repeatInstall: repeatInstall)
-		let certificate = SigningProfileStore.shared.certificate(for: stored) ?? _certificate()
+        let certificate: CertificatePair?
+        if options.signingOption == .default {
+            switch SigningContinuity.previousIdentity(for: app) {
+            case .none: certificate = SigningProfileStore.shared.certificate(for: stored) ?? _certificate()
+            case .missing: return .failure(LibraryMaintenanceError.identityUnavailable)
+            case .pinned(let id):
+                do { certificate = try Storage.shared.managedCertificate(id: id) }
+                catch { return .failure(LibraryMaintenanceError.identityUnavailable) }
+                options.automaticallyResolveSigningIdentity = false
+            }
+        } else { certificate = nil }
 
 		// Check after waiting for earlier jobs: the saved identity may have been removed.
-		if repeatInstall {
-			guard app.isSigned, let id = app.identifier, !id.isEmpty,
+        let repeatFingerprint: String?
+        if repeatInstall {
+            guard canRepeatInstall(app), let id = app.identifier, !id.isEmpty,
 			      options.signingOption == .default, (options.appIdentifier ?? id) == id,
-			      let pinned = stored?.certificateUUID, !pinned.isEmpty,
+                  let pinned = stored?.certificateUUID, !pinned.isEmpty,
+                  let fingerprint = stored?.certificateFingerprint, !fingerprint.isEmpty,
 			      certificate?.uuid?.lowercased() == pinned.lowercased(),
 			      certificate?.revoked == false
-			else { return .failure(AutoSignError.repeatInputsUnavailable) }
-		}
+            else { return .failure(AutoSignError.repeatInputsUnavailable) }
+            repeatFingerprint = fingerprint
+        } else { repeatFingerprint = nil }
 
 		guard options.signingOption != .default || certificate != nil else {
 			return .failure(AutoSignError.noCertificate)
@@ -130,17 +143,8 @@ final class AutoSignManager {
 
 		// Saved settings never carry the files that were staged for one sign. Say so in the
 		// run's own log instead of dropping them silently.
-		var notices = OneShotTweakFiles.replayNotices(for: stored?.oneShotFileNames ?? [])
+		let notices = OneShotTweakFiles.replayNotices(for: stored?.oneShotFileNames ?? [])
 
-		// This path shows no sheet, so an identity substitution has to be said in the run's own
-		// log: the app was signed with another key, and an update signed with a different one may
-		// not install over the copy that is already there.
-		if case .orphaned = SigningProfileStore.resolveIdentity(
-			captured: stored?.certificateUUID,
-			available: Set(Storage.shared.getAllCertificates().compactMap { $0.uuid?.lowercased() })
-		) {
-			notices.append(.localized("This app was signed with an identity that is no longer installed. It is being signed with the current selection, which may not install over the existing copy."))
-		}
 
 		let result = await withCheckedContinuation { continuation in
 			PackageSigningCoordinator.signPackage(
@@ -150,8 +154,8 @@ final class AutoSignManager {
 				certificate: certificate,
 				overridesBlockingPreflightIssues: overridingBlockingIssues,
 				notices: notices,
-                requestID: requestID,
-                isCancellationRequested: { cancellation.isSet }
+                requestID: requestID, requiredSignerFingerprint: repeatFingerprint, captureSettings: true,
+                isCancellationRequested: { cancellation.isSet || (repeatInstall && !canRepeatInstall(app)) }
 			) {
 				continuation.resume(returning: $0)
 			}
@@ -160,7 +164,8 @@ final class AutoSignManager {
 		guard case .success(let signed) = result else { return result }
         // A registered artifact remains in the library, but a cancelled caller must not
         // delete its source or submit a new install after signing has committed.
-        guard !Task.isCancelled, !cancellation.isSet else { return .failure(CancellationError()) }
+        guard !Task.isCancelled, !cancellation.isSet,
+              !repeatInstall || canRepeatInstall(app) else { return .failure(CancellationError()) }
 
 		// The run succeeded, so `signed` stays in the library whatever the settings are. This
 		// used to delete `app` and then let Auto Cleanup delete `signed` whenever the saved
@@ -179,6 +184,12 @@ final class AutoSignManager {
 
 		return result
 	}
+
+    private static func canRepeatInstall(_ app: AppInfoPresentable) -> Bool {
+        guard app.isSigned, let uuid = app.uuid else { return false }
+        let lock = AppLockManager.shared
+        return !lock.isLocked && !lock.isAppHidden(uuid) && (!lock.isAppLocked(uuid) || lock.isSessionUnlocked(uuid))
+    }
 
     // Repeat-install promises the saved identity, not the resolver's best alternative.
     // Profile and leaf validity are established from authenticated assets by the

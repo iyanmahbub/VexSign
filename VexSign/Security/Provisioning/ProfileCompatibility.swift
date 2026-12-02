@@ -319,9 +319,11 @@ extension CertificatePair {
 	/// keychain and without a user prompt. Nil when the password is unavailable (locked
 	/// keychain) or the p12 cannot be parsed — in both cases the compatibility check simply
 	/// skips the "certificate is in this profile" question instead of guessing.
-	var appliedCertificateDER: Data? {
+	var appliedCertificateDER: Data? { appliedCertificateDER(in: .shared) }
+
+    func appliedCertificateDER(in storage: Storage) -> Data? {
 		guard
-			let url = Storage.shared.getFile(.certificate, from: self),
+            let url = storage.getFile(.certificate, from: self),
 			let password = signingPassword,
 			// Bounded, and it refuses anything that is not a regular file. `Data(contentsOf:)`
 			// read the whole p12 with no ceiling, unlike every other certificate input here.
@@ -336,7 +338,7 @@ extension CertificatePair {
 		guard
 			SecPKCS12Import(data as CFData, options, &items) == errSecSuccess,
 			let entries = items as? [[String: Any]],
-			let identity = entries.compactMap({ $0[kSecImportItemIdentity as String] }).first,
+			entries.count == 1, let identity = entries.first?[kSecImportItemIdentity as String],
 			// Security owns that dictionary schema; the p12 feeding it is untrusted input and does
 			// not. `SigningIdentityStore.inspect` checks the runtime type of the same value from
 			// the same API before casting it, and this is the same question. Casting unconditionally

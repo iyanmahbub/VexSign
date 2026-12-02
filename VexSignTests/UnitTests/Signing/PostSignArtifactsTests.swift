@@ -137,6 +137,10 @@ final class PostSignArtifactsTests: XCTestCase {
 			"1000:1", "1001:0", "1010:1", "1011:0",
 			"1100:1", "1101:1", "1110:1", "1111:1",
 		],
+        .maintenance: (0..<16).map { number in
+            let bits = String(number, radix: 2)
+            return String(repeating: "0", count: 4 - bits.count) + bits + ":0"
+        },
 		// IPA Explorer: the copy it edited in place is replaced.
 		.explorer: [
 			"0000:1", "0001:1", "0010:1", "0011:1",
@@ -175,6 +179,15 @@ final class PostSignArtifactsTests: XCTestCase {
 				.joined()
 		}
 	}
+
+    func testReviewedRecoveryPreservesBothCopiesEvenWithDeletionEnabled() {
+        var run = successfulRun(.sheet, sourceIsSigned: false, runDeletesSource: true)
+        run.preserveSource = true
+        let library = libraryAfterSuccess(sourceIsSigned: false)
+        XCTAssertFalse(finish(run, settings: Self.everythingOn, in: library).sourceRemoved)
+        XCTAssertTrue(library.holdsSignedCopy(Self.output))
+        XCTAssertTrue(library.imported.contains(Self.source))
+    }
 
 	func testEveryFlowHasAllSixteenCombinations() throws {
 		XCTAssertEqual(Set(Self.expected.keys), Set(PostSignArtifacts.Origin.allCases), "Every flow that signs has a table")
@@ -276,7 +289,7 @@ final class PostSignArtifactsTests: XCTestCase {
 	/// A failed or cancelled run registers nothing, and the pipeline removes whatever bundle it
 	/// had moved. No flow calls the rule for such a run; if one ever did, this is what it gets.
 	func testARunThatFailedOrWasCancelledDeletesNothing() {
-		for origin in PostSignArtifacts.Origin.allCases {
+		for origin in PostSignArtifacts.Origin.allCases where origin != .maintenance {
 			for sourceIsSigned in [true, false] {
 				// Stopped before it had an output at all, and stopped after it had picked an
 				// identifier for one: either way there is no row for it.
@@ -300,7 +313,7 @@ final class PostSignArtifactsTests: XCTestCase {
 	// MARK: - The output has to be confirmed first
 
 	func testAnOutputWithoutARowBlocksSourceDeletion() {
-		for origin in PostSignArtifacts.Origin.allCases {
+		for origin in PostSignArtifacts.Origin.allCases where origin != .maintenance {
 			let library = libraryAfterSuccess(sourceIsSigned: true)
 			// Deleted by the user, or by anything else, after the run reported success.
 			library.signed.remove(Self.output)
@@ -314,7 +327,7 @@ final class PostSignArtifactsTests: XCTestCase {
 	}
 
 	func testAnOutputWhoseBundleIsMissingBlocksSourceDeletion() {
-		for origin in PostSignArtifacts.Origin.allCases {
+		for origin in PostSignArtifacts.Origin.allCases where origin != .maintenance {
 			let library = libraryAfterSuccess(sourceIsSigned: false)
 			library.missingBundles.insert(Self.output)
 
@@ -343,7 +356,7 @@ final class PostSignArtifactsTests: XCTestCase {
 	/// library to say so: a lookup that matched on a missing identifier would be the one answer
 	/// that lets the source go.
 	func testAnOutputWithoutAnIdentifierIsNeverConfirmed() {
-		for origin in PostSignArtifacts.Origin.allCases {
+		for origin in PostSignArtifacts.Origin.allCases where origin != .maintenance {
 			for missing in [nil, ""] as [String?] {
 				var run = successfulRun(origin, sourceIsSigned: true, runDeletesSource: true)
 				run.outputID = missing
@@ -378,7 +391,7 @@ final class PostSignArtifactsTests: XCTestCase {
 	// MARK: - Source and output are one copy
 
 	func testASourceThatIsAlsoTheOutputIsNeverDeleted() {
-		for origin in PostSignArtifacts.Origin.allCases {
+		for origin in PostSignArtifacts.Origin.allCases where origin != .maintenance {
 			let library = Library()
 			library.signed.insert(Self.output)
 
@@ -410,7 +423,7 @@ final class PostSignArtifactsTests: XCTestCase {
 	// MARK: - A deletion that does not go through
 
 	func testASourceThatIsInUseStaysAndIsNotReportedAsRemoved() {
-		for origin in PostSignArtifacts.Origin.allCases {
+		for origin in PostSignArtifacts.Origin.allCases where origin != .maintenance {
 			let library = libraryAfterSuccess(sourceIsSigned: true)
 			library.busy.insert(Self.source)
 

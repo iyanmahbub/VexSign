@@ -301,7 +301,9 @@ class WorkflowTracePolicyTests(unittest.TestCase):
             'VexSign/Services/Signing/Execution/AutoSignManager.swift':
                 'source: app, output: signed, origin: .savedSettings',
             'VexSign/Services/Signing/Execution/LibrarySigningAdapter.swift':
-                'source: source, output: signed, origin: .sheet, runDeletesSource: deletesSource',
+                'source: source, output: signed, origin: .sheet, runDeletesSource: deletesSource, preserveSource: recovery',
+            'VexSign/Services/Signing/Execution/LibraryMaintenanceService.swift':
+                'source: source, output: output, origin: .maintenance, sweepsStorage: false',
             'VexSign/Services/Tasks/BatchJobRunner.swift':
                 'source: app, output: signed, origin: .batch, '
                 'runDeletesSource: options.post_deleteAppAfterSigned, sweepsStorage: false',
@@ -441,7 +443,7 @@ class WorkflowTracePolicyTests(unittest.TestCase):
             source = self.text(path)
             initializer = source.split('\tinit(', 1)[1].split('super.init()', 1)[0]
             self.assertIn(f'self.{claim} = try AppOperationRegistry.shared.claimProduction(of: _uuid)', initializer, path)
-            register = source.split('func addToDatabase()', 1)[1].split('func clean()', 1)[0]
+            register = source.split('func addToDatabase(', 1)[1].split('func clean()', 1)[0]
             self.assertLess(register.index('_didAddToDatabase = true'),
                             register.index('AppOperationRegistry.shared.confirmProduction(of: _uuid)'), path)
         storage = self.text('VexSign/Storage/FileSystem/Cache/StorageManager.swift')

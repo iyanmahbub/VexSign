@@ -11,6 +11,7 @@ struct LibrarySigningRequest {
     let overridesBlockingPreflightIssues: Bool
     let notices: [String]
     var authorization: SigningResolutionAuthorization? = nil
+    var recovery = SigningRecoverySelection()
 }
 
 enum LibrarySigningEvent {

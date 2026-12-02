@@ -90,7 +90,14 @@ final class ZsignHandler {
             let captured = StdoutCapture.shared.start { SigningLog.shared.info($0) }
             defer { if captured { StdoutCapture.shared.stop() } }
             let references = Set(prepared.review.components.compactMap(\.identityReference))
-            try await MainActor.run { try SigningIdentityStore.requireCurrent(references, matching: inventory.inputs) }
+            let fingerprints = prepared.review.components.reduce(into: [String: Set<String>]()) { values, component in
+                if let reference = component.identityReference, let leaf = component.resolvedPreference?.certificateFingerprint {
+                    values[reference, default: []].insert(leaf)
+                }
+            }
+            try await MainActor.run {
+                try SigningIdentityStore.requireCurrent(references, matching: inventory.inputs, fingerprints: fingerprints)
+            }
             guard PairingBridge.inspectPairingRecord().udid == device else {
                 throw SigningResolutionSession.changedSinceReview(.targetDevice)
             }

@@ -72,7 +72,11 @@ its own. On a physical iPhone:
 
 1. Sign in with a free Apple Account in **Settings → Signing Methods**. Complete
    the two-factor challenge when Apple asks and select the team explicitly.
-   Repeat with a paid developer account when one is available. In this build an
+   When the account offers them, test trusted-device, SMS, and voice challenges
+   separately. Verify that the displayed phone suffix matches the destination,
+   that a rejected code prompts again, and cancellation clears the challenge.
+   Observe rate-limit handling only if Apple returns it; do not deliberately
+   exhaust account limits. Repeat with a paid developer account when one is available. In this build an
    individual/organization team without a verified membership signal is shown
    as **unverified** and cannot provision; record that honestly rather than
    treating the label as paid enrollment. Record
@@ -95,10 +99,16 @@ its own. On a physical iPhone:
    real. A queued request is not an installation.
 5. Observe the profile expiring after about seven days and confirm the app stops
    launching when it lapses. Record `account_seven_day_expiry_observed`.
-6. Open the attended refresh with the same app, approve each stage again and
-   confirm the installed profile expiry advances. Record
-   `account_manual_renewal_advances_expiry`. No background or unattended pass
-   may fill this case.
+6. Open **Library → In-Place Refresh → Renew Profile with Apple Account** for
+   the same app. Review the exact installed build, selected paired route and
+   later Apple-issued profile. The new CMS must authorize the same leaf and
+   app/device scope; the renewal does not export a second private key. Test a
+   retained original and, separately, a signed Library copy with no original.
+   Confirm the profile expiry advances on the admitted device without uninstalling
+   the app. Record `account_manual_renewal_advances_expiry` only after observing
+   the result. Inventory confirms the bundle/version/build, not the installed
+   CMS or its expiry. No background, OTA-only, or unattended pass may fill this
+   case.
 7. Cancel a sign-in or provisioning attempt once and retry it after the session
    is free. Record `account_cancel_and_retry_recovers`.
 

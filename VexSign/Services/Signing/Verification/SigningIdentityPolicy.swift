@@ -34,8 +34,10 @@ extension SigningIdentityPolicy {
 
     @MainActor
     static func rejection(for certificate: CertificatePair, now: Date = Date()) -> Rejection? {
-        let snapshot = certificate.uuid.flatMap { CertificateRevocationSnapshot.stored(forCertificateUUID: $0) }
-        return rejection(for: certificate, storedSnapshot: snapshot, now: now)
+        if certificate.revoked { return .certificateRevoked }
+        guard let uuid = certificate.uuid, let snapshot = CertificateRevocationSnapshot.stored(forCertificateUUID: uuid),
+              let leaf = certificate.appliedCertificateDER, snapshot.matchesSigner(ParsedSigningIdentity.fingerprint(of: leaf)) else { return nil }
+        return rejection(storedSnapshot: snapshot, now: now)
     }
 
     /// The injected snapshot is public status evidence, never a trust/key token.

@@ -118,7 +118,7 @@ enum FeatureStatusRegistry {
 			id: "certificate-revocation",
 			name: "Certificate revocation check",
 			setting: "Settings → Certificates → Certificate Health → Validate with System OCSP",
-			persistedAs: "VexSign.certificate.revocationSnapshots (status, detail, date only)",
+			persistedAs: "VexSign.certificate.revocationSnapshots (status, date and signing certificate fingerprint; no private key)",
 			consumer: "CertificateInspector (SecPolicyCreateRevocation, OCSP) → CertificateStatusManager",
 			status: .implemented
 		),

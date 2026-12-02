@@ -23,6 +23,7 @@ protocol CertificateWorkspaceProviding: AnyObject {
     func state() -> CertificateWorkspaceState
     func changes() -> AsyncStream<CertificateWorkspaceState>
     func refreshRevocation(id: String, force: Bool) throws
+    func signingFingerprint(id: String) throws -> String?
     func checkDeviceStatus(id: String) throws
     func rename(id: String, nickname: String?) throws
     func remove(id: String) throws

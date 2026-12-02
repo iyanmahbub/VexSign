@@ -64,6 +64,24 @@ final class NativeIPAArchiveTests: XCTestCase {
             XCTAssertThrowsError(try Self.inspect([name]))
         }
     }
+    func testUTF8AndCRCBoundUnicodePathsPreserveSpellingAndRejectAliases() throws {
+        let fallback = "Payload/Main.app/cafe.txt"
+        let unicode = "Payload/Main.app/cafe\u{301}-বাংলা.txt"
+        var utf8 = Item(name: unicode)
+        utf8.flags = 0x0800
+        let original = try XCTUnwrap(NativeIPAArchiveIndex.inspect(Self.zip([utf8])).entries.first?.path)
+        XCTAssertTrue(original.utf8.elementsEqual(unicode.utf8))
+
+        var legacy = Item(name: fallback)
+        let crc = try NativeIPAEntryDecoder.crc32(Data(fallback.utf8))
+        legacy.extra = Self.le(0x7075, 2) + Self.le(5 + unicode.utf8.count, 2) + Data([1]) + Self.le(Int(crc)) + Data(unicode.utf8)
+        let alternate = try XCTUnwrap(NativeIPAArchiveIndex.inspect(Self.zip([legacy])).entries.first?.path)
+        XCTAssertTrue(alternate.utf8.elementsEqual(unicode.utf8))
+        XCTAssertThrowsError(try NativeIPAArchiveIndex.inspect(Self.zip([legacy, utf8])))
+        legacy.extra[5] ^= 1
+        XCTAssertThrowsError(try NativeIPAArchiveIndex.inspect(Self.zip([legacy])))
+    }
+
     func testCaseAliasesDuplicatesAndFileDirectoryConflictsRejectInEitherOrder() {
         let cases = [["Payload/Main.app/Info.plist", "Payload/Main.app/Info.plist"],
             ["Payload/Main.app/Info.plist", "Payload/main.app/Fixture"],
@@ -74,7 +92,7 @@ final class NativeIPAArchiveTests: XCTestCase {
             XCTAssertThrowsError(try Self.inspect(Array(names.reversed())))
         }
     }
-    func testSymlinksEncryptionZIP64AndAlternateUnicodeExtrasReject() {
+    func testSymlinksEncryptionZIP64AndMalformedUnicodeExtrasReject() {
         var symlink = Item(name: "Payload/Main.app/Link"); symlink.symlink = true
         var encrypted = Item(name: "Payload/Main.app/Info.plist"); encrypted.flags = 1
         var zip64 = Item(name: "Payload/Main.app/Info.plist"); zip64.extra = Self.le(1, 2) + Self.le(0, 2)

@@ -62,6 +62,38 @@ final class IPAExtractorTests: XCTestCase {
         }
     }
 
+    func testUnicodePathExtraIsSharedByInspectionAndExtraction() throws {
+        try fixture { source, output, _ in
+            let rawName = Data("Payload/Fixture.app/cafe.txt".utf8)
+            let resolved = "Payload/Fixture.app/cafe\u{301}-বাংলা.txt"
+            let content = Data("unicode resource".utf8)
+            func le(_ value: Int, _ count: Int = 4) -> Data {
+                Data((0..<count).map { UInt8(truncatingIfNeeded: value >> ($0 * 8)) })
+            }
+            let pathExtra = le(0x7075, 2) + le(5 + resolved.utf8.count, 2) + Data([1])
+                + le(Int(rawName.crc32(checksum: 0))) + Data(resolved.utf8)
+            let crc = le(Int(content.crc32(checksum: 0)))
+            let common = le(20, 2) + le(0, 2) + le(0, 2) + le(0, 2) + le(33, 2) + crc
+                + le(content.count) + le(content.count) + le(rawName.count, 2) + le(pathExtra.count, 2)
+            let local = le(0x04034b50) + common + rawName + pathExtra + content
+            let central = le(0x02014b50) + le(0x0314, 2) + common
+                + le(0, 2) + le(0, 2) + le(0, 2) + le(0x81a40000) + le(0) + rawName + pathExtra
+            var archive = local + central + le(0x06054b50) + le(0, 2) + le(0, 2)
+                + le(1, 2) + le(1, 2) + le(central.count) + le(local.count) + le(0, 2)
+            try archive.write(to: source)
+            let summary = try IPAArchiveInspector.summarize(source)
+            XCTAssertEqual(summary.payloadAppBundleCount, 1)
+            XCTAssertTrue(try XCTUnwrap(summary.largestEntryPath).utf8.elementsEqual(resolved.utf8))
+            XCTAssertThrowsError(try IPAArchiveInspector.summarize(source, useUnicodePaths: false))
+            try IPAExtractor.extract(source, to: output)
+            XCTAssertEqual(try Data(contentsOf: output.appendingPathComponent(resolved)), content)
+            // Corrupt the local name CRC without changing the central record.
+            archive[30 + rawName.count + 5] ^= 1
+            try archive.write(to: source)
+            XCTAssertThrowsError(try IPAArchiveInspector.summarize(source))
+        }
+    }
+
     func testCancellationBeforeExtractionWritesNothing() throws {
         try fixture { source, output, _ in
             XCTAssertThrowsError(try IPAExtractor.extract(source, to: output, checkpoint: {

@@ -232,13 +232,21 @@ class CertificateAutoImporter {
                 guard let directory = Storage.shared.getUuidDirectory(for: cert) else {
                     throw CertificateUpdateError.directoryNotFound
                 }
+                let reference = cert.objectID.uriRepresentation().absoluteString
+                let lease = try AppOperationRegistry.shared.acquire(SigningIdentityStore.leaseKey(reference: reference))
+                defer { withExtendedLifetime(lease) {} }
                 let p12Destination = Storage.shared.getFile(.certificate, from: cert) ?? directory.appendingPathComponent("cert.p12")
                 let provisionDestination = Storage.shared.getFile(.provision, from: cert) ?? directory.appendingPathComponent("cert.mobileprovision")
                 let previousPassword = try cert.requireSigningPassword()
                 // Only Sendable values cross the worker boundary, never CertificatePair.
                 let files = try await Task.detached {
-                    (try Data(contentsOf: p12Destination), try Data(contentsOf: provisionDestination),
-                     try Data(contentsOf: p12URL), try Data(contentsOf: provisionURL))
+                    let oldP12 = try CertificateInputReader.read(p12Destination)
+                    let newP12 = try CertificateInputReader.read(p12URL)
+                    let oldIdentity = try SigningIdentityStore.inspect(oldP12, password: previousPassword)
+                    let newIdentity = try SigningIdentityStore.inspect(newP12, password: password)
+                    guard oldIdentity.identity.fingerprint == newIdentity.identity.fingerprint else { throw CertificateUpdateError.identityChanged }
+                    return (oldP12, try CertificateInputReader.read(provisionDestination),
+                            newP12, try CertificateInputReader.read(provisionURL))
                 }.value
                 do {
                     try await Task.detached {
@@ -248,10 +256,9 @@ class CertificateAutoImporter {
                     try cert.setSigningPassword(password)
                     cert.ppQCheck = decoded.PPQCheck ?? false
                     cert.expiration = decoded.ExpirationDate
-                    cert.revoked = false
                     cert.date = Date()
                     Storage.shared.saveContext()
-                    Storage.shared.revokagedCertificate(for: cert)
+                    CertificateStatusManager.shared.refreshStatus(for: cert)
                 } catch {
                     try await Task.detached {
                         try files.0.write(to: p12Destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -268,9 +275,18 @@ class CertificateAutoImporter {
 	}
 }
 
-private enum CertificateUpdateError: Error {
+private enum CertificateUpdateError: LocalizedError {
 	case invalidCertificate
 	case directoryNotFound
+    case identityChanged
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidCertificate: .localized("The replacement certificate or profile is invalid.")
+        case .directoryNotFound: .localized("The signing identity’s Library directory could not be found.")
+        case .identityChanged: .localized("Import the new certificate separately. An existing signing identity cannot be replaced with a different certificate.")
+        }
+    }
 }
 
 // SHA256 extension for stable hashing

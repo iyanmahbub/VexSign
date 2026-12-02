@@ -10,8 +10,7 @@ struct ManualAccountRefreshCoordinator {
         var provision: @MainActor () async throws -> AccountRefreshReceipt
         var importIdentity: @MainActor () async throws -> AccountRefreshHandoff
         var sign: @MainActor (AccountRefreshHandoff) async throws -> AccountRefreshSignedArtifact
-        var install: @MainActor (AccountRefreshSignedArtifact) async throws -> AccountRefreshInstallation
-        var verify: @MainActor (AccountRefreshInstallation) async throws -> AccountRefreshVerification
+        var install: @MainActor (AccountRefreshSignedArtifact) async throws -> RefreshInstallReceipt
         var record: OperationOutcomeRecording
     }
 
@@ -35,6 +34,7 @@ struct ManualAccountRefreshCoordinator {
         startedAt = steps.now()
         let receipt: AccountRefreshReceipt
         do {
+            try Task.checkCancellation()
             receipt = try await steps.provision()
             try AccountRefreshPlanner.validateProvision(receipt, against: request, now: steps.now())
             await record(request, stage: .provision, status: .succeeded, reason: nil, startedAt: startedAt, steps: steps)
@@ -45,6 +45,7 @@ struct ManualAccountRefreshCoordinator {
         startedAt = steps.now()
         let handoff: AccountRefreshHandoff
         do {
+            try Task.checkCancellation()
             handoff = try await steps.importIdentity()
             try AccountRefreshPlanner.validateHandoff(handoff, against: request, receipt: receipt, now: steps.now())
             await record(request, stage: .importIdentity, status: .succeeded, reason: nil, startedAt: startedAt, steps: steps)
@@ -55,16 +56,21 @@ struct ManualAccountRefreshCoordinator {
         startedAt = steps.now()
         let artifact: AccountRefreshSignedArtifact
         do {
+            try Task.checkCancellation()
             artifact = try await steps.sign(handoff)
             try AccountRefreshPlanner.validateSign(artifact, handoff: handoff)
+            guard artifact.constraint.certificateFingerprint == request.certificateFingerprint,
+                  artifact.constraint.target == request.installTarget,
+                  artifact.constraint.bundleIdentifier == request.bundleIdentifier else { throw AccountRefreshError.appChanged }
             await record(request, stage: .sign, status: .succeeded, reason: nil, startedAt: startedAt, steps: steps)
         } catch {
             return await fail(error, request: request, stage: .sign, startedAt: startedAt, steps: steps)
         }
 
         startedAt = steps.now()
-        let installation: AccountRefreshInstallation
+        let installation: RefreshInstallReceipt
         do {
+            try Task.checkCancellation()
             installation = try await steps.install(artifact)
             try AccountRefreshPlanner.validateInstallation(installation, artifact: artifact)
             await record(request, stage: .install, status: .succeeded, reason: nil, startedAt: startedAt, steps: steps)
@@ -74,8 +80,8 @@ struct ManualAccountRefreshCoordinator {
 
         startedAt = steps.now()
         do {
-            let verification = try await steps.verify(installation)
-            try AccountRefreshPlanner.validateVerification(verification, request: request)
+            let verification = installation.verification
+            try AccountRefreshPlanner.validateVerification(installation)
             let status: OperationOutcomeStatus
             let reason: String?
             if verification.isVerified {

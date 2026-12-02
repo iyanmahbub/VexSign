@@ -6,7 +6,7 @@ public enum NativeAccountBackendError: Error, Equatable {
     case alreadyInUse, busy, closed, unsupportedRuntime, invalidConfiguration
     case consentRequired, providerChanged, providerFailed
     case accountAlreadyActive, noSavedAccount, resumeRequired, cleanupRequired
-    case authenticationFailed, unsupportedTeam, sessionExpired, storageUnavailable
+    case authenticationFailed, verificationRateLimited, unsupportedTeam, sessionExpired, storageUnavailable
 }
 
 // Only fixed, actionable text crosses the UI boundary. Never include provider
@@ -26,6 +26,7 @@ extension NativeAccountBackendError: LocalizedError {
         case .noSavedAccount: return "No saved Apple account session is available. Sign in again."
         case .resumeRequired: return "A saved Apple account session needs to be resumed before starting a new sign-in."
         case .cleanupRequired: return "Secure account cleanup is incomplete. Finish account cleanup before signing in again."
+        case .verificationRateLimited: return "Apple limited verification attempts. Wait before trying to sign in again."
         case .authenticationFailed: return "Apple account authentication did not complete. Check your credentials and verification code, connectivity, and anisette provider before retrying."
         case .unsupportedTeam: return "The selected Apple developer team is not supported by this operation. Select a supported team."
         case .sessionExpired: return "Your Apple account session expired. Sign in again."
@@ -638,6 +639,7 @@ public actor NativeAccountBackend {
             case .unsupportedTeam: return .unsupportedTeam
             case .sessionExpired: return .sessionExpired
             case .secureStorageBlocked: return .storageUnavailable
+            case .verificationRateLimited: return .verificationRateLimited
             case .authenticationFailed: return .authenticationFailed
             }
         }

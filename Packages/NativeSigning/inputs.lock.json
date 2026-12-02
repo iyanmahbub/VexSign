@@ -67,6 +67,10 @@
     "SideSign: bounded strict development certificate plist inventory; actual certificateId required, no compactMap/default empty, guessed request ID, or services dialect fallback",
     "SideSign: bounded HTTPS/WSS anisette transport, no redirects/cookies/credentials, explicit v3-only mode without legacy fallback; existing ADI provisioning protocol retained"
   ],
+  "phone_auth_overlay": {
+    "upstream_sha256": "5ed28c2b357767170f62d0aad6f6a7457a02e0422eb98f1c6b169ab1ac6053f4",
+    "overlay_sha256": "96319335d93a75b119f769ea774f1a853ca81318e2d8313b68083f1f74c3b5a3"
+  },
   "privacy_sources": {
     "sidesign": {
       "path": "Sources/Logging.swift",

@@ -13,8 +13,8 @@ enum ProfileCompatibilityValidator {
         let profile = candidate.profile
         var issues: [SigningResolutionIssue] = []
         var hasInvalid = false, hasUnsupported = false
-        func reject(_ code: SigningResolutionIssue.Code, _ detail: String, status: SigningValidationStatus = .invalid) {
-            issues.append(.init(code: code, detail: detail))
+        func reject(_ code: SigningResolutionIssue.Code, _ detail: String, status: SigningValidationStatus = .invalid, entitlementKey: String? = nil) {
+            issues.append(.init(code: code, detail: detail, entitlementKey: entitlementKey))
             hasInvalid = hasInvalid || status == .invalid
             hasUnsupported = hasUnsupported || status == .unsupported
         }
@@ -80,7 +80,7 @@ enum ProfileCompatibilityValidator {
         if entitlements.isEmpty { reject(.entitlement, "Identity entitlements could not be constructed safely.") }
         let grants = profile.Entitlements?.mapValues(\.value) ?? [:]
         for key in ProfileEntitlementAuthorization.failures(requested: entitlements, grants: grants) {
-            reject(.entitlement, "The profile does not authorize the required entitlement \(key) for \(target.bundleIdentifier). Import a profile with that capability; it will not be silently removed.")
+            reject(.entitlement, "The profile does not authorize the required entitlement \(key) for \(target.bundleIdentifier). Import a profile with that capability; it will not be silently removed.", entitlementKey: key)
         }
         let status: SigningValidationStatus = issues.isEmpty ? .valid : (hasInvalid ? .invalid : (hasUnsupported ? .unsupported : .ambiguous))
         return .init(target: target, status: status, candidate: candidate,
@@ -94,7 +94,9 @@ enum ProfileCompatibilityValidator {
 enum CompatibleIdentityResolver {
     static func resolve(targets: [BundleSigningTarget], candidates: [SigningProfileCandidate],
                         deviceUDID: String?, preferredIdentity: String? = nil,
-                        preferences: [String: ComponentSigningPreference] = [:], now: Date = Date()) -> SigningResolution {
+                        preferences: [String: ComponentSigningPreference] = [:],
+                        selfHealStatus: [String: CertificateRevocationSnapshot]? = nil,
+                        mainCandidateAllowed: (SigningProfileCandidate) -> Bool = { _ in true }, now: Date = Date()) -> SigningResolution {
         guard let main = targets.first else { return .init(components: []) }
         struct RankingKey: Hashable { let path: String; let team: String? }
         var rankings: [RankingKey: [SigningComponentResolution]] = [:]
@@ -102,13 +104,24 @@ enum CompatibleIdentityResolver {
             let key = RankingKey(path: target.id, team: team)
             if let cached = rankings[key] { return cached }
             let preference = preferences[target.id]
-            let eligible = candidates.filter { preference == nil || $0.preference == preference }
+            let eligible = candidates.filter {
+                (preference == nil || $0.preference == preference) && (target.id != main.id || mainCandidateAllowed($0))
+            }
             let values: [SigningComponentResolution] = eligible.map { ProfileCompatibilityValidator.evaluate($0, for: target, deviceUDID: deviceUDID,
                                                                       requiredTeam: team, now: now) }
                 .sorted { lhs, rhs in
                     if (lhs.status == .valid) != (rhs.status == .valid) { return lhs.status == .valid }
                     if lhs.issues.count != rhs.issues.count { return lhs.issues.count < rhs.issues.count }
                     guard let l = lhs.candidate, let r = rhs.candidate else { return lhs.id < rhs.id }
+                    if let selfHealStatus, lhs.status == .valid, rhs.status == .valid {
+                        func health(_ candidate: SigningProfileCandidate) -> CertificateSelfHealChoice.Candidate {
+                            let verdict = selfHealStatus[candidate.identity.reference]
+                            return .init(id: candidate.id, compatible: true,
+                                expiresAt: min(candidate.profile.ExpirationDate, candidate.identity.notAfter ?? .distantPast),
+                                revocation: verdict?.matchesSigner(candidate.identity.fingerprint) == true ? verdict : nil)
+                        }
+                        return CertificateSelfHealChoice.prefers(health(l), to: health(r), at: now)
+                    }
                     let lID = l.profile.Entitlements?["application-identifier"]?.value as? String ?? ""
                     let rID = r.profile.Entitlements?["application-identifier"]?.value as? String ?? ""
                     let le = ProfileApplicationIdentifierMatcher.match(applicationIdentifier: lID, bundleIdentifier: target.bundleIdentifier).outcome == .exact

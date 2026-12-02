@@ -26,13 +26,14 @@ enum IPAExtractor {
         }
     }
 
+    @discardableResult
     static func extract(
         _ source: URL,
         to root: URL,
         timeout: TimeInterval = 300,
         checkpoint: () throws -> Void = { try Task.checkCancellation() },
         progress: (Double) -> Void = { _ in }
-    ) throws {
+    ) throws -> AppBundleInspection.ArchiveSummary {
         var started = ProcessInfo.processInfo.systemUptime
         func check() throws {
             let beforeCheckpoint = ProcessInfo.processInfo.systemUptime
@@ -44,11 +45,12 @@ enum IPAExtractor {
             }
         }
         try check()
-        try ArchiveSafetyValidator.validate(source, destination: root, checkpoint: check)
-        let archive = try Archive(url: source, accessMode: .read)
+        let validated = try ArchiveSafetyValidator.validate(source, destination: root, useUnicodePaths: true, checkpoint: check)
+        let summary = try IPAArchiveInspector.summarize(validated, checkpoint: check)
+        let archive = validated.archive
         let manager = FileManager.default
         try manager.createDirectory(at: root, withIntermediateDirectories: true)
-        let total = archive.reduce(UInt64(0)) { $0 + $1.uncompressedSize }
+        let total = validated.uncompressedBytes
         // Check expanded bytes, not a multiple of the compressed IPA size.
         // Highly compressible valid apps can be far larger than their download.
         if let available = manager.availableImportantCapacity(at: root),
@@ -61,19 +63,22 @@ enum IPAExtractor {
         var lastProgress = 0.0
         progress(0)
 
-        for entry in archive {
+        let entries = archive.makeIterator()
+        for path in validated.paths {
             try check()
+            guard let entry = entries.next() else { throw ArchiveSafetyValidator.ValidationError.unreadable }
+            guard !path.isEmpty else { continue }
             // Repeat containment validation immediately before every write.
-            try ArchiveSafetyValidator.validateDestination(relativePath: entry.path, root: root)
-            let destination = root.appendingPathComponent(entry.path).standardizedFileURL
+            try ArchiveSafetyValidator.validateDestination(relativePath: path, root: root)
+            let destination = root.appendingPathComponent(path).standardizedFileURL
             guard seen.insert(destination.path).inserted else {
-                throw ExtractionError.duplicate(entry.path)
+                throw ExtractionError.duplicate(path)
             }
             switch entry.type {
             case .directory:
                 var isDirectory: ObjCBool = false
                 if manager.fileExists(atPath: destination.path, isDirectory: &isDirectory), !isDirectory.boolValue {
-                    throw ExtractionError.duplicate(entry.path)
+                    throw ExtractionError.duplicate(path)
                 }
                 try manager.createDirectory(at: destination, withIntermediateDirectories: true)
                 // Apply read-only modes/dates only after children have been written.
@@ -84,7 +89,7 @@ enum IPAExtractor {
                 )))
             case .file:
                 guard !manager.fileExists(atPath: destination.path) else {
-                    throw ExtractionError.duplicate(entry.path)
+                    throw ExtractionError.duplicate(path)
                 }
                 try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
                 guard manager.createFile(atPath: destination.path, contents: nil) else {
@@ -96,7 +101,7 @@ enum IPAExtractor {
                     let checksum = try archive.extract(entry, bufferSize: 256 * 1024) { data in
                         try check()
                         guard UInt64(data.count) <= entry.uncompressedSize - written else {
-                            throw ExtractionError.size(entry.path)
+                            throw ExtractionError.size(path)
                         }
                         try output.write(contentsOf: data)
                         written += UInt64(data.count)
@@ -107,8 +112,8 @@ enum IPAExtractor {
                             progress(fraction)
                         }
                     }
-                    guard written == entry.uncompressedSize else { throw ExtractionError.size(entry.path) }
-                    guard checksum == entry.checksum else { throw ExtractionError.checksum(entry.path) }
+                    guard written == entry.uncompressedSize else { throw ExtractionError.size(path) }
+                    guard checksum == entry.checksum else { throw ExtractionError.checksum(path) }
                     try output.close()
                 } catch {
                     try? output.close() // try? ok: preserve the original extraction failure
@@ -119,15 +124,17 @@ enum IPAExtractor {
                     ofItemAtPath: destination.path
                 )
             case .symlink:
-                throw ArchiveSafetyValidator.ValidationError.symbolicLink(entry.path)
+                throw ArchiveSafetyValidator.ValidationError.symbolicLink(path)
             }
             completed += entry.uncompressedSize
         }
+        guard entries.next() == nil else { throw ArchiveSafetyValidator.ValidationError.unreadable }
         for (directory, attributes) in directoryAttributes.reversed() {
             try check()
             try manager.setAttributes(attributes, ofItemAtPath: directory.path)
         }
         try check()
         progress(1)
+        return summary
     }
 }

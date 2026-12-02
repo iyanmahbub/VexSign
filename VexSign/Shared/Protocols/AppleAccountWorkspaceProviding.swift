@@ -42,9 +42,32 @@ struct AppleAccountState: Equatable, Sendable {
 }
 struct AppleAccountOperation: Identifiable, Equatable, Sendable { let id: UUID }
 struct AppleAccountChallenge: Identifiable, Equatable, Sendable {
+    enum Prompt: Equatable, Sendable {
+        case chooseDelivery(offersTrustedDevice: Bool)
+        case trustedDeviceCode, smsCode, voiceCode
+    }
+    struct Phone: Identifiable, Equatable, Sendable {
+        let id: String
+        let lastDigits: String
+
+        init(id: String, maskedNumber: String) {
+            self.id = id
+            lastDigits = String(maskedNumber.filter { $0.isASCII && $0.isNumber }.suffix(2))
+        }
+    }
     let operationID: UUID
     let id: UUID
     let isRetry: Bool
+    let prompt: Prompt
+    let phones: [Phone]
+    var activePhoneID: String? = nil
+}
+
+enum AppleAccountTwoFactorResponse: Equatable, Sendable {
+    case trustedDevice
+    case sms(phoneID: String)
+    case voice(phoneID: String)
+    case code(String)
 }
 struct AppleAccountIdentity: Identifiable, Equatable, Sendable {
     let id: UUID
@@ -62,6 +85,8 @@ struct AppleAccountProvisioningRequest: Sendable {
     let deviceIdentifier: String
     var requireLaterProfile = false
     var approveRegeneration = false
+    var reuseLibraryIdentity = false
+    var refresh: AccountRefreshRequest? = nil
 }
 struct AppleAccountProvisioningApproval: Equatable, Sendable {
     let certificate: Bool
@@ -126,7 +151,7 @@ protocol AppleAccountWorkspaceProviding: AnyObject {
     func refreshRenewalCandidates() async
     func authenticate(appleID: String, password: String, xcodeVersion: String) async throws -> AppleAccountOperation
     func challenges(operationID: UUID) -> AsyncStream<AppleAccountChallenge>
-    func submitTwoFactorCode(_ code: String, operationID: UUID, challengeID: UUID) async throws -> Bool
+    func submitTwoFactor(_ response: AppleAccountTwoFactorResponse, operationID: UUID, challengeID: UUID) async throws -> Bool
     func cancelAuthentication(operationID: UUID) async
     func selectTeam(identifier: String, operationID: UUID) async throws
     func signOut() async throws

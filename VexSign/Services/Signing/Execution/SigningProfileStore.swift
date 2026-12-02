@@ -23,7 +23,8 @@ extension SigningProfile {
 			oneShotFileNames: OneShotTweakFiles.merged(
 				oneShotFileNames,
 				OneShotTweakFiles.names(options.injectionFiles)
-			)
+			),
+            certificateFingerprint: certificateFingerprint
 		)
 	}
 }
@@ -116,8 +117,9 @@ final class SigningProfileStore {
 
 	/// Records the options + certificate used to sign `app`, so the next sign (or Update All)
 	/// can reproduce it without touching the signing screen.
-	func capture(options: Options, certificate: CertificatePair?, for app: AppInfoPresentable) {
-		guard let bundleID = app.identifier, !bundleID.isEmpty else { return }
+    func capture(options: Options, signerUUID: String, signerFingerprint: String,
+                 for app: AppInfoPresentable, outputIdentifier: String?) {
+        let identifiers = Set([app.identifier, outputIdentifier].compactMap { $0 }.filter { !$0.isEmpty })
 
 		// Per-app identity fields must not be persisted in the shared defaults or every later
 		// "resolved(for:)" would adopt this app's mangled identifier.
@@ -129,29 +131,10 @@ final class SigningProfileStore {
 
 		// One-shot tweak files are not persisted either: `save` keeps their names and drops the
 		// staging URLs (see `SigningProfile.replayable()`).
-		save(SigningProfile(
-			bundleID: bundleID,
-			options: snapshot,
-			certificateUUID: certificate?.uuid,
-			savedAt: Date()
-		))
-	}
-
-	func capture(options: Options, certificateUUID: String?, for app: AppInfoPresentable) {
-		guard let bundleID = app.identifier, !bundleID.isEmpty else { return }
-
-		var snapshot = options
-		snapshot.appName = nil
-		snapshot.appVersion = nil
-		snapshot.appIdentifier = nil
-		snapshot.appEntitlementsFile = nil
-
-		save(SigningProfile(
-			bundleID: bundleID,
-			options: snapshot,
-			certificateUUID: certificateUUID,
-			savedAt: Date()
-		))
+        for bundleID in identifiers {
+            save(SigningProfile(bundleID: bundleID, options: snapshot, certificateUUID: signerUUID,
+                savedAt: Date(), certificateFingerprint: signerFingerprint))
+        }
 	}
 
 	/// Resolves the certificate a stored profile points at, falling back to the app-wide selection.

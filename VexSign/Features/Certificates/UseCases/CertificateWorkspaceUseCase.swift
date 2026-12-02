@@ -11,6 +11,7 @@ final class CertificateWorkspaceUseCase {
     func state() -> CertificateWorkspaceState { provider.state() }
     func changes() -> AsyncStream<CertificateWorkspaceState> { provider.changes() }
     func refresh(_ certificate: CertificateRecord, force: Bool = true) throws { try provider.refreshRevocation(id: certificate.id, force: force) }
+    func signingFingerprint(_ certificate: CertificateRecord) throws -> String? { try provider.signingFingerprint(id: certificate.id) }
     func checkDeviceStatus(_ certificate: CertificateRecord) throws { try provider.checkDeviceStatus(id: certificate.id) }
     func rename(_ certificate: CertificateRecord, nickname: String) throws {
         try provider.rename(id: certificate.id, nickname: nickname.isEmpty ? nil : nickname)

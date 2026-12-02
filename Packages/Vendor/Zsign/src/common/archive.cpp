@@ -46,7 +46,7 @@ bool Zip::_WriteFileToZip(void* hZip, const string& strFile, const string& strRe
 
 	zip_fileinfo zi = { 0 };
 	GetModificationTime(strFile.c_str(), &zi);
-	if (ZIP_OK != zipOpenNewFileInZip3_64(hZip, strRelativePath.c_str(), &zi, NULL, 0, NULL, 0, NULL, Z_DEFLATED, zip_level, 0, -MAX_WBITS, DEF_MEM_LEVEL, 0, NULL, 0, 0)) {
+	if (ZIP_OK != zipOpenNewFileInZip4_64(hZip, strRelativePath.c_str(), &zi, NULL, 0, NULL, 0, NULL, Z_DEFLATED, zip_level, 0, -MAX_WBITS, DEF_MEM_LEVEL, 0, NULL, 0, 0, (1UL << 11), 0)) {
 		fclose(fp);
 		ZLog::ErrorV(">>> Zip: Failed to add file to zip: %s\n", strRelativePath.c_str());
 		return false;
@@ -63,38 +63,47 @@ bool Zip::_WriteFileToZip(void* hZip, const string& strFile, const string& strRe
 		bytes_read = fread(buffer, 1, sizeof(buffer), fp);
 	}
 
-	zipCloseFileInZip(hZip);
+	bRet = bRet && !ferror(fp);
+	const int closeResult = zipCloseFileInZip(hZip);
 	fclose(fp);
-	return bRet;
+	return bRet && closeResult == ZIP_OK;
 }
 
 bool Zip::_CreateFolderToZip(void* hZip, const string& strFolder, const string& strRelativePath, int zip_level)
 {
 	zip_fileinfo zi = { 0 };
 	GetModificationTime(strFolder.c_str(), &zi);
-	if (ZIP_OK != zipOpenNewFileInZip3_64(hZip, strRelativePath.c_str(), &zi, NULL, 0, NULL, 0, NULL, Z_DEFLATED, zip_level, 0, -MAX_WBITS, DEF_MEM_LEVEL, 0, NULL, 0, 0)) {
+	if (ZIP_OK != zipOpenNewFileInZip4_64(hZip, strRelativePath.c_str(), &zi, NULL, 0, NULL, 0, NULL, Z_DEFLATED, zip_level, 0, -MAX_WBITS, DEF_MEM_LEVEL, 0, NULL, 0, 0, (1UL << 11), 0)) {
 		ZLog::ErrorV(">>> Zip: Failed to create folder to zip: %s\n", strRelativePath.c_str());
 		return false;
 	}
-	zipCloseFileInZip(hZip);
-	return true;
+	return zipCloseFileInZip(hZip) == ZIP_OK;
 }
 
-bool Zip::Archive(const string& strFolder, const string& strZipFile, int nZipLevel)
+bool Zip::ArchivePayload(const string& strFolder, const string& strZipFile, int nZipLevel)
 {
-	 if (nZipLevel < 0 || nZipLevel > 9) {
+	if (nZipLevel < 0 || nZipLevel > 9) {
 		ZLog::ErrorV(">>> Zip: Invalid compression level: %d\n", nZipLevel);
-        return false;
-    }
-    
-    zipFile zf = zipOpen64(strZipFile.c_str(), 0);
-    if (!zf) {
-		ZLog::ErrorV(">>> Zip: Failed to create zip file: %s\n", strZipFile.c_str());
-        return false;
-    }
+		return false;
+	}
+	if (string(ZUtil::GetBaseName(strFolder.c_str())) != "Payload" || !ZFile::IsFolder(strFolder.c_str())) {
+		return false;
+	}
 
-	bool bRet = true;
-	ZFile::EnumFolder(strFolder.c_str(), true, NULL, [&](bool bFolder, const string& strPath) {
+	zipFile zf = zipOpen64(strZipFile.c_str(), 0);
+	if (!zf) {
+		ZLog::ErrorV(">>> Zip: Failed to create zip file: %s\n", strZipFile.c_str());
+		return false;
+	}
+
+	bool bRet = _CreateFolderToZip(zf, strFolder, "Payload/", nZipLevel);
+	if (!bRet) {
+		zipClose(zf, NULL);
+		remove(strZipFile.c_str());
+		return false;
+	}
+	const bool enumerated = ZFile::EnumFolder(strFolder.c_str(), true, NULL, [&](bool bFolder, const string& strPath) {
+		if (!bRet) return true;
 		string strRelativePath = strPath.substr(strFolder.size() + 1);
 		ZUtil::StringReplace(strRelativePath, "\\", "/");
 
@@ -103,6 +112,7 @@ bool Zip::Archive(const string& strFolder, const string& strZipFile, int nZipLev
 		strRelativePath = ic.A2U8(strRelativePath);
 #endif
 
+		strRelativePath.insert(0, "Payload/");
 		if (bFolder) {
 			strRelativePath += "/";
 			if (!_CreateFolderToZip(zf, strPath, strRelativePath, nZipLevel)) {
@@ -118,8 +128,12 @@ bool Zip::Archive(const string& strFolder, const string& strZipFile, int nZipLev
 		return false;
 	});
 
-    zipClose(zf, NULL);
-	return bRet;
+	const int closeResult = zipClose(zf, NULL);
+	if (!bRet || !enumerated || closeResult != ZIP_OK) {
+		remove(strZipFile.c_str());
+		return false;
+	}
+	return true;
 }
 
 bool Zip::_EnumZipItems(const char* zip_file, enum_zip_items_callback callback)

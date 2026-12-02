@@ -30,6 +30,7 @@ enum SigningIdentityStore {
         let password: String?
         let revoked: Bool
         let notice: String?
+        var storedSnapshot: CertificateRevocationSnapshot? = nil
     }
 
     @MainActor
@@ -72,8 +73,7 @@ enum SigningIdentityStore {
                 p12 = nil; profiles = []
                 notice = error.localizedDescription
             }
-            let rejected = row.revoked || SigningIdentityPolicy.rejection(
-                storedSnapshot: row.uuid.flatMap { CertificateRevocationSnapshot.stored(forCertificateUUID: $0) }) != nil
+            let status = row.uuid.flatMap { CertificateRevocationSnapshot.stored(forCertificateUUID: $0) }
             var password: String?
             if hasValidUUID {
                 do { password = try passwordReader(row) }
@@ -86,7 +86,7 @@ enum SigningIdentityStore {
             }
             return Input(reference: row.objectID.uriRepresentation().absoluteString, name: name, p12URL: p12,
                 profileURLs: profiles.sorted { $0.path < $1.path }, password: password,
-                revoked: rejected, notice: notice)
+                revoked: row.revoked, notice: notice, storedSnapshot: status)
         }
     }
 
@@ -108,14 +108,17 @@ enum SigningIdentityStore {
     }
 
     @MainActor
-    static func requireCurrent(_ references: Set<String>, matching inputs: [Input]? = nil, storage: Storage = .shared,
+    static func requireCurrent(_ references: Set<String>, matching inputs: [Input]? = nil,
+        fingerprints: [String: Set<String>] = [:], storage: Storage = .shared,
         passwordReader: (CertificatePair) throws -> String = { try $0.requireSigningPassword() }) throws {
         for reference in references {
             let row = try storage.managedCertificate(id: reference)
-            guard !row.isDeleted, !row.revoked, row.uuid.flatMap({ UUID(uuidString: $0) }) != nil,
-                  SigningIdentityPolicy.rejection(storedSnapshot: row.uuid.flatMap {
-                      CertificateRevocationSnapshot.stored(forCertificateUUID: $0)
-                  }) == nil else { throw InspectionFailure.inaccessible }
+            guard !row.isDeleted, !row.revoked, let uuid = row.uuid, UUID(uuidString: uuid) != nil else {
+                throw InspectionFailure.inaccessible
+            }
+            if let status = CertificateRevocationSnapshot.stored(forCertificateUUID: uuid),
+               let signer = status.certificateFingerprint, fingerprints[reference]?.contains(signer) == true,
+               SigningIdentityPolicy.rejection(storedSnapshot: status) != nil { throw InspectionFailure.inaccessible }
             let currentPassword: String
             do { currentPassword = try passwordReader(row) }
             catch { throw InspectionFailure.inaccessible }

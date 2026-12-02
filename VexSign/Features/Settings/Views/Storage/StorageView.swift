@@ -66,10 +66,33 @@ extension StorageCategory {
 
 // MARK: - View
 struct StorageView: View {
+    @EnvironmentObject private var services: AppContainer
+    @AppStorage(OriginalIPAPreferences.enabledKey) private var keepOriginalIPAs = false
+    @AppStorage(OriginalIPAPreferences.limitKey) private var originalIPACap = OriginalIPAPreferences.defaultLimit
 	@ObservedObject private var _manager = StorageManager.shared
 	@State private var _isClearing = false
 
 	@AppStorage(InstallCleanup.clearCacheKey) private var _clearCacheAfterInstall: Bool = false
+
+    private var originals: some View {
+        Section("Library") {
+            Toggle("Keep Originals for Refresh", isOn: $keepOriginalIPAs)
+            if keepOriginalIPAs {
+                Picker("Original IPA Storage Limit", selection: $originalIPACap) {
+                    ForEach(OriginalIPAPreferences.limits, id: \.self) { limit in
+                        Text(ByteCountFormatter.string(fromByteCount: Int64(limit), countStyle: .decimal)).tag(limit)
+                    }
+                }
+            }
+            Text("Keep untouched IPAs from future imports for in-place refresh. The default limit is 1.5 GB. Least recently used originals are removed first. Turning this off removes retained originals, not your library apps.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func enforceOriginalsLimit() async {
+        await services.libraryMaintenance?.enforceOriginalsLimit()
+        _manager.refresh()
+    }
 
 	// MARK: Body
 	var body: some View {
@@ -91,11 +114,14 @@ struct StorageView: View {
 				_scanning
 			}
 
+            originals
 			_automatic
 		}
 		.disabled(_isClearing)
 		.refreshable { _manager.refresh() }
-		.task { _manager.refresh() }
+        .task { _manager.refresh() }
+        .task(id: keepOriginalIPAs) { await enforceOriginalsLimit() }
+        .onChange(of: originalIPACap) { _, _ in Task { await enforceOriginalsLimit() } }
 	}
 }
 

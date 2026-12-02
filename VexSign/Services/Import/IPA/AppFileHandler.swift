@@ -27,7 +27,6 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	/// Whether the unpacked payload is a `Payload/` folder rather than the whole work
 	/// directory. Only that folder may be moved into the library: the work directory
 	/// also holds the copied archive, which must never be stored as app content.
-	private var _payloadIsPayloadFolder = true
 	private var _archiveSummary: AppBundleInspection.ArchiveSummary?
 	private let _appDescription: String?
 	private var _didAddToDatabase = false
@@ -154,7 +153,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 
     func extract() async throws {
         do {
-            try IPAExtractor.extract(_ipa, to: _uniqueWorkDir, checkpoint: {
+            let summary = try IPAExtractor.extract(_ipa, to: _uniqueWorkDir, checkpoint: {
                 try Task.checkCancellation()
                 try self._download?.importControl.checkpoint()
             }, progress: { [download = _download] fraction in
@@ -162,15 +161,10 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
                     DispatchQueue.main.async { download.unpackageProgress = fraction }
                 }
             })
-            // A failed summary never promotes a failed import: extraction and the
-            // shared validator have already admitted these archive bytes.
-            _archiveSummary = try? IPAArchiveInspector.summarize(_ipa) // try? ok: archive summary is advisory evidence
-            // A `.tipa` has no `Payload` folder, so the location is remembered rather
-        // than assumed: the work directory holds the payload whatever its layout.
-        let payload = _uniqueWorkDir.appendingPathComponent("Payload")
-        let payloadIsPresent = _fileManager.fileExists(atPath: payload.path)
-        uniqueWorkDirPayload = payloadIsPresent ? payload : _uniqueWorkDir
-        _payloadIsPayloadFolder = payloadIsPresent
+            _archiveSummary = summary
+            // APFS can resolve lowercase aliases; only the validated ZIP namespace
+            // identifies a literal Payload directory.
+            uniqueWorkDirPayload = summary.hasPayloadDirectory ? _uniqueWorkDir.appendingPathComponent("Payload") : _uniqueWorkDir
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as ImportError {
@@ -197,8 +191,9 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		// Do not let filesystem enumeration order choose which app gets imported and
 		// signed. A valid IPA has exactly one top-level application bundle; nested
 		// apps inside that bundle are not candidates.
+        let appBundle: URL
 		do {
-			_ = try IPAImportPayload.validateApplication(in: payloadURL)
+            appBundle = try IPAImportPayload.validateApplication(in: payloadURL)
 		} catch {
 			throw _error(.payload, reason: error.localizedDescription, underlying: error)
 		}
@@ -206,24 +201,9 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		do {
 			let destinationURL = try await _directory()
 
-			try _fileManager.createDirectoryIfNeeded(at: destinationURL.deletingLastPathComponent())
-
-			try _fileManager.removeFileIfNeeded(at: destinationURL)
-
-			if _payloadIsPayloadFolder {
-				try _fileManager.moveItem(at: payloadURL, to: destinationURL)
-			} else {
-				// No `Payload/` folder: move only the app bundle, so the copy of the
-				// original archive does not become part of the library entry. The
-				// bundle is checked again after the move, as for a normal IPA.
-				let app = try IPAImportPayload.application(in: payloadURL)
-				try _fileManager.createDirectoryIfNeeded(at: destinationURL)
-				try _fileManager.moveItem(at: app, to: destinationURL.appendingPathComponent(app.lastPathComponent))
-			}
+            try IPAImportPayload.publish(appBundle, to: destinationURL, manager: _fileManager)
             LibrarySizeSnapshot.invalidate()
 			Logger.misc.info("[\(self._uuid)] Moved payload to: \(destinationURL.path)")
-
-			try? _fileManager.removeItem(at: _uniqueWorkDir)
 		} catch let error as ImportError {
 			throw error
 		} catch {
@@ -255,7 +235,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	}
 
 	@discardableResult
-	func addToDatabase() async throws -> NSManagedObjectID {
+	func addToDatabase(retainOriginal: Bool = true) async throws -> NSManagedObjectID {
 		let app = try await _directory()
 
 		let appUrl: URL
@@ -307,6 +287,9 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
             try await MainActor.run { try download.importCommitCheckpoint?(self._uuid, true) }
         }
 
+        if retainOriginal {
+            OriginalIPAStore.shared.retainImport(_ipa, in: app)
+        }
         return objectID
     }
 
@@ -466,6 +449,14 @@ enum IPAImportPayload {
             throw namedPayload ? ValidationError.missingPayload : ValidationError.missingApp
         }
         return app
+    }
+
+    static func publish(_ app: URL, to destination: URL, manager: FileManager = .default) throws {
+        // Never move Payload wholesale. A sibling could impersonate an original IPA or inspection sidecar.
+        try manager.createDirectoryIfNeeded(at: destination.deletingLastPathComponent())
+        try manager.removeFileIfNeeded(at: destination)
+        try manager.createDirectoryIfNeeded(at: destination)
+        try manager.moveItem(at: app, to: destination.appendingPathComponent(app.lastPathComponent))
     }
 
     /// Check the same minimum bundle metadata needed by the signing pipeline,

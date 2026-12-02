@@ -42,7 +42,12 @@ final class CertificateWorkspaceAdapter: CertificateWorkspaceProviding {
         }
     }
     func refreshRevocation(id: String, force: Bool) throws { status.refreshRevocation(for: try storage.managedCertificate(id: id), force: force, storage: storage) }
-    func checkDeviceStatus(id: String) throws { storage.revokagedCertificate(for: try storage.managedCertificate(id: id)) }
+    func signingFingerprint(id: String) throws -> String? {
+        let certificate = try storage.managedCertificate(id: id)
+        guard !certificate.revoked else { return nil }
+        return certificate.appliedCertificateDER(in: storage).map(ParsedSigningIdentity.fingerprint(of:))
+    }
+    func checkDeviceStatus(id: String) throws { try refreshRevocation(id: id, force: true) }
     func rename(id: String, nickname: String?) throws { try repository.renameCertificate(id: id, nickname: nickname) }
     func remove(id: String) throws {
         guard CertificateRemoval.delete(try storage.managedCertificate(id: id), storage: storage) else { throw WorkspaceAccessError.persistenceFailed }

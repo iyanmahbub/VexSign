@@ -30,6 +30,8 @@ enum SigningResolutionSession {
         var preferences: [String: ComponentSigningPreference] = [:]
         var deviceBinding: String = ""
         var sourceFingerprint: String = ""
+        var recovery = SigningRecoverySelection()
+        var recoverySuggestions = SigningRecoverySelection()
 
         func review() throws -> SigningResolutionReview {
             let components = resolution.components.map { component in
@@ -45,7 +47,7 @@ enum SigningResolutionSession {
                     certificateExpiration: candidate?.identity.notAfter, team: candidate?.profile.TeamIdentifier.first,
                     deviceAuthorization: device, entitlementKeys: component.entitlements.keys.sorted(),
                     issues: component.issues.map(\.detail), choices: choices[component.id] ?? [],
-                    selectedChoice: preferences[component.id]?.id)
+                    selectedChoice: preferences[component.id]?.id, resolvedPreference: candidate?.preference)
             }
             let authorization: SigningResolutionAuthorization?
             if resolution.isReady {
@@ -78,22 +80,34 @@ enum SigningResolutionSession {
                 func digest(_ value: Any) throws -> String {
                     ParsedSigningIdentity.fingerprint(of: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]))
                 }
-                let bytes = try JSONSerialization.data(withJSONObject: ["components": bindings, "removals": removals.sorted(), "device": deviceBinding, "source": sourceFingerprint], options: [.sortedKeys])
+                let stripped = recovery.capabilities.sorted { ($0.path, $0.key) < ($1.path, $1.key) }
+                    .map { ["path": $0.path, "key": $0.key] }
+                let bytes = try JSONSerialization.data(withJSONObject: ["components": bindings, "removals": removals.sorted(),
+                    "stripped": stripped, "device": deviceBinding, "source": sourceFingerprint], options: [.sortedKeys])
                 authorization = .init(fingerprint: ParsedSigningIdentity.fingerprint(of: bytes), plannedRemovals: removals.sorted(),
-                    sourceFingerprint: sourceFingerprint, componentFingerprint: try digest(componentBindings),
+                    recovery: recovery, sourceFingerprint: sourceFingerprint, componentFingerprint: try digest(componentBindings),
                     identityFingerprint: try digest(identityBindings), profileFingerprint: try digest(profileBindings),
                     requiredCapabilitiesFingerprint: try digest(capabilityBindings), deviceFingerprint: deviceBinding)
             } else { authorization = nil }
             return SigningResolutionReview(components: components, inventoryNotices: notices,
-                plannedRemovals: removals.sorted(), authorization: authorization)
+                plannedRemovals: removals.sorted(), authorization: authorization, recoverySuggestions: recoverySuggestions)
         }
     }
 
+    struct Selection: Sendable {
+        var selfHealStatus: [String: CertificateRevocationSnapshot]? = nil
+        var excludingFingerprint: String? = nil
+        var profileExpiryAfter: Date? = nil
+        var mainProfileUUID: UUID? = nil
+        var mainApplicationIdentifier: String? = nil
+    }
+
     static func review(bundle: URL, options: Options, inventory: [SigningIdentityStore.Input],
-                       preferredIdentity: String?, deviceUDID: String?) throws -> SigningResolutionReview {
+                       preferredIdentity: String?, deviceUDID: String?, recovery: SigningRecoverySelection = .init(),
+                       selection: Selection = .init()) throws -> SigningResolutionReview {
         let source = try sourceFingerprint(in: bundle)
         return try resolve(bundle: bundle, options: options, inventory: inventory, preferredIdentity: preferredIdentity,
-            deviceUDID: deviceUDID, preview: true, originalRequirements: nil, sourceFingerprint: source).review()
+            deviceUDID: deviceUDID, preview: true, originalRequirements: nil, sourceFingerprint: source, recovery: recovery, selection: selection).review()
     }
 
     struct Prepared {
@@ -111,9 +125,10 @@ enum SigningResolutionSession {
                         authorization: SigningResolutionAuthorization?,
                         originalRequirements: [String: [String: Any]]?, originalSourceFingerprint: String? = nil) throws -> Prepared {
         let source = try originalSourceFingerprint ?? sourceFingerprint(in: bundle)
+        let recovery = authorization?.recovery ?? .init()
         var resolved = try resolve(bundle: bundle, options: options, inventory: inventory,
             preferredIdentity: preferredIdentity, deviceUDID: deviceUDID, preview: false,
-            originalRequirements: originalRequirements, sourceFingerprint: source)
+            originalRequirements: originalRequirements, sourceFingerprint: source, recovery: recovery)
         let reviewed = try resolved.review()
         guard reviewed.isReady else { throw refusal(reviewed) }
         if let authorization {
@@ -131,11 +146,13 @@ enum SigningResolutionSession {
         if !removed.isEmpty {
             resolved = try resolve(bundle: bundle, options: options, inventory: inventory,
                 preferredIdentity: preferredIdentity, deviceUDID: deviceUDID, preview: false,
-                originalRequirements: originalRequirements.map { $0.filter { !removed.contains($0.key) } }, sourceFingerprint: source)
+                originalRequirements: originalRequirements.map { $0.filter { !removed.contains($0.key) } },
+                sourceFingerprint: source, recovery: .init(capabilities: recovery.capabilities))
             guard resolved.resolution.isReady, resolved.removals.isEmpty else { throw refusal(try resolved.review()) }
             resolved = Resolved(resolution: resolved.resolution, materials: resolved.materials,
                 notices: resolved.notices, removals: removed, choices: resolved.choices,
-                preferences: resolved.preferences, deviceBinding: resolved.deviceBinding, sourceFingerprint: source)
+                preferences: resolved.preferences, deviceBinding: resolved.deviceBinding, sourceFingerprint: source,
+                recovery: recovery)
             let postRemovalAuthorization = try resolved.review().authorization
             guard postRemovalAuthorization == reviewed.authorization else {
                 throw changedSinceReview(from: reviewed.authorization, to: postRemovalAuthorization)
@@ -235,7 +252,8 @@ enum SigningResolutionSession {
 
     private static func resolve(bundle: URL, options: Options, inventory: [SigningIdentityStore.Input],
                                 preferredIdentity: String?, deviceUDID: String?, preview: Bool,
-                                originalRequirements: [String: [String: Any]]?, sourceFingerprint: String) throws -> Resolved {
+                                originalRequirements: [String: [String: Any]]?, sourceFingerprint: String,
+                                recovery: SigningRecoverySelection = .init(), selection: Selection = .init()) throws -> Resolved {
         try Task.checkCancellation()
         let now = Date()
         var profiles: [String: ProfileMaterial] = [:]
@@ -264,7 +282,15 @@ enum SigningResolutionSession {
             do {
                 guard let url = input.p12URL else { throw SigningIdentityStore.InspectionFailure.certificateMissing }
                 let p12 = try CertificateInputReader.read(url)
-                identities.append((input, p12, try SigningIdentityStore.inspect(p12, password: input.password)))
+                let proof = try SigningIdentityStore.inspect(p12, password: input.password)
+                if let status = input.storedSnapshot, status.matchesSigner(proof.identity.fingerprint),
+                   SigningIdentityPolicy.rejection(storedSnapshot: status, now: now) != nil {
+                    notices.append(input.name + ": the stored certificate status is revoked or expired.")
+                    continue
+                }
+                if proof.identity.fingerprint != selection.excludingFingerprint {
+                    identities.append((input, p12, proof))
+                }
             } catch { notices.append(input.name + ": " + error.localizedDescription) }
         }
         var candidates: [SigningProfileCandidate] = [], materials: [String: Material] = [:]
@@ -283,16 +309,55 @@ enum SigningResolutionSession {
                 guard candidates.count <= 4096 else { throw SigningIdentityStore.InspectionFailure.inventoryLimit }
             }
         }
-        let targets = try targets(in: bundle, options: options, preview: preview, originalRequirements: originalRequirements)
+        var targets = try targets(in: bundle, options: options, preview: preview, originalRequirements: originalRequirements)
+        guard recovery.extensions.count <= 32, recovery.capabilities.count <= 64,
+              recovery.extensions.isSubset(of: Set(targets.dropFirst().map(\.id))) else { throw changedSinceReview(.optionalRemovals) }
+        for removal in recovery.capabilities {
+            guard SigningCapabilityRemoval.reviewable.contains(removal.key), !recovery.extensions.contains(removal.path),
+                  let index = targets.firstIndex(where: { $0.id == removal.path }), targets[index].platform == "iOS",
+                  targets[index].requiredEntitlements.removeValue(forKey: removal.key) != nil else {
+                throw changedSinceReview(.requiredCapabilities)
+            }
+        }
         guard Set(targets.map(\.bundleIdentifier)).count == targets.count else {
             throw SigningFileHandlerError.identityRejected("Two executable components declare the same Bundle Identifier. Import a complete, unambiguous IPA; assets cannot be safely assigned by identifier.")
         }
-        var resolution = CompatibleIdentityResolver.resolve(targets: targets, candidates: candidates,
-            deviceUDID: deviceUDID, preferredIdentity: preferredIdentity,
-            preferences: options.componentSigningPreferences ?? [:], now: now)
+        func solve(_ targets: [BundleSigningTarget]) -> SigningResolution {
+            let available = candidates.filter { candidate in
+                guard let floor = selection.profileExpiryAfter else { return true }
+                return min(candidate.profile.ExpirationDate, candidate.identity.notAfter ?? .distantPast) > floor
+            }
+            return CompatibleIdentityResolver.resolve(targets: targets, candidates: available,
+                deviceUDID: deviceUDID, preferredIdentity: preferredIdentity,
+                preferences: options.componentSigningPreferences ?? [:], selfHealStatus: selection.selfHealStatus,
+                mainCandidateAllowed: { candidate in
+                    if let uuid = selection.mainProfileUUID, UUID(uuidString: candidate.profile.UUID) != uuid { return false }
+                    if let applicationID = selection.mainApplicationIdentifier, let main = targets.first,
+                       let pattern = candidate.profile.Entitlements?["application-identifier"]?.value as? String,
+                       case .success(let parsed) = ProfileApplicationIdentifierMatcher.parse(pattern) {
+                        return parsed.prefix + "." + main.bundleIdentifier == applicationID
+                    }
+                    return selection.mainApplicationIdentifier == nil
+                }, now: now)
+        }
+        var resolution = solve(targets)
         var removals: [String] = []
+        var suggestions = SigningRecoverySelection()
+        if preview && !resolution.isReady {
+            for component in resolution.components where component.target.platform == "iOS" && component.status != .valid {
+                // A change on the device/profile/identity side can't be fixed by
+                // weakening entitlements on the application side.
+                guard component.issues.allSatisfy({ $0.code == .entitlement }) else { continue }
+                for key in component.issues.compactMap(\.entitlementKey) where
+                    SigningCapabilityRemoval.reviewable.contains(key) && suggestions.capabilities.count < 64 {
+                    suggestions.capabilities.insert(.init(path: component.id, key: key))
+                }
+            }
+        }
+        var optionalChecks = 0
         for component in resolution.components.dropFirst() {
-            let explicitlyRequested = options.removeAppExtensions && component.id.lowercased().hasSuffix(".appex")
+            let explicitlyRequested = recovery.extensions.contains(component.id)
+                || (options.removeAppExtensions && component.id.lowercased().hasSuffix(".appex"))
             let compatibilityOnly = component.status != .valid && !component.issues.isEmpty
                 && component.issues.allSatisfy { [.identifier, .entitlement].contains($0.code) }
             if explicitlyRequested || options.autoRemoveUnsupportedExtensions && compatibilityOnly {
@@ -301,12 +366,14 @@ enum SigningResolutionSession {
                     continue
                 }
                 removals.append(component.id)
+            } else if preview && compatibilityOnly && optionalChecks < 8 && component.id.lowercased().hasSuffix(".appex") {
+                optionalChecks += 1
+                if try OptionalExtensionPolicy.canRemove(component.id, in: bundle) { suggestions.extensions.insert(component.id) }
             }
         }
+        guard recovery.capabilities.allSatisfy({ !removals.contains($0.path) }) else { throw changedSinceReview(.optionalRemovals) }
         if !removals.isEmpty {
-            resolution = CompatibleIdentityResolver.resolve(targets: targets.filter { !removals.contains($0.id) },
-                candidates: candidates, deviceUDID: deviceUDID, preferredIdentity: preferredIdentity,
-                preferences: options.componentSigningPreferences ?? [:], now: now)
+            resolution = solve(targets.filter { !removals.contains($0.id) })
         }
         if options.removeProvisioning {
             resolution = .init(components: resolution.components.map { component in
@@ -329,7 +396,8 @@ enum SigningResolutionSession {
         }
         let deviceBinding = ParsedSigningIdentity.fingerprint(of: Data((deviceUDID ?? "no-target-device-evidence").utf8))
         return Resolved(resolution: resolution, materials: materials, notices: Array(Set(notices)).sorted(),
-            removals: removals.sorted(), choices: choices, preferences: options.componentSigningPreferences ?? [:], deviceBinding: deviceBinding, sourceFingerprint: sourceFingerprint)
+            removals: removals.sorted(), choices: choices, preferences: options.componentSigningPreferences ?? [:], deviceBinding: deviceBinding,
+            sourceFingerprint: sourceFingerprint, recovery: recovery, recoverySuggestions: suggestions)
     }
 
     /// Consent covers the complete original tree, not only plist identifiers.

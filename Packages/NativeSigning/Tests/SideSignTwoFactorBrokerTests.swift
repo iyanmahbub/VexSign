@@ -51,8 +51,10 @@ final class SideSignTwoFactorBrokerTests: XCTestCase {
         let challenge = try XCTUnwrap(event)
         let earlyCode = await broker.submit(.verificationCode("123456"), operation: operation, challengeID: challenge.id)
         let unknownPhone = await broker.submit(.requestSMS(phoneID: "other"), operation: operation, challengeID: challenge.id)
+        let unofferedDevice = await broker.submit(.requestTrustedDevice, operation: operation, challengeID: challenge.id)
         XCTAssertFalse(earlyCode)
         XCTAssertFalse(unknownPhone)
+        XCTAssertFalse(unofferedDevice)
         let delivered = await broker.submit(.requestSMS(phoneID: "known"), operation: operation, challengeID: challenge.id)
         XCTAssertTrue(delivered)
         guard case .requestSMS(let phoneID) = try await first.value else { return XCTFail("Expected delivery") }

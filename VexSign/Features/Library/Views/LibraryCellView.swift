@@ -196,6 +196,12 @@ struct LibraryCellView: View {
         }
 		.contextMenu {
 			if !isEditing {
+                LiveContainerActions(app: app, authorize: _withAppAccess)
+                if certRevoked {
+                    Button("Review Certificate Self-Heal", systemImage: "cross.case") {
+                        _withAppAccess { selectedInfoAppPresenting = AnyApp(base: app) }
+                    }
+                }
 				_contextActions(for: app)
 				Divider()
 				Button {

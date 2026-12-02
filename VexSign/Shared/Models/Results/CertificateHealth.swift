@@ -26,6 +26,7 @@ struct CertificateHealth: Identifiable, Sendable {
 	/// What the revocation check established, kept apart from `revocation` so that "no
 	/// answer" stays distinguishable from "not asked" and "cannot be asked".
 	var revocationEvidence: CertificateRevocationEvidence = .notChecked
+    var certificateFingerprint: String? = nil
 
 	/// The single status the rest of the app shows for this certificate.
 	func assessment(now: Date = Date()) -> CertificateStatusAssessment {

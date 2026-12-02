@@ -27,6 +27,7 @@ struct SigningMethodsView: View {
     @State private var pendingOperation: AppleAccountOperation?
     @State private var pendingChallenge: AppleAccountChallenge?
     @State private var twoFactorCode = ""
+    @State private var respondingToChallenge: UUID?
     @State private var authenticationTask: Task<Void, Never>?
     @State private var isAuthenticating = false
     @State private var switchingSlot = false
@@ -172,27 +173,8 @@ struct SigningMethodsView: View {
                         Task { await selectTeam(teamID, operationID: operation.id) }
                     }
                 )
+                .interactiveDismissDisabled()
             }
-        }
-        .alert(.localized("Two-Factor Authentication"), isPresented: Binding(
-            get: { pendingChallenge != nil },
-            set: { if !$0 { pendingChallenge = nil } }
-        ), presenting: pendingChallenge) { challenge in
-            TextField(.localized("6-digit code"), text: $twoFactorCode)
-            Button(.localized("Cancel"), role: .cancel) {
-                if let operation = pendingOperation {
-                    Task { await nativeManager.cancelAuthentication(operationID: operation.id) }
-                }
-                pendingOperation = nil
-                pendingChallenge = nil
-                twoFactorCode = ""
-            }
-            Button(.localized("Submit")) {
-                Task { await submitTwoFactor(challenge) }
-            }
-            .disabled(twoFactorCode.count != 6)
-        } message: { _ in
-            Text(.localized("Enter the verification code sent to your trusted device"))
         }
         .task(id: pendingOperation?.id) {
             guard let operation = pendingOperation else { return }
@@ -201,21 +183,12 @@ struct SigningMethodsView: View {
             for await challenge in nativeManager.challenges(for: operation) {
                 guard !Task.isCancelled, pendingOperation?.id == operation.id else { return }
                 twoFactorCode = ""
+                authError = nil
                 pendingChallenge = challenge
             }
         }
         .onChange(of: nativeManager.snapshot) { _, snapshot in
-            guard let operation = pendingOperation, let phase = snapshot?.phase else { return }
-            switch phase {
-            case .awaitingTeamSelection(let id, _, _) where id == operation.id:
-                pendingChallenge = nil
-                showTeamSelection = true
-            case .signedIn, .signedOut, .expired:
-                pendingChallenge = nil
-                pendingOperation = nil
-                showTeamSelection = false
-            default: break
-            }
+            synchronizeAuthenticationPrompt(with: snapshot?.phase)
         }
         .onDisappear {
             authenticationTask?.cancel()
@@ -367,6 +340,7 @@ struct SigningMethodsView: View {
                     .buttonStyle(.bordered)
                 }
             } else {
+                if let challenge = pendingChallenge { twoFactorPrompt(challenge) }
                 Button(.localized("Contact the configured Anisette provider and Apple to resume this slot")) {
                     guard authenticationTask == nil else { return }
                     authenticationTask = Task {
@@ -377,11 +351,13 @@ struct SigningMethodsView: View {
                 .disabled(!nativeManager.isBackendReady || pendingOperation != nil || authenticationTask != nil)
                 if let operation = pendingOperation {
                     Button(.localized("Cancel"), role: .cancel) {
+                        guard pendingOperation?.id == operation.id else { return }
+                        pendingChallenge = nil
+                        twoFactorCode = ""
+                        authError = nil
                         Task {
                             await nativeManager.cancelAuthentication(operationID: operation.id)
-                            if pendingOperation?.id == operation.id {
-                                pendingOperation = nil; pendingChallenge = nil; twoFactorCode = ""
-                            }
+                            if pendingOperation?.id == operation.id { pendingOperation = nil }
                         }
                     }
                 }
@@ -483,44 +459,118 @@ struct SigningMethodsView: View {
             isAuthenticating = false
             showAppleIDLogin = false
 
-            if case .signedIn = nativeManager.snapshot?.phase {
-                pendingOperation = nil
-            } else if case .awaitingTwoFactor = nativeManager.snapshot?.phase {
-                showTeamSelection = false
-            } else if case .awaitingTeamSelection = nativeManager.snapshot?.phase {
-                showTeamSelection = true
-            }
+            synchronizeAuthenticationPrompt(with: nativeManager.snapshot?.phase)
         } catch {
-            isAuthenticating = false
-            authError = error.localizedDescription
+            if !Task.isCancelled, !(error is CancellationError) { authError = error.localizedDescription }
+        }
+    }
+
+    private func synchronizeAuthenticationPrompt(with phase: AppleAccountPhase?) {
+        guard let operation = pendingOperation, let phase else { return }
+        switch phase {
+        case .awaitingTeamSelection(let id, _, _) where id == operation.id:
+            pendingChallenge = nil
+            twoFactorCode = ""
+            showTeamSelection = true
+        case .signedIn, .signedOut, .expired:
+            pendingChallenge = nil
+            twoFactorCode = ""
+            pendingOperation = nil
+            showTeamSelection = false
+        default: break
         }
     }
 
     private func selectTeam(_ teamID: String, operationID: UUID) async {
+        guard pendingOperation?.id == operationID else { return }
         do {
             try await nativeManager.selectTeam(identifier: teamID, operationID: operationID)
+            guard pendingOperation?.id == operationID else { return }
             showTeamSelection = false
             pendingOperation = nil
         } catch {
-            authError = error.localizedDescription
+            if pendingOperation?.id == operationID { authError = error.localizedDescription }
         }
     }
 
-    private func submitTwoFactor(_ challenge: AppleAccountChallenge) async {
-        guard let operation = pendingOperation else { return }
-        do {
-            _ = try await nativeManager.submitTwoFactorCode(
-                twoFactorCode,
-                operationID: operation.id,
-                challengeID: challenge.id
-            )
-            twoFactorCode = ""
-            pendingChallenge = nil
-            if case .awaitingTeamSelection = nativeManager.snapshot?.phase {
-                showTeamSelection = true
+    private func twoFactorPrompt(_ challenge: AppleAccountChallenge) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(.localized("Two-Factor Authentication")).font(.headline)
+            if challenge.isRetry {
+                Text(.localized("Apple did not accept that code. Try again.")).foregroundStyle(.secondary)
             }
+            switch challenge.prompt {
+            case .chooseDelivery(let offersTrustedDevice):
+                Text(.localized("Choose where Apple should send your verification code."))
+                if offersTrustedDevice {
+                    Button(.localized("Send to Trusted Device")) {
+                        Task { await submitTwoFactor(.trustedDevice, for: challenge) }
+                    }
+                }
+                if !offersTrustedDevice, challenge.phones.isEmpty {
+                    Text(.localized("Apple did not return any trusted phone numbers. Cancel and check your Apple Account’s trusted numbers."))
+                }
+            case .trustedDeviceCode, .smsCode, .voiceCode:
+                Text(twoFactorCodeInstruction(challenge))
+                if let activePhoneID = challenge.activePhoneID,
+                   let phone = challenge.phones.first(where: { $0.id == activePhoneID }), !phone.lastDigits.isEmpty {
+                    Text(String.localized("Trusted phone ending in %@", arguments: phone.lastDigits))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                SecureField(.localized("6-digit code"), text: $twoFactorCode)
+                    .keyboardType(.numberPad)
+                    .textContentType(.oneTimeCode)
+                Button(.localized("Submit")) {
+                    let response = AppleAccountTwoFactorResponse.code(twoFactorCode)
+                    twoFactorCode = ""
+                    Task { await submitTwoFactor(response, for: challenge) }
+                }
+                .disabled(twoFactorCode.utf8.count != 6 || !twoFactorCode.utf8.allSatisfy { (48...57).contains($0) })
+            }
+            ForEach(challenge.phones) { phone in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(phone.lastDigits.isEmpty ? .localized("Trusted phone")
+                         : .localized("Trusted phone ending in %@", arguments: phone.lastDigits))
+                        .font(.caption).foregroundStyle(.secondary)
+                    HStack {
+                        Button(.localized("Send Text")) {
+                            Task { await submitTwoFactor(.sms(phoneID: phone.id), for: challenge) }
+                        }
+                        Button(.localized("Call")) {
+                            Task { await submitTwoFactor(.voice(phoneID: phone.id), for: challenge) }
+                        }
+                    }
+                }
+            }
+        }
+        .buttonStyle(.bordered)
+        .privacySensitive()
+        .disabled(respondingToChallenge == challenge.id)
+    }
+
+    private func twoFactorCodeInstruction(_ challenge: AppleAccountChallenge) -> String {
+        switch challenge.prompt {
+        case .smsCode: .localized("Enter the code from Apple’s text message.")
+        case .voiceCode: .localized("Enter the code from Apple’s phone call.")
+        default: .localized("Enter the verification code sent to your trusted device")
+        }
+    }
+
+    private func submitTwoFactor(_ response: AppleAccountTwoFactorResponse, for challenge: AppleAccountChallenge) async {
+        guard let operation = pendingOperation, challenge.operationID == operation.id,
+              pendingChallenge?.id == challenge.id, respondingToChallenge != challenge.id else { return }
+        respondingToChallenge = challenge.id
+        defer { if respondingToChallenge == challenge.id { respondingToChallenge = nil } }
+        do {
+            let accepted = try await nativeManager.submitTwoFactor(response, operationID: operation.id, challengeID: challenge.id)
+            // The next delivery or retry can arrive while the submit call is awaiting the snapshot.
+            guard pendingChallenge?.id == challenge.id else { return }
+            if accepted { pendingChallenge = nil; twoFactorCode = "" }
+            else { authError = .localized("That verification response was not accepted. Review the current challenge.") }
         } catch {
-            authError = error.localizedDescription
+            if pendingOperation?.id == operation.id, pendingChallenge?.id == challenge.id {
+                authError = OperationOutcomeSanitizer.reason(error.localizedDescription)
+            }
         }
     }
 }

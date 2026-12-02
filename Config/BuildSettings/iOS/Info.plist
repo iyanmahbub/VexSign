@@ -258,6 +258,7 @@
 	<array>
 		<string>sidestore</string>
 		<string>livecontainer</string>
+		<string>livecontainer2</string>
 		<string>localdevvpn</string>
 		<string>tg</string>
 		<!-- TrollStore's hand-off target: since 1.3 it answers on Apple's Magnifier

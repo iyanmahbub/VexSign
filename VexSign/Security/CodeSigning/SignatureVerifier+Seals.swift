@@ -25,6 +25,28 @@ extension SignatureVerifier {
         }
     }
 
+    /// Verify the claimed leaf against the signed CodeDirectories. Prior
+    /// copies may be expired, so this proves signer continuity only, not
+    /// current trust/installation readiness or every bundle resource seal.
+    static func authenticatedSigner(at executable: URL) throws -> ParsedSigningIdentity {
+        let data = try Data(contentsOf: executable, options: .mappedIfSafe)
+        let images = try MachOEntitlements.images(in: data)
+        var signer: ParsedSigningIdentity?
+        for image in images {
+            try Task.checkCancellation()
+            guard let cms = image.blobs[BundleSignature.signatureSlot],
+                  MachOReader.u32(cms, at: 0, bigEndian: true) == 0xfade0b01,
+                  let primary = image.blobs[0], MachOReader.u32(primary, at: 0, bigEndian: true) == 0xfade0c02,
+                  let leaf = VexVerifyCodeSignatureCMS(Data(cms.dropFirst(8)), primary, image.blobs[0x1000]),
+                  let identity = ParsedSigningIdentity(leaf), signer == nil || signer?.fingerprint == identity.fingerprint else {
+                throw SealFailure(.signerMismatch, "No single authenticated signer could be established for all executable slices.")
+            }
+            signer = identity
+        }
+        guard let signer else { throw SealFailure(.signerMismatch, "No signed executable image was found.") }
+        return signer
+    }
+
     static func freshSealIssues(in root: URL, assets: [String: AssetExpectation]) -> [Issue] {
         var issues: [Issue] = []
         let plan = SigningPlan.make(appBundle: root)

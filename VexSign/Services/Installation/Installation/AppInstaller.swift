@@ -75,7 +75,8 @@ final class AppInstaller: ObservableObject {
     var expectedDeviceBinding: DeviceSessionBinding? { _pairedRequest?.binding }
     var nativeAcknowledgedAt: Date? { _pairedSubmission?.acknowledgedAt }
     var installationTarget: DeviceInstallationTarget? { _pairedSubmission?.target ?? _pairedTarget }
-    var installationPackageSHA256: String? { installationTarget?.packageSHA256 }
+    var installationPackageSHA256: String? { _pairedSubmission?.target.packageSHA256 }
+    var preparedPackageSHA256: String? { _pairedTarget?.packageSHA256 }
 
     /// Settings changed while prewarming? Discard the snapshot and build afresh.
     var preparationMatchesSettings: Bool {
@@ -165,16 +166,19 @@ final class AppInstaller: ObservableObject {
 	/// Set only by the update sheet's in-place attempt. A library card tapping VexSign itself keeps
 	/// the old refusal, because nothing there proved the copy is a newer signed build.
 	private let _allowsInPlaceUpdate: Bool
+    private let refreshConstraint: RefreshInstallConstraint?
 
 	init(
 		app: AppInfoPresentable,
 		isSharing: Bool = false,
 		useLocalhost: Bool = false,
 		allowsInPlaceUpdate: Bool = false,
+        refreshConstraint: RefreshInstallConstraint? = nil,
 		probe: InstalledAppProbing = UnavailableInstallationProbe()
 	) {
 		let runningIdentifier = Bundle.main.bundleIdentifier
 		let identifier = app.identifier
+        self.refreshConstraint = refreshConstraint
 		self._allowsInPlaceUpdate = allowsInPlaceUpdate
 		self._isSelfTarget = identifier != nil && identifier == runningIdentifier
 		self._inPlaceVerdict = Self.inPlaceVerdict(
@@ -189,6 +193,9 @@ final class AppInstaller: ObservableObject {
         } else {
             do {
                 let pipeline = try SigningModeManager.shared.pipeline(for: app)
+                if let refreshConstraint, pipeline.installMethod != refreshConstraint.target.method {
+                    throw LibraryMaintenanceError.installRoute
+                }
                 _pipeline = pipeline
                 _installationMethod = pipeline.installationMethodValue
                 _routingError = nil
@@ -351,9 +358,15 @@ func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
                         throw DeviceTransportError.inventoryBridgeUnavailable
                     }
                     let request = try await PairingBridge.installationRequest()
+                    if let refreshConstraint, !refreshConstraint.target.matches(request) {
+                        throw LibraryMaintenanceError.sourceMismatch
+                    }
                     let device = try await HeartbeatManager.shared.queryDevice(request: request)
                     try Task.checkCancellation()
-                    guard PairingBridge.isSelectedForUse(request) else { throw DeviceTransportError.operationCancelled }
+                    guard PairingBridge.isSelectedForUse(request),
+                          request.binding == DeviceSessionBinding(deviceIdentifier: device.deviceIdentifier, pairingSHA256: device.pairingSHA256) else {
+                        throw DeviceTransportError.operationCancelled
+                    }
                     _pairedRequest = request
                     _pairedDevice = device
                     LibraryStatusStore.shared.selectDevice(binding: request.binding)
@@ -422,7 +435,10 @@ func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
 			}
 		} catch {
 			_progressTask?.cancel()
-            if _installationMethod == 1, _pairedControl.submittedAt != nil {
+            if (error as? DeviceTransportError) == .installationRejected {
+                onConfirmationReason?("paired-command-rejected")
+                _finish(.failure(error))
+            } else if _installationMethod == 1, _pairedControl.submittedAt != nil {
                 // A lost command response or waiter timeout cannot prove a
                 // rejection. Never retry automatically or delete the staged copy
                 // while installd may still be reading it.
@@ -449,6 +465,7 @@ func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
         let pairedDevice = _pairedDevice
         let expectedIdentifier = app.identifier
         let sourceLease = _sourceLease
+        let refreshConstraint = refreshConstraint
         // ArchiveHandler owns the managed app and view model on MainActor. The
         // detached worker captures only its actor reference and Sendable values.
         let archive = try InstallationArchive()
@@ -458,11 +475,18 @@ func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
             try Task.checkCancellation()
             try await handler.move(from: source)
             try Task.checkCancellation()
+            let copiedBundle = archive.directory.appendingPathComponent("Payload", isDirectory: true)
+                .appendingPathComponent(source.lastPathComponent, isDirectory: true)
+            if let refreshConstraint {
+                // Check the isolated copy ArchiveHandler actually packs, not the
+                // mutable library row or the provisioned profile's display data.
+                let baseline = try LibrarySigningBaseline.read(copiedBundle)
+                try baseline.requireStagedCopy(refreshConstraint,
+                    bundleFingerprint: SigningResolutionSession.sourceFingerprint(in: copiedBundle))
+            }
             let metadata: PairedInstallationValidation.Metadata?
             if compressForTransfer {
                 guard let pairedDevice else { throw DeviceTransportError.invalidDeviceResponse }
-                let copiedBundle = archive.directory.appendingPathComponent("Payload", isDirectory: true)
-                    .appendingPathComponent(source.lastPathComponent, isDirectory: true)
                 metadata = try PairedInstallationValidation.verify(bundleAt: copiedBundle,
                     expectedIdentifier: expectedIdentifier, expectedVersion: exportVersion, device: pairedDevice)
             } else { metadata = nil }
@@ -710,7 +734,9 @@ func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
     private func _hasExactPairedDeviceEvidence(notAfter: Date) -> Bool {
         guard _installationMethod == 1,
               let submission = _pairedSubmission,
+              submission.target == _pairedTarget,
               let request = _pairedRequest,
+              refreshConstraint?.target.matches(request) ?? true,
               let binding = request.binding,
               PairingBridge.isSelectedForUse(request),
               submission.binding == binding,
@@ -986,7 +1012,8 @@ func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
 		}
 
         guard let submission = _pairedSubmission, let request = _pairedRequest,
-              let binding = request.binding, binding == submission.binding,
+              let binding = request.binding, binding == submission.binding, PairingBridge.isSelectedForUse(request),
+              submission.target == _pairedTarget,
               submission.target.bundleIdentifier == bundleID, submission.target.version == app.version,
               submission.acknowledgedAt >= submission.submittedAt else {
             _finishConfirmed(.timedOutVerifying, reason: "paired-installed-version-not-verified")

@@ -419,6 +419,10 @@ final class NativeSigningManager: ObservableObject {
             xcodeVersion: xcodeVersion,
             consent: consent
         )
+        guard self.backend === backend, !Task.isCancelled else {
+            _ = await backend.cancelAuthentication(operation: operation.id)
+            throw CancellationError()
+        }
         await refreshSnapshot()
         return operation
     }
@@ -433,36 +437,6 @@ final class NativeSigningManager: ObservableObject {
         }
         await refreshSnapshot()
         return operation
-    }
-
-    /// 2FA prompt exposed to the app UI without leaking `SideSign` types into views.
-    struct TwoFactorChallenge: Identifiable, Equatable, Sendable {
-        let operationID: UUID
-        let id: UUID
-        let isRetry: Bool
-    }
-
-    func challenges(for operation: NativeAccountOperation) -> AsyncStream<TwoFactorChallenge> {
-        AsyncStream { continuation in
-            let task = Task {
-                for await challenge in operation.challenges {
-                    continuation.yield(
-                        TwoFactorChallenge(
-                            operationID: challenge.operation,
-                            id: challenge.id,
-                            isRetry: challenge.isRetry
-                        )
-                    )
-                }
-                continuation.finish()
-            }
-            continuation.onTermination = { _ in task.cancel() }
-        }
-    }
-
-    /// Submits a 2FA verification code string for a pending challenge.
-    func submitTwoFactorCode(_ code: String, operationID: UUID, challengeID: UUID) async throws -> Bool {
-        try await submitTwoFactor(.verificationCode(code), operationID: operationID, challengeID: challengeID)
     }
 
     /// Submits a 2FA response for a pending challenge.
@@ -596,6 +570,30 @@ final class NativeSigningManager: ObservableObject {
     func recordKeyExportConsent(contextID: UUID, identityID: UUID) async throws -> NativeKeyExportConsent {
         let backend = try configuredBackend()
         return try await backend.recordExplicitKeyExportConsent(contextID: contextID, identityID: identityID)
+    }
+
+    /// A reviewed renewal needs only the later CMS. The old identity remains
+    /// in the Certificate Store; a different portal leaf cannot replace it.
+    func exportRenewedProfile(contextID: UUID, profile: NativeAccountProfileResult, identityID: UUID,
+                              bundleIdentifier: String, deviceIdentifier: String, fingerprint: String) async throws -> Data {
+        let backend = try configuredBackend()
+        guard case .signedIn(let context) = snapshot?.phase, context.id == contextID,
+              let identity = await getIdentityDetails(identityID: identityID), identity.certificateHash == fingerprint else {
+            throw AppleAccountWorkspaceError.incompatibleRenewalSource
+        }
+        let consent = try await backend.recordExplicitAnisetteConsent()
+        let bytes = try await backend.exportProvisioningProfile(contextID: contextID,
+            profileUUID: profile.profileUUID, identityID: identityID,
+            bundleIdentifier: bundleIdentifier, deviceIdentifier: deviceIdentifier, consent: consent)
+        try Task.checkCancellation()
+        guard self.backend === backend, case .signedIn(let current) = snapshot?.phase, current.id == contextID,
+              providerDescriptor == AnisetteProviderFactory.shared.currentDescriptor else { throw CancellationError() }
+        let now = Date()
+        let decoded = try ProvisioningProfileParser.parse(bytes, now: now)
+        try NativeSigningHandoffPreflight.validate(decoded, profileUUID: profile.profileUUID, expiresAt: profile.expiresAt,
+            teamIdentifier: context.team.identifier, identity: identity, bundleIdentifier: bundleIdentifier,
+            deviceIdentifier: deviceIdentifier, now: now)
+        return bytes
     }
 
     /// Exports an authenticated native identity/profile pair into the ordinary

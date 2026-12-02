@@ -127,6 +127,32 @@ enum AdditionalProfiles {
 		return entry
 	}
 
+    /// Same App ID is expected here. Keep the former profile and add only the
+    /// newly authenticated renewal, scoped to this certificate's inventory.
+    @MainActor
+    static func storeRenewal(_ data: Data, on certificate: CertificatePair, uuid: UUID) throws {
+        guard let root = Storage.shared.getUuidDirectory(for: certificate),
+              let directory = directory(for: certificate),
+              CleanupRemovalPolicy.isSafeDirectory(root, beneath: FileManager.default.certificates) else {
+            throw ImportProblem.storageUnavailable
+        }
+        let lease = try AppOperationRegistry.shared.acquire(SigningIdentityStore.leaseKey(
+            reference: certificate.objectID.uriRepresentation().absoluteString))
+        defer { withExtendedLifetime(lease) {} }
+        let profile = try ProvisioningProfileParser.parse(data)
+        guard UUID(uuidString: profile.UUID) == uuid, let leaf = certificate.appliedCertificateDER,
+              profile.DeveloperCertificates?.contains(leaf) == true else { throw ImportProblem.notIssuedForCertificate }
+        let manager = FileManager.default
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard CleanupRemovalPolicy.isSafeDirectory(directory, beneath: root) else { throw ImportProblem.storageUnavailable }
+        let url = directory.appendingPathComponent("Renewal-" + uuid.uuidString + ".mobileprovision")
+        if manager.fileExists(atPath: url.path) {
+            guard try CertificateInputReader.read(url) == data else { throw ImportProblem.duplicate }
+        } else {
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
+        }
+    }
+
 	static func remove(_ entry: Entry, fileManager: FileManager = .default) throws {
 		try fileManager.removeItem(at: entry.url)
 	}

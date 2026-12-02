@@ -36,12 +36,20 @@ final class CertificateWorkspaceModel: ObservableObject {
          results.filter { $0.status == .expired }.count, results.filter { $0.status == .revoked }.count)
     }
     func assessment(for certificate: CertificateRecord, now: Date = Date()) -> CertificateStatusAssessment {
-        let snapshot = certificate.uuid.flatMap { state.revocationSnapshots[$0] }
+        let stored = certificate.uuid.flatMap { state.revocationSnapshots[$0] }
+        let snapshot: CertificateRevocationSnapshot?
+        // A cached badge is not evidence for a different identity under the same UUID.
+        if let stored, let leaf = try? useCase.signingFingerprint(certificate), stored.matchesSigner(leaf) { // try? ok: unavailable identity cannot confirm OCSP evidence
+            snapshot = stored
+        } else {
+            snapshot = nil
+        }
         return CertificateStatusAssessment.assess(.init(certificateExpiry: snapshot?.certificateExpires,
             profileExpiry: certificate.expiration, revokedOnRecord: certificate.revoked,
             evidence: snapshot?.evidence ?? .notChecked), now: now)
     }
     func refresh(_ certificate: CertificateRecord, force: Bool = true) { perform { try useCase.refresh(certificate, force: force) } }
+    func signingFingerprint(_ certificate: CertificateRecord) throws -> String? { try useCase.signingFingerprint(certificate) }
     func checkDeviceStatus(_ certificate: CertificateRecord) { perform { try useCase.checkDeviceStatus(certificate) } }
     func rename(_ certificate: CertificateRecord, to nickname: String) { perform { try useCase.rename(certificate, nickname: nickname) } }
     func delete(_ certificate: CertificateRecord) { perform { try useCase.remove(certificate) } }

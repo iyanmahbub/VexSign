@@ -50,6 +50,13 @@ attests. The shipping gate stays closed until that evidence exists.
 
 ## Procedure
 
+For a source-built candidate, run `python3 Packages/DeviceBridge/prepare.py --test`
+with the pinned Rust toolchain. On a Mac with Xcode, `python3
+Packages/DeviceBridge/prepare.py --build` tests and builds the local
+`IDevice.xcframework`. The stock binary does not include the source-built AFC
+and TLS changes. Neither command opens the installation admission gate or
+substitutes for device acceptance.
+
 Create a pending report bound to the candidate commit and unmodified IPA:
 
 ```bash
@@ -74,15 +81,21 @@ On a physical iPhone:
    `paired_install_request_accepted` only for a real, bounded submission receipt.
    A command acknowledgement is not an installation.
 5. Wait for `InstallConfirmation` to obtain a positive, same-device,
-   exact-version installed-app reading made after the submission. Record
+   exact-version and build reading made after the native acknowledgement.
+   Confirm the package that was prepared is the package uploaded to the admitted
+   target. A previously visible copy of the same version is not proof. Record
    `paired_exact_version_confirmed`.
 6. Open the app on the Home Screen and record `paired_app_launch_observed`. This
    is a separate human observation; a device inventory record cannot fill it.
 7. Repeat with an unanswered prompt or lost command response. The UI must end
    as unconfirmed with a check-device-first retry, never as installed. Record
    `paired_timeout_leaves_outcome_unknown`.
-8. Cancel one attempt and retry after the session is free. Record
-   `paired_cancel_and_retry_recovers`.
+8. Stop one attempt before handoff and check that it records cancellation.
+   Stop another after handoff and check that Activity reports an unconfirmed
+   result and does not attempt another install. For an in-place refresh there
+   is no Retry action: inspect the Home Screen and begin a new review only if
+   needed. Record `paired_cancel_and_retry_recovers` after a separate, newly
+   reviewed attempt recovers.
 
 Fill `paired_installation_evidence` from those observations:
 

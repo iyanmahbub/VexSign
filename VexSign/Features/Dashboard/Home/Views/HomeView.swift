@@ -100,7 +100,7 @@ struct HomeView: View {
                 }
             }
             .fullScreenCover(item: $quickSignApp) { app in
-                SigningView(app: app.base)
+                SigningView(app: app.base, offersUnsignedHandoff: true)
             }
             .sheet(isPresented: $showUniversalSearch) {
                 NavigationStack {

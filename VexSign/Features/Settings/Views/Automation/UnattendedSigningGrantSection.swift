@@ -8,7 +8,13 @@ struct UnattendedSigningGrantSection: View {
     @EnvironmentObject var services: AppContainer
 	@AppStorage("vexsign.selectedCert") private var _selectedCertificate: Int = 0
 	@State private var _grant: UnattendedSigningGrant?
-	@State private var _pendingLifetime: UnattendedSigningGrant.Lifetime?
+    private struct Review {
+        let certificate: CertificateRecord
+        let fingerprint: String
+        let lifetime: UnattendedSigningGrant.Lifetime
+    }
+    @State private var _review: Review?
+    @State private var _selectedFingerprint: String?
 	@State private var _now = Date()
 
 	private var _certificate: CertificateRecord? {
@@ -20,6 +26,7 @@ struct UnattendedSigningGrantSection: View {
 			grant: _grant,
 			scope: .signAndQueueUpdates,
 			certificateUUID: _certificate?.uuid,
+            certificateFingerprint: _selectedFingerprint,
 			now: _now
 		)
 	}
@@ -39,7 +46,7 @@ struct UnattendedSigningGrantSection: View {
 			}
 			.accessibilityElement(children: .combine)
 
-			if _certificate?.uuid == nil {
+			if _certificate?.uuid == nil || _selectedFingerprint == nil {
 				Text(String.localized("Select a certificate before allowing background signing."))
 					.font(.caption).foregroundStyle(.secondary)
 			} else {
@@ -47,12 +54,16 @@ struct UnattendedSigningGrantSection: View {
 					? String.localized("Allow again for…")
 					: String.localized("Allow background signing for…")) {
 					ForEach(UnattendedSigningGrant.Lifetime.allCases) { lifetime in
-						Button(lifetime.title) { _pendingLifetime = lifetime }
+                        Button(lifetime.title) {
+                            if let cert = _certificate, let fingerprint = _selectedFingerprint {
+                                _review = Review(certificate: cert, fingerprint: fingerprint, lifetime: lifetime)
+                            }
+                        }
 					}
 				}
 			}
 
-			if _decision.isAuthorized {
+			if let grant = _grant, grant.revokedAt == nil {
 				Button(String.localized("Turn Off Background Signing"), role: .destructive) {
 					UnattendedSigningGrantStore.revoke()
 					_reload()
@@ -66,33 +77,37 @@ struct UnattendedSigningGrantSection: View {
 		.confirmationDialog(
 			String.localized("Allow background signing?"),
 			isPresented: Binding(
-				get: { _pendingLifetime != nil },
-				set: { if !$0 { _pendingLifetime = nil } }
+				get: { _review != nil },
+				set: { if !$0 { _review = nil } }
 			),
 			titleVisibility: .visible
 		) {
-			if let lifetime = _pendingLifetime {
-				Button(String.localized("Allow for %@", arguments: lifetime.title)) { _issue(lifetime) }
-			}
-			Button(String.localized("Cancel"), role: .cancel) { _pendingLifetime = nil }
+            if let review = _review {
+                Button(String.localized("Allow for %@", arguments: review.lifetime.title)) { _issue(review) }
+            }
+			Button(String.localized("Cancel"), role: .cancel) { _review = nil }
 		} message: {
 			Text(String.localized("VexSign will be able to sign app updates with the selected certificate in the background. Only this certificate is covered; choosing another one ends the permission."))
 		}
-		.onAppear { _reload() }
+        .task(id: _certificate) { _reload() }
 	}
 
 	private func _reload() {
 		_now = Date()
-		_grant = UnattendedSigningGrantStore.current()
-	}
+        _grant = UnattendedSigningGrantStore.current()
+        do { _selectedFingerprint = try _certificate.flatMap { try services.certificates.signingFingerprint($0) } }
+        catch { _selectedFingerprint = nil }
+    }
 
-	private func _issue(_ lifetime: UnattendedSigningGrant.Lifetime) {
-		_pendingLifetime = nil
-		guard let uuid = _certificate?.uuid,
-		      let grant = UnattendedSigningGrant.issue(
-			scope: .signAndQueueUpdates, certificateUUID: uuid, lifetime: lifetime
-		      ) else { return }
-		UnattendedSigningGrantStore.save(grant)
-		_reload()
-	}
+    private func _issue(_ review: Review) {
+        _review = nil
+        do {
+            guard let current = _certificate, current.id == review.certificate.id, current.uuid == review.certificate.uuid,
+                  let uuid = current.uuid, try services.certificates.signingFingerprint(current) == review.fingerprint,
+                  let grant = UnattendedSigningGrant.issue(scope: .signAndQueueUpdates, certificateUUID: uuid,
+                    certificateFingerprint: review.fingerprint, lifetime: review.lifetime),
+                  UnattendedSigningGrantStore.save(grant) else { throw LibraryMaintenanceError.identityUnavailable }
+        } catch { services.platform.notifyError(error.localizedDescription, sticky: false) }
+        _reload()
+    }
 }

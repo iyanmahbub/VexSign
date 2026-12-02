@@ -13,10 +13,29 @@ import NimbleExtensions
 
 enum PackageImportService {
     @discardableResult
+    @MainActor
+    static func importReference(_ url: URL, originURL: URL?, retainOriginal: Bool) async throws -> LibraryAppReference {
+        try Task.checkCancellation()
+        let (events, continuation) = AsyncStream<Result<LibraryAppReference, Error>>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let job = importPackage(url, originURL: originURL, retainOriginal: retainOriginal) { result in
+            continuation.yield(Result { try LibraryAppReference(app: result.get()) })
+            continuation.finish()
+        }
+        // Wait for the import to either roll back or commit. A cancelled
+        // iterator would drop a committed row, so collect its delivery on an
+        // owned task and cancel the import worker, not the collector.
+        let delivery = Task { await events.first(where: { _ in true }) }
+        return try await withTaskCancellationHandler {
+            guard let result = await delivery.value else { throw CancellationError() }
+            return try result.get()
+        } onCancel: { job.cancel() }
+    }
+
     static func importPackage(
         _ ipa: URL,
         download: Download? = nil,
         originURL: URL? = nil,
+        retainOriginal: Bool = true,
         completion: @escaping (Result<AppInfoPresentable, Error>) -> Void
     ) -> Task<Void, Never> {
         // Acquire any document-provider scope synchronously, while the caller still owns
@@ -57,7 +76,7 @@ enum PackageImportService {
                 try await handler.extract()
                 try await handler.move()
                 try await handler.inspect()
-                let objectID = try await handler.addToDatabase()
+                let objectID = try await handler.addToDatabase(retainOriginal: retainOriginal)
                 let iconDirectory: URL? = await MainActor.run {
                     guard let app: Imported = Storage.shared.object(objectID) else { return nil }
                     return Storage.shared.getAppDirectory(for: app)

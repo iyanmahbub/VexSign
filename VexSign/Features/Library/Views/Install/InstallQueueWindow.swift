@@ -55,7 +55,7 @@ private struct InstallQueueSheet: View {
 			_summary(succeeded: succeeded, failed: failed)
 		case .report:
 			if let failure = queue.failurePresentation {
-				InstallQueueFailureView(queue: queue, failure: failure, entryID: queue.current?.id)
+				InstallQueueFailureView(queue: queue, failure: failure, entryID: queue.current?.id).id(failure.id)
 			} else {
 				Color(UIColor.secondarySystemBackground)
 			}
@@ -178,29 +178,31 @@ private struct InstallQueueFailureView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            HStack(spacing: 10) {
-                Button(.localized("Retry Install")) {
-                    _requestRetry(useLocalhost: false)
-                }
-                .buttonStyle(.borderedProminent)
-                if failure.canRetryLocally {
-                    Button(.localized("Retry with Semi Local (localhost)")) {
-                        _requestRetry(useLocalhost: true)
+            if failure.canRetry {
+                HStack(spacing: 10) {
+                    Button(.localized("Retry Install")) {
+                        _requestRetry(useLocalhost: false)
                     }
-                    .buttonStyle(.bordered)
-                    .lineLimit(2)
+                    .buttonStyle(.borderedProminent)
+                    if failure.canRetryLocally {
+                        Button(.localized("Retry with Semi Local (localhost)")) {
+                            _requestRetry(useLocalhost: true)
+                        }
+                        .buttonStyle(.bordered)
+                        .lineLimit(2)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack {
                 Button(failure.waitingCount == 0 ? String.localized("Close") : String.localized("Skip")) {
-                    queue.skip(forEntryID: entryID)
+                    queue.skip(forEntryID: entryID, failureID: failure.id)
                 }
                 .buttonStyle(.bordered)
                 Spacer()
                 Button(.localized("Stop"), role: .destructive) {
-                    queue.stopAfterFailure()
+                    queue.stopAfterFailure(failureID: failure.id)
                 }
                     .buttonStyle(.bordered)
             }
@@ -210,7 +212,7 @@ private struct InstallQueueFailureView: View {
         .background(Color(UIColor.secondarySystemBackground))
         .confirmationDialog(.localized("Install again?"), isPresented: $confirmRetryAfterDeviceCheck, titleVisibility: .visible) {
             Button(.localized("I Checked — Install Again")) {
-                queue.retryCurrent(entryID: entryID, useLocalhost: retryUsingLocalhost,
+                queue.retryCurrent(entryID: entryID, failureID: failure.id, useLocalhost: retryUsingLocalhost,
                     afterManualDeviceCheck: true)
             }
             Button(.localized("Cancel"), role: .cancel) {}
@@ -221,7 +223,7 @@ private struct InstallQueueFailureView: View {
 
     private func _requestRetry(useLocalhost: Bool) {
         guard failure.requiresDeviceCheckBeforeRetry else {
-            queue.retryCurrent(entryID: entryID, useLocalhost: useLocalhost)
+            queue.retryCurrent(entryID: entryID, failureID: failure.id, useLocalhost: useLocalhost)
             return
         }
         retryUsingLocalhost = useLocalhost

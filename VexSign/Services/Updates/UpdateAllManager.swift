@@ -237,7 +237,7 @@ final class UpdateAllManager: ObservableObject {
             return .failure(error)
         }
 
-		let result = await _sign(imported, automatic: automatic)
+		let result = await _sign(imported, automatic: automatic, installedUUID: task.installedAppUUID)
 		if case .success = result {
 			tasks[index].state = .finished
 		}
@@ -322,27 +322,54 @@ final class UpdateAllManager: ObservableObject {
 	/// Set for the duration of one `run`; read on the main actor only.
 	private var _unattended = false
 
-	private func _sign(_ app: AppInfoPresentable, automatic: Bool) async -> Result<Void, Error> {
+	private func _sign(_ app: AppInfoPresentable, automatic: Bool, installedUUID: String?) async -> Result<Void, Error> {
 		let profile = SigningProfileStore.shared.profile(forBundleID: app.identifier)
 		let rule = PerAppUpdateRulesStore.persisted[app.identifier ?? ""] ?? PerAppUpdateRule()
 		let baseOptions = rule.preserveSigningOptions
 			? (profile?.options ?? OptionsManager.shared.options)
 			: OptionsManager.shared.options
-		let options = baseOptions.resolved(for: app)
-		let certificate = _certificate(profile: profile, rule: rule, automatic: automatic)
+        var options = baseOptions.resolved(for: app)
+        var certificate: CertificatePair?
+        do {
+            let previous = SigningContinuity.previousIdentity(for: app, installedUUID: installedUUID)
+            if options.signingOption == .default {
+                let override = try _overrideCertificate(rule: rule, automatic: automatic)
+                switch previous {
+                case .none: certificate = override ?? SigningProfileStore.shared.certificate(for: profile)
+                case .missing: throw LibraryMaintenanceError.identityUnavailable
+                case .pinned(let id):
+                    let pinned = try Storage.shared.managedCertificate(id: id)
+                    guard override == nil || override?.objectID == pinned.objectID else { throw LibraryMaintenanceError.identityUnavailable }
+                    certificate = pinned
+                    options.automaticallyResolveSigningIdentity = false
+                }
+                if override != nil || _unattended { options.automaticallyResolveSigningIdentity = false }
+            } else if installedUUID != nil || _unattended {
+                throw LibraryMaintenanceError.identityUnavailable
+            }
+        } catch { return .failure(error) }
 
 		guard options.signingOption != .default || certificate != nil else {
 			return .failure(Self.error(.localized("No certificate. Import one in Settings → Certificates, or set the default signing option.")))
 		}
 
-		if _unattended {
-			let decision = UnattendedSigningGrantStore.decision(
-				scope: .signAndQueueUpdates, certificateUUID: certificate?.uuid
-			)
-			guard decision.isAuthorized else {
-				return .failure(Self.error(decision.explanation))
-			}
-		}
+        let grant = _unattended ? UnattendedSigningGrantStore.current() : nil
+        let grantedLeaf: String?
+        if _unattended {
+            let leaf = certificate?.appliedCertificateDER.map(ParsedSigningIdentity.fingerprint(of:))
+            let decision = UnattendedSigningGrant.decision(grant: grant, scope: .signAndQueueUpdates,
+                certificateUUID: certificate?.uuid, certificateFingerprint: leaf)
+            guard decision.isAuthorized else { return .failure(Self.error(decision.explanation)) }
+            grantedLeaf = leaf
+        } else { grantedLeaf = nil }
+        let certificateUUID = certificate?.uuid
+        let unattended = _unattended
+        let canUseGrant: @MainActor () -> Bool = {
+            guard unattended else { return true }
+            guard let grant, let current = UnattendedSigningGrantStore.current(), current.id == grant.id else { return false }
+            return UnattendedSigningGrant.decision(grant: current, scope: .signAndQueueUpdates,
+                certificateUUID: certificateUUID, certificateFingerprint: grantedLeaf).isAuthorized
+        }
 
 		// An updated copy is a new bundle: a tweak file that was added for one earlier sign is
 		// not in it and is not kept anywhere to add again. The saved settings no longer point at
@@ -352,20 +379,22 @@ final class UpdateAllManager: ObservableObject {
 			: []
 
 		let result: Result<Signed, Error> = await withCheckedContinuation { continuation in
-			PackageSigningCoordinator.signPackage(app, using: options, icon: nil, certificate: certificate, notices: notices) { result in
+			PackageSigningCoordinator.signPackage(app, using: options, icon: nil, certificate: certificate, notices: notices,
+                continuityArtifactID: installedUUID, approvedCertificateUUID: unattended ? certificateUUID : nil,
+                requiredSignerFingerprint: grantedLeaf, captureSettings: true,
+                isCancellationRequested: { self._cancelled || !canUseGrant() }) { result in
 				continuation.resume(returning: result)
 			}
 		}
 
 		switch result {
 		case .success(let signed):
+            // A cancelled or revoked pass may keep a committed copy but cannot submit it.
+            guard !_cancelled, !Task.isCancelled, canUseGrant() else { return .failure(CancellationError()) }
 			// The copy that was imported for this update only existed to feed the signer. It is
 			// removed once the signed copy is confirmed to be in the library; the signed copy
 			// stays whatever the settings are.
 			CleanupManager.shared.finishSign(source: app, output: signed, origin: .update)
-            // Signing may finish after the user cancels. Keep the verified signed
-            // library copy, but do not queue an installation they no longer want.
-            guard !_cancelled, !Task.isCancelled else { return .failure(CancellationError()) }
 
 			if !automatic || UpdateMatchingPreferences.shared.autoInstallAfterUpdate {
 				InstallQueue.shared.enqueue(signed)
@@ -376,30 +405,27 @@ final class UpdateAllManager: ObservableObject {
 		}
 	}
 
-	private func _certificate(
-		profile: SigningProfile?,
-		rule: PerAppUpdateRule,
-		automatic: Bool
-	) -> CertificatePair? {
-		let certificates = Storage.shared.getAllCertificates()
-		if let pinnedUUID = rule.pinnedCertificateUUID,
-		   let pinned = certificates.first(where: { $0.uuid == pinnedUUID }) {
-			return pinned
-		}
-
-		if automatic {
-			let requestedName = UpdateMatchingPreferences.shared.autoUpdateCertificate
-			if requestedName != "Global Default",
-			   let selected = certificates.first(where: { certificate in
-				   certificate.uuid == requestedName
-					   || certificate.nickname == requestedName
-					   || Storage.shared.getProvisionFileDecoded(for: certificate)?.Name == requestedName
-			   }) {
-				return selected
-			}
-		}
-		return SigningProfileStore.shared.certificate(for: profile)
-	}
+    private func _overrideCertificate(rule: PerAppUpdateRule, automatic: Bool) throws -> CertificatePair? {
+        let certificates = Storage.shared.getAllCertificates()
+        if let pinnedUUID = rule.pinnedCertificateUUID {
+            let matches = certificates.filter { $0.uuid?.caseInsensitiveCompare(pinnedUUID) == .orderedSame }
+            guard matches.count == 1, let pinned = matches.first else {
+                throw LibraryMaintenanceError.identityUnavailable
+            }
+            return pinned
+        }
+        if automatic {
+            let requestedName = UpdateMatchingPreferences.shared.autoUpdateCertificate
+            if requestedName != "Global Default" {
+                let matches = certificates.filter {
+                    $0.uuid == requestedName || $0.nickname == requestedName || Storage.shared.getProvisionFileDecoded(for: $0)?.Name == requestedName
+                }
+                guard matches.count == 1, let selected = matches.first else { throw LibraryMaintenanceError.identityUnavailable }
+                return selected
+            }
+        }
+        return nil
+    }
 
 	private static func error(_ message: String) -> Error {
 		NSError(domain: "UpdateAll", code: -1, userInfo: [NSLocalizedDescriptionKey: message])

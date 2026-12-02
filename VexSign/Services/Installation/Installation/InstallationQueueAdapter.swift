@@ -19,7 +19,7 @@ final class InstallationQueueAdapter: InstallationQueueProviding {
         let installer = try queue.installer.map { try InstallationSessionProjection.state($0, repository: repository, taskPhase: taskPhase) }
         let failure = queue.failurePresentation.map {
             InstallationFailure(id: $0.id, title: $0.title, message: $0.message, details: $0.details,
-                needsTrust: $0.needsTrust, canRetryLocally: $0.canRetryLocally,
+                needsTrust: $0.needsTrust, canRetryLocally: $0.canRetryLocally, canRetry: $0.canRetry,
                 requiresDeviceCheckBeforeRetry: $0.requiresDeviceCheckBeforeRetry, waitingCount: $0.waitingCount)
         }
         return InstallationQueueState(current: try queue.current.map(entry), upcoming: try queue.upcoming.map(entry),
@@ -55,13 +55,23 @@ final class InstallationQueueAdapter: InstallationQueueProviding {
     func pause() { queue.pause() }
     func resume() { queue.resume() }
     func clear() { queue.clear() }
-    func skip(entryID: String?) { PairingBridge.restartHeartbeat(); queue.skip(forEntryID: entryID) }
-    func retry(entryID: String?, useLocalhost: Bool, afterManualDeviceCheck: Bool) {
-        guard queue.current?.id == entryID else { return }
+    func skip(entryID: String?, failureID: UUID?) {
+        guard entryID == nil || queue.current?.id == entryID,
+              failureID == nil || queue.failurePresentation?.id == failureID else { return }
         PairingBridge.restartHeartbeat()
-        queue.retryCurrent(useLocalhost: useLocalhost, afterManualDeviceCheck: afterManualDeviceCheck)
+        queue.skip(forEntryID: entryID, failureID: failureID)
     }
-    func stopAfterFailure() { PairingBridge.restartHeartbeat(); queue.stopAfterFailure() }
+    func retry(entryID: String?, failureID: UUID, useLocalhost: Bool, afterManualDeviceCheck: Bool) {
+        guard queue.current?.id == entryID, let failure = queue.failurePresentation,
+              failure.id == failureID, failure.canRetry else { return }
+        PairingBridge.restartHeartbeat()
+        queue.retryCurrent(failureID: failureID, useLocalhost: useLocalhost, afterManualDeviceCheck: afterManualDeviceCheck)
+    }
+    func stopAfterFailure(failureID: UUID) {
+        guard queue.failurePresentation?.id == failureID else { return }
+        PairingBridge.restartHeartbeat()
+        queue.stopAfterFailure(failureID: failureID)
+    }
     func setFallbackPresented(_ presented: Bool) { queue.installer?.isPresentingFallbackPage = presented }
 }
 

@@ -92,25 +92,23 @@ final class PackageArchiveLayoutTests: XCTestCase {
     }
 }
 
-/// The library stores app content, not the package the user imported.
+/// Nothing beside the checked app bundle can become app-owned library metadata.
 final class PackageArchiveMoveTests: XCTestCase {
-    func testWithoutAPayloadFolderOnlyTheAppBundleIsMoved() throws {
-        // Mirrors `AppFileHandler.move()`: the work directory also holds the copied
-        // archive, which must not end up inside the library entry.
+    func testPayloadAndLegacyImportsDoNotPublishArchiveSuppliedSidecars() throws {
         let manager = FileManager.default
         let work = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? manager.removeItem(at: work) }
-        let library = work.appendingPathComponent("Library", isDirectory: true)
-        let app = work.appendingPathComponent("Tipa.app", isDirectory: true)
-        try manager.createDirectory(at: app, withIntermediateDirectories: true)
-        try Data("binary".utf8).write(to: app.appendingPathComponent("Tipa"))
-        try Data("zip".utf8).write(to: work.appendingPathComponent("Tipa.tipa"))
-
-        try manager.createDirectory(at: library, withIntermediateDirectories: true)
-        let found = try IPAImportPayload.application(in: work)
-        try manager.moveItem(at: found, to: library.appendingPathComponent(found.lastPathComponent))
-
-        XCTAssertTrue(manager.fileExists(atPath: library.appendingPathComponent("Tipa.app/Tipa").path))
-        XCTAssertFalse(manager.fileExists(atPath: library.appendingPathComponent("Tipa.tipa").path))
+        for name in ["Top", "Payload"] {
+            let input = work.appendingPathComponent(name, isDirectory: true)
+            let app = input.appendingPathComponent("Tipa.app", isDirectory: true)
+            try manager.createDirectory(at: app, withIntermediateDirectories: true)
+            try Data("binary".utf8).write(to: app.appendingPathComponent("Tipa"))
+            try Data("not the original".utf8).write(to: input.appendingPathComponent(".vexsign-original.ipa"))
+            let library = work.appendingPathComponent("Library/" + UUID().uuidString, isDirectory: true)
+            try IPAImportPayload.publish(IPAImportPayload.application(in: input), to: library)
+            XCTAssertEqual(try manager.contentsOfDirectory(atPath: library.path), ["Tipa.app"])
+            XCTAssertTrue(manager.fileExists(atPath: library.appendingPathComponent("Tipa.app/Tipa").path))
+            XCTAssertTrue(manager.fileExists(atPath: input.appendingPathComponent(".vexsign-original.ipa").path))
+        }
     }
 }

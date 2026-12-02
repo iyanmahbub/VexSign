@@ -284,6 +284,10 @@ private struct CertificateVaultCertificateDetail: View {
             }
             Section("Actions") {
                 Button("Replace Identity") { showingReplacementPicker = true }
+                NavigationLink("Export for LiveContainer") {
+                    VaultLiveContainerExportView(certificate: certificate, model: model)
+                }
+                .disabled(certificate.keyState != .accessible)
                 Button("Delete from Vault", role: .destructive) {
                     Task { await model.deleteCertificate(certificate) }
                 }

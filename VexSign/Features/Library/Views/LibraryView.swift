@@ -327,6 +327,12 @@ struct LibraryView: View {
         VStack(spacing: 0) {
             if workspaceSection == nil {
                 recoveryBanner
+                if _signedApps.contains(where: { services.library.certificate(for: $0)?.revoked == true }) {
+                    Button("Revoked certificate — Review affected apps", systemImage: "exclamationmark.shield") {
+                        _selectedScope = .attention
+                    }
+                    .padding(.vertical, Theme.Spacing.small)
+                }
             }
             libraryContent
         }
@@ -526,6 +532,7 @@ struct LibraryView: View {
     // MARK: Import Menu Actions
     @ViewBuilder
     private var importMenuActions: some View {
+        LiveContainerImportActions()
         Button(.localized("Import from Files"), systemImage: "folder") {
             DocumentPicker.open(UTType.packageArchives, multiple: true, folder: .apps, onUnavailable: {
                 Toast.error(.localized("The file picker could not open because another sheet is on screen. Close it and try again."), duration: .long)

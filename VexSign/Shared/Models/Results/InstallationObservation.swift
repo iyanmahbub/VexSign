@@ -36,6 +36,7 @@ struct InstallationFailure: Identifiable, Sendable {
     let details: String
     let needsTrust: Bool
     let canRetryLocally: Bool
+    let canRetry: Bool
     let requiresDeviceCheckBeforeRetry: Bool
     let waitingCount: Int
 }
@@ -67,8 +68,8 @@ protocol InstallationQueueProviding: AnyObject {
     func pause()
     func resume()
     func clear()
-    func skip(entryID: String?)
-    func retry(entryID: String?, useLocalhost: Bool, afterManualDeviceCheck: Bool)
-    func stopAfterFailure()
+    func skip(entryID: String?, failureID: UUID?)
+    func retry(entryID: String?, failureID: UUID, useLocalhost: Bool, afterManualDeviceCheck: Bool)
+    func stopAfterFailure(failureID: UUID)
     func setFallbackPresented(_ presented: Bool)
 }

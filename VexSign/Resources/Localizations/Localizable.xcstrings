@@ -123272,6 +123272,314 @@
           }
         }
       }
+    },
+    "A signing certificate was revoked. Open affected apps in Library to use Certificate Self-Heal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A signing certificate was revoked. Open affected apps in Library to use Certificate Self-Heal."
+          }
+        }
+      }
+    },
+    "Account refresh needs a signed library copy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account refresh needs a signed library copy."
+          }
+        }
+      }
+    },
+    "Apple did not accept that code. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple did not accept that code. Try again."
+          }
+        }
+      }
+    },
+    "Apple did not return any trusted phone numbers. Cancel and check your Apple Account’s trusted numbers." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple did not return any trusted phone numbers. Cancel and check your Apple Account’s trusted numbers."
+          }
+        }
+      }
+    },
+    "Approve provisioning, one regeneration and reusing the same signing identity before starting." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve provisioning, one regeneration and reusing the same signing identity before starting."
+          }
+        }
+      }
+    },
+    "Call" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call"
+          }
+        }
+      }
+    },
+    "Check the Home Screen, then start a new refresh review if needed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the Home Screen, then start a new refresh review if needed."
+          }
+        }
+      }
+    },
+    "Check the installation report before the previous profile expires." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the installation report before the previous profile expires."
+          }
+        }
+      }
+    },
+    "Choose how to open this IPA. LiveContainer receives a copy and handles guest import itself." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how to open this IPA. LiveContainer receives a copy and handles guest import itself."
+          }
+        }
+      }
+    },
+    "Choose where Apple should send your verification code." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose where Apple should send your verification code."
+          }
+        }
+      }
+    },
+    "Enter the code from Apple’s phone call." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the code from Apple’s phone call."
+          }
+        }
+      }
+    },
+    "Enter the code from Apple’s text message." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the code from Apple’s text message."
+          }
+        }
+      }
+    },
+    "I approve reusing the existing signing identity for this refresh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I approve reusing the existing signing identity for this refresh"
+          }
+        }
+      }
+    },
+    "Import into %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import into %@"
+          }
+        }
+      }
+    },
+    "Import to VexSign Library" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import to VexSign Library"
+          }
+        }
+      }
+    },
+    "Review the result and check the device. To try again, start a new refresh review." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the result and check the device. To try again, start a new refresh review."
+          }
+        }
+      }
+    },
+    "Send Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Text"
+          }
+        }
+      }
+    },
+    "Send to Trusted Device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Trusted Device"
+          }
+        }
+      }
+    },
+    "That verification response was not accepted. Review the current challenge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That verification response was not accepted. Review the current challenge."
+          }
+        }
+      }
+    },
+    "This renews the existing Apple profile and re-signs with the same certificate and bundle ID. No private key is exported. VexSign submits the new copy for installation; it does not uninstall the old app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This renews the existing Apple profile and re-signs with the same certificate and bundle ID. No private key is exported. VexSign submits the new copy for installation; it does not uninstall the old app."
+          }
+        }
+      }
+    },
+    "Trusted phone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trusted phone"
+          }
+        }
+      }
+    },
+    "Trusted phone ending in %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trusted phone ending in %@"
+          }
+        }
+      }
+    },
+    "Apple limited verification attempts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple limited verification attempts."
+          }
+        }
+      }
+    },
+    "Import the new certificate separately. An existing signing identity cannot be replaced with a different certificate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import the new certificate separately. An existing signing identity cannot be replaced with a different certificate."
+          }
+        }
+      }
+    },
+    "The replacement certificate or profile is invalid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The replacement certificate or profile is invalid."
+          }
+        }
+      }
+    },
+    "The signing identity’s Library directory could not be found." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The signing identity’s Library directory could not be found."
+          }
+        }
+      }
+    },
+    "Verification Limited" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification Limited"
+          }
+        }
+      }
+    },
+    "Wait before requesting another code or trying to sign in again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait before requesting another code or trying to sign in again."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

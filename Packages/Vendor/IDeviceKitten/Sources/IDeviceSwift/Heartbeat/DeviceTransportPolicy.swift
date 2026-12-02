@@ -53,7 +53,7 @@ public enum DeviceTransportError: Error, Equatable, LocalizedError {
     case invalidPeer, permissionDenied, connectionRefused, transportTimeout, transportUnavailable
     case nativeFailure(stage: DeviceConnectionStage, code: Int32)
     case invalidDeviceResponse, serviceUnavailable(String), operationCancelled, operationBusy, operationTimedOut
-    case developerModeUnverified, inventoryBridgeUnavailable, installationUnconfirmed, removalOutcomeUnknown, versionMismatch
+    case developerModeUnverified, inventoryBridgeUnavailable, installationRejected, installationUnconfirmed, removalOutcomeUnknown, versionMismatch
 
     public var errorDescription: String? {
         switch self {
@@ -80,6 +80,7 @@ public enum DeviceTransportError: Error, Equatable, LocalizedError {
         case .operationTimedOut: return "Stopped waiting after the device-service deadline. A blocked native call may still be retiring; no authorization or installation success is claimed. Retry only after the transport is free, or reopen VexSign."
         case .developerModeUnverified: return "Developer Mode has not been verified. Check Settings → Privacy & Security → Developer Mode. VexSign cannot silently enable it."
         case .inventoryBridgeUnavailable: return "Paired installation is gated pending native binary/header tests and physical acceptance of same-device version/build confirmation. An experimental read-only CoreDevice inventory query is available in setup; source-level ownership review alone does not authorize installation or removal. Use an eligible companion or export the signed IPA."
+        case .installationRejected: return "The selected device rejected the installation request. The signed copy was kept in the library."
         case .installationUnconfirmed: return "The device accepted an installation request but did not confirm the expected app and version. Check the Home Screen; this is not installation success."
         case .removalOutcomeUnknown: return "A removal command may have reached the selected device, but its result is unknown. Check the device before retrying; no removal success or rejection is claimed."
         case .versionMismatch: return "The device reports another app version or build. The requested installation is not confirmed."
