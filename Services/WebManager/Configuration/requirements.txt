@@ -1,7 +1,7 @@
 # Exact pins: Render reinstalls on every deploy, so floating versions could pull
 # a breaking FastAPI/Starlette release with no code change on our side.
 fastapi==0.165.0
-uvicorn==0.54.0
+uvicorn==0.55.0
 python-multipart==0.0.34
 # Imported directly (`from pydantic import BaseModel` in main.py and admin.py), so
 # it is declared here rather than inherited transitively from fastapi. Satisfies
@@ -10,7 +10,7 @@ pydantic==2.14.4
 # Outbound HTTP for the browser tools: the signer console relays to the phone's
 # Web Manager, the repository decoder fetches feeds, and the app installer probes
 # IPA URLs. Streaming support is what rules out urllib here.
-httpx==0.28.1
+httpx==0.29.0
 # The public URL guard installs a checked network backend into HTTPX's pool.
 # Keep this exact version together with httpx and exercise the transport tests.
 httpcore==1.0.9
